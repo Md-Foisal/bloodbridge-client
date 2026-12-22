@@ -8,7 +8,6 @@ import ConfirmDialog from "@/components/shared/confirm-dialog";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
-import TableSkeleton from "@/components/shared/table-skeleton";
 import { BloodBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -26,10 +25,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { endpoints, errorMessage } from "@/lib/api";
 import { PAGE_SIZE, type Role, type UserStatus } from "@/lib/constants";
 import { initials } from "@/lib/format";
-import { userRowCard } from "@/lib/row-cards";
 import type { Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import RowMenu from "./row-menu";
+import { userRowCard } from "./r12-adapters";
+import RowCards from "./row-cards";
+import { ListSkeleton } from "./skeletons";
 import StatusFilter from "./status-filter";
 import { useDashboardUser } from "./user-context";
 
@@ -44,7 +44,7 @@ const roleOptions = [
   { value: "admin", label: "Admin" },
 ] as const;
 
-type Pending = { user: Me; kind: "status"; value: UserStatus } | { user: Me; kind: "role"; value: Role };
+export type Pending = { user: Me; kind: "status"; value: UserStatus } | { user: Me; kind: "role"; value: Role };
 
 export default function UsersTable() {
   const me = useDashboardUser();
@@ -130,7 +130,7 @@ export default function UsersTable() {
       </div>
 
       {query.isPending ? (
-        <TableSkeleton rows={6} cols={6} className="rounded-none border-0" />
+        <ListSkeleton rows={6} cols={6} avatar />
       ) : query.isError ? (
         <div className="p-4">
           <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
@@ -138,145 +138,9 @@ export default function UsersTable() {
       ) : rows.length === 0 ? (
         <EmptyState className="rounded-none border-0" title="No users found" description="Try another filter or search." />
       ) : (
-        <>
-          {/* phones get cards, the table starts at md */}
-          <ul className={cn("divide-y md:hidden", query.isPlaceholderData && "opacity-60")} aria-label="Users">
-            {rows.map((u) => {
-              const c = userRowCard(u, u.id === me.id);
-              return (
-                <li key={u.id} className="flex items-start gap-3 p-4" data-row-card>
-                  <Avatar className="size-10">
-                    <AvatarImage src={c.image ?? undefined} alt={c.title} className="object-cover" />
-                    <AvatarFallback>{initials(c.title)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">
-                      {c.title}
-                      {c.self && <span className="ml-2 rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
-                    </p>
-                    <p className="truncate text-sm text-muted-foreground">{c.email}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {c.bloodGroup && <BloodBadge group={c.bloodGroup} variant="quiet" />}
-                      <span className="text-sm capitalize">{c.role}</span>
-                      <Badge
-                        variant="secondary"
-                        className={cn("gap-1.5 border-0 capitalize", c.status === "active" ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive")}
-                      >
-                        <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                        {c.status}
-                      </Badge>
-                    </div>
-                  </div>
-                  <RowMenu
-                    label={`Actions for ${c.title}`}
-                    actions={c.actions}
-                    onAction={(key) => {
-                      if (key === "block") setPending({ user: u, kind: "status", value: "blocked" });
-                      if (key === "unblock") setPending({ user: u, kind: "status", value: "active" });
-                      if (key === "make-volunteer") setPending({ user: u, kind: "role", value: "volunteer" });
-                      if (key === "make-admin") setPending({ user: u, kind: "role", value: "admin" });
-                    }}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-          <div className={`hidden overflow-x-auto md:block ${query.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/40 hover:bg-muted/40">
-                  <TableHead>User</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Blood</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((u) => {
-                  const self = u.id === me.id;
-                  return (
-                    <TableRow key={u.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="size-9">
-                            <AvatarImage src={u.image ?? undefined} alt={u.name} className="object-cover" />
-                            <AvatarFallback>{initials(u.name)}</AvatarFallback>
-                          </Avatar>
-                          <span className="font-semibold">
-                            {u.name}
-                            {self && <span className="ml-2 rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                      <TableCell>{u.bloodGroup ? <BloodBadge group={u.bloodGroup} variant="quiet" /> : <span className="text-muted-foreground">–</span>}</TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-1.5 text-sm font-medium capitalize">
-                          {u.role === "admin" ? (
-                            <ShieldCheck className="size-3.5 text-muted-foreground" aria-hidden />
-                          ) : u.role === "volunteer" ? (
-                            <HandHeart className="size-3.5 text-muted-foreground" aria-hidden />
-                          ) : (
-                            <UserRound className="size-3.5 text-muted-foreground" aria-hidden />
-                          )}
-                          {u.role}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="secondary"
-                          className={cn("gap-1.5 border-0 capitalize", u.status === "active" ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive")}
-                        >
-                          <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                          {u.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${u.name}`} disabled={self} className="text-muted-foreground hover:text-foreground">
-                              <MoreVertical />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Manage user</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {u.status === "active" ? (
-                              <DropdownMenuItem variant="destructive" onSelect={() => setPending({ user: u, kind: "status", value: "blocked" })}>
-                                <Ban /> Block
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem onSelect={() => setPending({ user: u, kind: "status", value: "active" })}>
-                                <CheckCircle2 /> Unblock
-                              </DropdownMenuItem>
-                            )}
-                            {u.role === "donor" && (
-                              <DropdownMenuItem onSelect={() => setPending({ user: u, kind: "role", value: "volunteer" })}>
-                                <HandHeart /> Make volunteer
-                              </DropdownMenuItem>
-                            )}
-                            {u.role !== "admin" && (
-                              <DropdownMenuItem onSelect={() => setPending({ user: u, kind: "role", value: "admin" })}>
-                                <ShieldCheck /> Make admin
-                              </DropdownMenuItem>
-                            )}
-                            {u.role === "admin" && (
-                              <DropdownMenuItem disabled>
-                                <UserRound /> Already an admin
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </>
+        <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
+          <UsersView rows={rows} meId={me.id} onAction={setPending} />
+        </div>
       )}
       <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
 
@@ -293,5 +157,146 @@ export default function UsersTable() {
         />
       )}
     </div>
+  );
+}
+
+function RoleLabel({ role }: { role: Role }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm font-medium capitalize">
+      {role === "admin" ? (
+        <ShieldCheck className="size-3.5 text-muted-foreground" aria-hidden />
+      ) : role === "volunteer" ? (
+        <HandHeart className="size-3.5 text-muted-foreground" aria-hidden />
+      ) : (
+        <UserRound className="size-3.5 text-muted-foreground" aria-hidden />
+      )}
+      {role}
+    </span>
+  );
+}
+
+function UserStatusBadge({ status }: { status: UserStatus }) {
+  return (
+    <Badge variant="secondary" className={cn("gap-1.5 border-0 capitalize", status === "active" ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive")}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {status}
+    </Badge>
+  );
+}
+
+// block / unblock and the role changes
+function UserMenu({ user, self, onAction }: { user: Me; self: boolean; onAction: (p: Pending) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${user.name}`} disabled={self} className="text-muted-foreground hover:text-foreground">
+          <MoreVertical />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuLabel>Manage user</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {user.status === "active" ? (
+          <DropdownMenuItem variant="destructive" onSelect={() => onAction({ user, kind: "status", value: "blocked" })}>
+            <Ban /> Block
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onSelect={() => onAction({ user, kind: "status", value: "active" })}>
+            <CheckCircle2 /> Unblock
+          </DropdownMenuItem>
+        )}
+        {user.role === "donor" && (
+          <DropdownMenuItem onSelect={() => onAction({ user, kind: "role", value: "volunteer" })}>
+            <HandHeart /> Make volunteer
+          </DropdownMenuItem>
+        )}
+        {user.role !== "admin" && (
+          <DropdownMenuItem onSelect={() => onAction({ user, kind: "role", value: "admin" })}>
+            <ShieldCheck /> Make admin
+          </DropdownMenuItem>
+        )}
+        {user.role === "admin" && (
+          <DropdownMenuItem disabled>
+            <UserRound /> Already an admin
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// the rows the page shows: a table from md up, one card per user on phones
+export function UsersView({ rows, meId, onAction }: { rows: Me[]; meId: string; onAction: (p: Pending) => void }) {
+  return (
+    <>
+      <RowCards
+        rows={rows}
+        rowKey={(u) => u.id}
+        card={(u) => userRowCard(u, u.id === meId)}
+        leading={(u) => (
+          <Avatar className="size-10">
+            <AvatarImage src={u.image ?? undefined} alt="" className="object-cover" />
+            <AvatarFallback>{initials(u.name)}</AvatarFallback>
+          </Avatar>
+        )}
+        subtitle={(u) => u.email}
+        chips={(u) => (
+          <>
+            <RoleLabel role={u.role} />
+            {u.id === meId && <span className="rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
+          </>
+        )}
+        onAction={(key, user) => {
+          if (key === "block" || key === "unblock") onAction({ user, kind: "status", value: key === "block" ? "blocked" : "active" });
+          else if (key === "make-volunteer" || key === "make-admin") onAction({ user, kind: "role", value: key === "make-admin" ? "admin" : "volunteer" });
+        }}
+      />
+      <div className="hidden overflow-x-auto md:block">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
+              <TableHead>User</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Blood</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((u) => {
+              const self = u.id === meId;
+              return (
+                <TableRow key={u.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-9">
+                        <AvatarImage src={u.image ?? undefined} alt={u.name} className="object-cover" />
+                        <AvatarFallback>{initials(u.name)}</AvatarFallback>
+                      </Avatar>
+                      <span className="font-semibold">
+                        {u.name}
+                        {self && <span className="ml-2 rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{u.email}</TableCell>
+                  <TableCell>{u.bloodGroup ? <BloodBadge group={u.bloodGroup} variant="quiet" /> : <span className="text-muted-foreground">–</span>}</TableCell>
+                  <TableCell>
+                    <RoleLabel role={u.role} />
+                  </TableCell>
+                  <TableCell>
+                    <UserStatusBadge status={u.status} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <UserMenu user={u} self={self} onAction={onAction} />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }

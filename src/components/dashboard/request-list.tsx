@@ -8,11 +8,11 @@ import { Input } from "@/components/ui/input";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
-import TableSkeleton from "@/components/shared/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { endpoints, errorMessage } from "@/lib/api";
 import { PAGE_SIZE, REQUEST_STATUSES, STATUS_LABEL, URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import RequestTable, { type TableMode } from "./request-table";
+import { ListSkeleton } from "./skeletons";
 import StatusFilter from "./status-filter";
 
 const urgencyOptions = URGENCIES.map((u) => ({ value: u, label: URGENCY_LABEL[u] }));
@@ -89,7 +89,7 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
         )}
       </div>
       {query.isPending ? (
-        <TableSkeleton rows={6} cols={7} className="rounded-none border-0" />
+        <ListSkeleton rows={6} cols={7} />
       ) : query.isError ? (
         <div className="p-4">
           <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />

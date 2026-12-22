@@ -6,17 +6,19 @@ import MiniMap from "@/components/home/map/mini-map";
 import { findPoint } from "@/components/home/map/region";
 import { useRequestPins } from "@/hooks/use-map-data";
 import { BLOOD_GROUPS } from "@/lib/constants";
+import { TriangleAlert } from "lucide-react";
+import { useBloodNeed } from "@/hooks/use-home-data";
 import type { DashboardStats } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { lowestGroup } from "./r12-adapters";
+import { NumberSkeleton } from "./skeletons";
 
 // where the open requests are, on the same dot map as the home page,
 // next to the donors counted by blood group
-export default function RegionCoverage({
-  bloodGroups,
-  lowest,
-}: {
-  bloodGroups: DashboardStats["bloodGroups"];
-  lowest?: { bloodGroup: string; warn: boolean; text: string } | null;
-}) {
+// bloodGroups is undefined while the numbers load: the cards and their words are drawn at once.
+// openByGroup: open requests per group, read from the public need numbers when it is not passed
+export default function RegionCoverage({ bloodGroups, openByGroup }: { bloodGroups?: DashboardStats["bloodGroups"]; openByGroup?: Record<string, number> }) {
+  const need = useBloodNeed();
   // the requests still open now, the same list the home page map uses, so both agree
   const pins = useRequestPins();
   const publicStats = usePublicStats();
@@ -30,6 +32,13 @@ export default function RegionCoverage({
   const covered = publicStats.data?.districtsCovered;
 
   const groupCount = (g: string) => bloodGroups?.find((b) => b.bloodGroup === g)?.count ?? 0;
+
+  // the group with the fewest donors. it is only "short" (and only then red) when it has no donor at all,
+  // or when its open requests are already as many as its donors
+  const low = lowestGroup(bloodGroups);
+  const open = low ? (openByGroup?.[low.group] ?? need.data?.find((n) => n.bloodGroup === low.group)?.openCount) : undefined;
+  const short = Boolean(low && (low.count === 0 || (open !== undefined && open > 0 && open >= low.count)));
+  const lowName = low?.group.replace("-", "−");
 
   return (
     <div className="grid gap-5 xl:grid-cols-3">
@@ -88,24 +97,47 @@ export default function RegionCoverage({
         </div>
       </section>
 
-      <section aria-labelledby="groups-title" className="rounded-xl border bg-card p-5 sm:p-6">
+      <section aria-labelledby="groups-title" className="flex flex-col rounded-xl border bg-card p-5 sm:p-6">
         <h2 id="groups-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
           Donors by blood group
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Registered donors in each of the {BLOOD_GROUPS.length} groups.</p>
-        {lowest?.warn && (
-          <p className="mt-3 text-sm font-medium text-primary" data-lowest-group>
-            {lowest.text}
-          </p>
-        )}
         <dl className="mt-6 grid grid-cols-4 gap-2.5">
           {BLOOD_GROUPS.map((g) => (
-            <div key={g} className="flex aspect-square flex-col items-center justify-center rounded-lg border tabular-nums">
+            <div
+              key={g}
+              className={cn(
+                "flex aspect-square flex-col items-center justify-center rounded-lg border tabular-nums",
+                low?.group === g && (short ? "border-destructive/60 bg-destructive/8" : "border-foreground/45"),
+              )}
+            >
               <dt className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">{g.replace("-", "−")}</dt>
-              <dd className="mt-1 text-xl leading-none font-semibold tracking-tight">{groupCount(g)}</dd>
+              <dd className="mt-1 text-xl leading-none font-semibold tracking-tight">{bloodGroups ? groupCount(g) : <NumberSkeleton className="w-[2ch]" />}</dd>
             </div>
           ))}
         </dl>
+        {low && (
+          <div className="mt-auto pt-5">
+            <div className="border-t pt-4">
+              <p className="eyebrow text-[0.75rem]">Lowest group</p>
+              <p className={cn("mt-1.5 flex items-start gap-2 leading-snug font-semibold", short && "text-destructive")}>
+                {short && <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
+                {low.text}
+              </p>
+              <p className="mt-1 text-sm leading-snug text-muted-foreground">
+                {short
+                  ? low.count === 0
+                    ? `A request for ${lowName} has nobody to ask.`
+                    : `${open} open ${open === 1 ? "request needs" : "requests need"} ${lowName} right now. Ask ${lowName} donors to join.`
+                  : open === undefined
+                    ? "Not short: no shortage is on record for it."
+                    : open === 0
+                      ? `Not short: no open request needs ${lowName} right now.`
+                      : `Not short: ${open} open ${open === 1 ? "request" : "requests"} for ${low.count} donors.`}
+              </p>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

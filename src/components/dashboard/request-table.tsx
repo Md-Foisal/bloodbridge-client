@@ -20,11 +20,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRequestActions } from "@/hooks/use-request-actions";
 import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/constants";
-import { requestRowCard } from "@/lib/row-cards";
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import RowMenu from "./row-menu";
+import { requestRowCard } from "./r12-adapters";
+import RowCards from "./row-cards";
 
 // owner: done / cancel while in progress, edit, delete. admin: same on every request and any status.
 // volunteer: can only change the status
@@ -48,44 +48,27 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
   const { setStatus, remove } = useRequestActions();
   const [toDelete, setToDelete] = useState<DonationRequest | null>(null);
   const showRequester = mode !== "owner";
+  const busyId = setStatus.isPending ? setStatus.variables?.id : remove.isPending ? remove.variables : null;
 
   return (
     <>
-      {/* phones get cards, the table starts at md */}
-      <ul className={cn("divide-y md:hidden", framed && "rounded-xl border bg-card")} aria-label="Donation requests">
-        {requests.map((r) => {
-          const c = requestRowCard(r, mode);
-          const busy = (setStatus.isPending && setStatus.variables?.id === r._id) || (remove.isPending && remove.variables === r._id);
-          return (
-            <li key={r._id} className="flex items-start gap-3 p-4" data-row-card>
-              <BloodBadge group={c.bloodGroup} variant="quiet" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{c.title}</p>
-                {c.by && <p className="truncate text-sm text-muted-foreground">{c.by}</p>}
-                <p className="mt-1 text-sm text-muted-foreground">{c.meta}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <StatusBadge status={c.status} />
-                  {c.urgency && <UrgencyBadge urgency={c.urgency} hideNormal className="h-5 px-2 text-[0.6875rem]" />}
-                </div>
-                {c.donor && <p className="mt-1.5 truncate text-sm">{c.donor}</p>}
-              </div>
-              <RowMenu
-                label={`Actions for ${c.title}`}
-                actions={c.actions}
-                disabled={busy}
-                status={r.status}
-                onStatus={(status) => setStatus.mutate({ id: r._id, status })}
-                onAction={(key) => {
-                  if (key === "done") setStatus.mutate({ id: r._id, status: "done" });
-                  if (key === "cancel") setStatus.mutate({ id: r._id, status: "canceled" });
-                  if (key === "delete") setToDelete(r);
-                }}
-              />
-            </li>
-          );
-        })}
-      </ul>
-      <div className={cn("hidden md:block", framed ? "overflow-x-auto rounded-xl border bg-card" : "overflow-x-auto")}>
+      {/* below md the same rows are cards, the table is for wider screens */}
+      <RowCards
+        rows={requests}
+        rowKey={(r) => r._id}
+        card={(r) => requestRowCard(r, mode)}
+        framed={framed}
+        busyKey={busyId}
+        subtitle={showRequester ? (r) => `by ${r.requesterName}` : undefined}
+        chips={(r) => (r.status === "pending" || r.status === "inprogress" ? <UrgencyBadge urgency={r.urgency} hideNormal /> : null)}
+        note={(r) => (r.donor && r.status !== "pending" ? `Donor: ${r.donor.name}` : null)}
+        onAction={(key, r) => {
+          if (key === "delete") setToDelete(r);
+          else if (key === "done" || key === "cancel") setStatus.mutate({ id: r._id, status: key === "done" ? "done" : "canceled" });
+          else if (key.startsWith("status:")) setStatus.mutate({ id: r._id, status: key.slice(7) as RequestStatus });
+        }}
+      />
+      <div className={framed ? "hidden overflow-x-auto rounded-xl border bg-card md:block" : "hidden overflow-x-auto md:block"}>
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -223,7 +206,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
 }
 
 // the volunteer's only action gets its word, the admin's row has four actions so it is an icon there
-function StatusMenu({ value, onChange, disabled, compact }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean; compact?: boolean }) {
+export function StatusMenu({ value, onChange, disabled, compact }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean; compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

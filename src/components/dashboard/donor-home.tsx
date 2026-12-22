@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, PlusCircle } from "lucide-react";
 import ErrorState from "@/components/shared/error-state";
-import TableSkeleton from "@/components/shared/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { endpoints, errorMessage } from "@/lib/api";
 import { ImpactRow } from "./eligibility-card";
 import RequestTable from "./request-table";
+import { ListSkeleton } from "./skeletons";
 import Welcome from "./welcome";
 
 export default function DonorHome() {
@@ -22,7 +22,7 @@ export default function DonorHome() {
         <ImpactRow />
       </div>
       {recent.isPending ? (
-        <TableSkeleton rows={3} cols={7} />
+        <ListSkeleton rows={3} cols={7} framed />
       ) : recent.isError ? (
         <ErrorState message={errorMessage(recent.error)} onRetry={() => recent.refetch()} />
       ) : list.length > 0 ? (
