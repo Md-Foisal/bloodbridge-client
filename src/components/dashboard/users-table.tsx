@@ -35,20 +35,27 @@ const statusOptions = [
   { value: "blocked", label: "Blocked" },
 ] as const;
 
+const roleOptions = [
+  { value: "donor", label: "Donor" },
+  { value: "volunteer", label: "Volunteer" },
+  { value: "admin", label: "Admin" },
+] as const;
+
 type Pending = { user: Me; kind: "status"; value: UserStatus } | { user: Me; kind: "role"; value: Role };
 
 export default function UsersTable() {
   const me = useDashboardUser();
   const qc = useQueryClient();
   const [status, setStatus] = useState("");
+  const [role, setRole] = useState("");
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<Pending | null>(null);
 
   const query = useQuery({
-    queryKey: ["users", status, term, page],
-    queryFn: () => endpoints.users({ status, search: term, page, limit: PAGE_SIZE }),
+    queryKey: ["users", status, role, term, page],
+    queryFn: () => endpoints.users({ status, role, search: term, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   });
 
@@ -99,6 +106,16 @@ export default function UsersTable() {
           options={statusOptions}
           onChange={(v) => {
             setStatus(v);
+            setPage(1);
+          }}
+        />
+        <StatusFilter
+          label="Filter by role"
+          allLabel="All roles"
+          value={role}
+          options={roleOptions}
+          onChange={(v) => {
+            setRole(v);
             setPage(1);
           }}
         />
