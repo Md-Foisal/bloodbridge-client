@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, fieldErrors } from "@/lib/api";
+import { URGENCIES, URGENCY_LABEL, type Urgency } from "@/lib/constants";
 import { districtName, upazilaName } from "@/lib/geo";
 import type { DonationRequest, RequestInput } from "@/lib/types";
 import BloodGroupSelect from "./blood-group-select";
@@ -15,6 +17,12 @@ import LocationSelect from "./location-select";
 
 type Values = Omit<RequestInput, "bloodGroup"> & { bloodGroup: string };
 type Errors = Partial<Record<keyof Values, string>>;
+
+const URGENCY_HINT: Record<Urgency, string> = {
+  critical: " (needed within hours)",
+  urgent: " (needed within a day or two)",
+  normal: " (planned)",
+};
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -29,6 +37,7 @@ function fromRequest(r?: DonationRequest): Values {
     donationDate: r?.donationDate ?? "",
     donationTime: r?.donationTime ?? "",
     requestMessage: r?.requestMessage ?? "",
+    urgency: r?.urgency ?? "normal",
   };
 }
 
@@ -168,6 +177,23 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
           <Label htmlFor="donationTime">Donation time</Label>
           <Input id="donationTime" type="time" value={values.donationTime} onChange={(e) => set({ donationTime: e.target.value })} />
           <Err msg={errors.donationTime} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="urgency">Urgency</Label>
+          <Select value={values.urgency ?? "normal"} onValueChange={(v) => set({ urgency: v as Urgency })} disabled={disabled}>
+            <SelectTrigger id="urgency" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {URGENCIES.map((u) => (
+                <SelectItem key={u} value={u}>
+                  {URGENCY_LABEL[u]}
+                  <span className="text-muted-foreground">{URGENCY_HINT[u]}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Err msg={errors.urgency} />
         </div>
         <div className="grid gap-2 sm:col-span-2">
           <Label htmlFor="requestMessage">Request message</Label>
