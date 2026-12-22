@@ -30,14 +30,24 @@ export function clearToken() {
   cachedToken = null;
 }
 
+export type FieldIssue = { path: string; message: string };
+
 export class ApiError extends Error {
   status: number;
   code?: string;
-  constructor(message: string, status: number, code?: string) {
+  errors?: FieldIssue[];
+  constructor(message: string, status: number, code?: string, errors?: FieldIssue[]) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
   }
+}
+
+// server validation errors keyed by field name, for showing under the inputs
+export function fieldErrors(err: unknown): Record<string, string> {
+  if (!(err instanceof ApiError) || !err.errors) return {};
+  return Object.fromEntries(err.errors.map((e) => [e.path.split(".")[0], e.message]));
 }
 
 type Query = Record<string, string | number | undefined | null>;
@@ -84,8 +94,8 @@ export async function api<T>(path: string, { method = "GET", body, auth = false,
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) clearToken();
-    const d = data as { message?: string; code?: string };
-    throw new ApiError(d.message || "Something went wrong", res.status, d.code);
+    const d = data as { message?: string; code?: string; errors?: FieldIssue[] };
+    throw new ApiError(d.message || "Something went wrong", res.status, d.code, d.errors);
   }
   return data as T;
 }
@@ -126,7 +136,7 @@ export const endpoints = {
 
   fundings: (q: { page?: number; limit?: number }) =>
     api<Paged<Funding> & { meta: { totalAmount?: number } }>("/fundings", { query: q, auth: true }),
-  checkout: (amount: number) => api<{ url: string }>("/fundings/checkout", { method: "POST", body: { amount }, auth: true }),
+  checkout: (amount: number) => api<{ url: string; tranId: string }>("/fundings/checkout", { method: "POST", body: { amount }, auth: true }),
 
   // admin + volunteer
   allRequests: (q: { status?: string; page?: number; limit?: number; search?: string }) =>

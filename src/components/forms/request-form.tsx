@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { errorMessage, fieldErrors } from "@/lib/api";
 import { districtName, upazilaName } from "@/lib/geo";
 import type { DonationRequest, RequestInput } from "@/lib/types";
 import BloodGroupSelect from "./blood-group-select";
@@ -55,6 +56,7 @@ interface Props {
   initial?: DonationRequest;
   submitLabel: string;
   disabled?: boolean;
+  // throw to keep the form open, the error message and field errors are shown here
   onSubmit: (values: RequestInput) => Promise<unknown>;
 }
 
@@ -85,6 +87,10 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
         recipientDistrict: districtName(values.recipientDistrictId),
         recipientUpazila: upazilaName(values.recipientUpazilaId),
       });
+    } catch (err) {
+      // server side checks come back per field, show them under the inputs
+      setErrors(fieldErrors(err) as Errors);
+      toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }

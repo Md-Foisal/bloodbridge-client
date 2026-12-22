@@ -51,14 +51,10 @@ export default function EditRequest({ id }: { id: string }) {
           initial={r}
           submitLabel="Update donation request"
           onSubmit={async (values) => {
-            try {
-              await endpoints.updateRequest(id, values);
-              qc.invalidateQueries({ queryKey: ["requests"] });
-              toast.success("Donation request updated");
-              router.back();
-            } catch (err) {
-              toast.error(errorMessage(err));
-            }
+            await endpoints.updateRequest(id, values);
+            qc.invalidateQueries({ queryKey: ["requests"] });
+            toast.success("Donation request updated");
+            router.back();
           }}
         />
       </CardContent>
