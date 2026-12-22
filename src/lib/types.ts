@@ -20,6 +20,7 @@ export interface Me {
   available?: boolean;
   requestsCreated?: number;
   memberSince?: string | null;
+  coverImage?: string | null;
 }
 
 export interface DonationRequest {
