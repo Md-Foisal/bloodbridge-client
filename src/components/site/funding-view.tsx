@@ -24,9 +24,9 @@ const MIN = 10;
 const MAX = 500000;
 
 const results = {
-  success: { icon: CircleCheck, title: "Payment successful", text: "Thank you! Your fund is now in the list below.", tone: "border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300" },
-  failed: { icon: CircleX, title: "Payment failed", text: "Nothing was charged. Please try again or use another method.", tone: "border-destructive/30 bg-destructive/5 text-destructive" },
-  cancelled: { icon: Undo2, title: "Payment cancelled", text: "You cancelled the payment, nothing was charged.", tone: "border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-300" },
+  success: { icon: CircleCheck, title: "Payment successful", text: "Thank you! Your fund is now in the list below.", tone: "border-success/40 bg-success/10 text-success" },
+  failed: { icon: CircleX, title: "Payment failed", text: "Nothing was charged. Please try again or use another method.", tone: "border-destructive/40 bg-destructive/10 text-destructive" },
+  cancelled: { icon: Undo2, title: "Payment cancelled", text: "You cancelled the payment, nothing was charged.", tone: "border-warn/40 bg-warn/10 text-warn" },
 } as const;
 
 export default function FundingView() {
@@ -72,13 +72,13 @@ export default function FundingView() {
   const total = query.data?.meta.totalAmount;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {result && (
-        <div className={cn("flex items-start gap-3 rounded-xl border p-4", result.tone)}>
-          <result.icon className="mt-0.5 size-5 shrink-0" />
+        <div role="status" className={cn("flex items-start gap-3 rounded-xl border p-4", result.tone)}>
+          <result.icon className="mt-0.5 size-5 shrink-0" aria-hidden />
           <div className="flex-1">
-            <p className="font-medium">{result.title}</p>
-            <p className="text-sm opacity-90">{result.text}</p>
+            <p className="font-semibold">{result.title}</p>
+            <p className="text-sm text-foreground">{result.text}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => router.replace("/funding")}>
             Dismiss
@@ -89,12 +89,12 @@ export default function FundingView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Card className="sm:min-w-72">
           <CardContent className="flex items-center gap-4">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <HandCoins className="size-5" />
+            <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <HandCoins className="size-5" aria-hidden />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total raised</p>
-              <p className="text-2xl font-semibold tabular-nums">{total !== undefined ? formatTaka(total) : "…"}</p>
+              <p className="eyebrow">Total raised</p>
+              <p className="mt-0.5 text-3xl leading-none font-semibold tracking-tight">{total !== undefined ? formatTaka(total) : "…"}</p>
             </div>
           </CardContent>
         </Card>
@@ -110,10 +110,10 @@ export default function FundingView() {
       ) : rows.length === 0 ? (
         <EmptyState icon={<HandCoins className="size-5" />} title="No funds yet" description="Be the first one to support the platform." />
       ) : (
-        <div className="overflow-x-auto rounded-xl border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
+              <TableRow className="hover:bg-transparent">
                 <TableHead className="w-12">#</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Amount</TableHead>
@@ -124,7 +124,7 @@ export default function FundingView() {
               {rows.map((f, i) => (
                 <TableRow key={f._id}>
                   <TableCell className="text-muted-foreground">{(page - 1) * 10 + i + 1}</TableCell>
-                  <TableCell className="font-medium">{f.name}</TableCell>
+                  <TableCell className="font-semibold">{f.name}</TableCell>
                   <TableCell className="tabular-nums">{formatTaka(f.amount)}</TableCell>
                   <TableCell>{formatDate(f.paidAt ?? f.createdAt)}</TableCell>
                 </TableRow>

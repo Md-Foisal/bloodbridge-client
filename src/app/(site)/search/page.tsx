@@ -15,7 +15,7 @@ export default function SearchPage() {
         title="Search donors near the patient"
         description="Pick a blood group and a location. You can download the list as a PDF to share with family or the hospital."
       />
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="wrap py-10 md:py-14">
         <DonorSearch />
       </div>
     </>

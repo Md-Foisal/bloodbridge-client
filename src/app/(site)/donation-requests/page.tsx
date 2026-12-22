@@ -15,7 +15,7 @@ export default function DonationRequestsPage() {
         title="Someone near you needs blood"
         description="These patients are still waiting for a donor. Open a request to see the hospital and the details, then confirm if you can give."
       />
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="wrap py-10 md:py-14">
         <PendingRequests />
       </div>
     </>

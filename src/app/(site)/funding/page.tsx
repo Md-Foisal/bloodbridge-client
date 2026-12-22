@@ -15,7 +15,7 @@ export default async function FundingPage() {
         title="Support the people who keep blood moving"
         description="Every taka goes to running the platform: SMS alerts to donors, hospital outreach and keeping the service free."
       />
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="wrap py-10 md:py-14">
         <Suspense>
           <FundingView />
         </Suspense>

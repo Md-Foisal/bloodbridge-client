@@ -61,7 +61,7 @@ export default function DonorSearch() {
     <div className="space-y-8">
       <Card>
         <CardContent>
-          <form onSubmit={submit} className="grid gap-4 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] md:items-end">
+          <form onSubmit={submit} aria-label="Search donors" className="grid gap-5 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] md:items-end">
             <BloodGroupSelect value={bloodGroup} onChange={setBloodGroup} id="search-blood" />
             <LocationSelect idPrefix="search" districtId={loc.districtId} upazilaId={loc.upazilaId} onChange={setLoc} />
             <Button type="submit" disabled={search.isPending} className="w-full md:w-auto">
@@ -73,11 +73,11 @@ export default function DonorSearch() {
 
       {/* nothing shows until the first search, as the doc asks */}
       {searched && !search.isPending && search.isSuccess && (
-        <section className="space-y-4">
+        <section aria-labelledby="results-title" className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Users className="size-4" /> {donors.length} {donors.length === 1 ? "donor" : "donors"} found
-            </p>
+            <h2 id="results-title" className="heading-card flex items-center gap-2.5">
+              <Users className="size-5 text-muted-foreground" aria-hidden /> {donors.length} {donors.length === 1 ? "donor" : "donors"} found
+            </h2>
             {donors.length > 0 && (
               <Button variant="outline" onClick={pdf} disabled={pdfBusy}>
                 {pdfBusy ? <Loader2 className="animate-spin" /> : <Download />} Download PDF
@@ -87,13 +87,14 @@ export default function DonorSearch() {
           {donors.length === 0 ? (
             <EmptyState title="No donors match this search" description="Try a nearby upazila or another district." />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {donors.map((d, i) => (
-                <motion.div
+                <motion.li
                   key={d.id}
+                  className="reveal"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i, 12) * 0.03 }}
+                  transition={{ duration: 0.35, delay: Math.min(i, 12) * 0.03, ease: "easeOut" }}
                 >
                   <Card className="h-full">
                     <CardContent className="flex items-center gap-4">
@@ -102,23 +103,23 @@ export default function DonorSearch() {
                         <AvatarFallback>{initials(d.name)}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{d.name}</p>
-                        <p className="mt-1 flex items-center gap-1 truncate text-sm text-muted-foreground">
-                          <MapPin className="size-3.5 shrink-0" /> {d.upazila}, {d.district}
+                        <h3 className="heading-card truncate text-lg">{d.name}</h3>
+                        <p className="mt-0.5 flex items-center gap-1.5 truncate text-muted-foreground">
+                          <MapPin className="size-4 shrink-0" aria-hidden /> {d.upazila}, {d.district}
                         </p>
                       </div>
                       <BloodBadge group={d.bloodGroup} />
                     </CardContent>
                   </Card>
-                </motion.div>
+                </motion.li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       )}
       {search.isPending && (
-        <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Looking for donors…
+        <p role="status" className="flex items-center justify-center gap-2 py-10 text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> Looking for donors…
         </p>
       )}
     </div>
