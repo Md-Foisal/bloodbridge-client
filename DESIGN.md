@@ -20,7 +20,9 @@ Use the Tailwind token classes, never raw hex or `zinc/gray/red-500` classes.
 | `border` | `#c8d1c9` | `#2b3c37` | hairlines, card borders |
 | `input` | `#7c8a83` | `#5e736b` | form field borders (3:1 on the page) |
 | `destructive` | `#a8121d` | `#ff8a7f` | delete, errors |
-| `success` | `#1f6b4a` | `#7fd1a8` | done states (`text-success`) |
+| `success` | `#1f6b4a` | `#7fd1a8` | done status, payment ok |
+| `warn` | `#835400` | `#efc31d` | pending status, cancelled payment |
+| `info` | `#2a559c` | `#8fb3f0` | in progress status |
 | `dot`, `grid` | `#7e948b`, `#dce3dc` | `#587068`, `#1d2b27` | map dots and grid lines |
 | `chart-1..5` | red, blue, ochre, grey green, pink | lighter set | charts, in this order |
 | `group-o/a/b/ab` | blue, yellow, pink, white | same | small ABO swatches only, a design choice |
@@ -65,7 +67,12 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
 - **Card** (`ui/card`): white, 1px border, 24px padding, no shadow. `CardFooter` has a quiet fill.
 - **Fields** (`ui/input`, `textarea`, `select`): 40px tall, white fill, visible border, a `Label`
   above every field (`htmlFor`), error text below in `text-destructive text-sm`.
-- **Badge**: pill, 24px. Request status keeps its own colours in `shared/status-badge.tsx`.
+- **Badge**: pill, 24px. Request status (`shared/status-badge.tsx`) is a dot plus the word on a 12% tint:
+  pending `warn`, in progress `info`, done `success`, canceled `muted`. Charts use the same four.
+- **Request card**: `site/request-card.tsx`, one card for the home page and the requests page.
+- **Inner page top**: `site/page-intro.tsx` (eyebrow, `h1` in `heading-section`, one line of text).
+- **Dashboard**: stat cards use `dashboard/stat-card.tsx` (eyebrow label, 36px number, outlined icon).
+  `dashboard/region-coverage.tsx` shows open requests on the dot map.
 - **Blood group**: a red disc with white text (`size-14 rounded-full bg-primary text-primary-foreground font-bold`)
   on cards, or the small `BloodBadge` in tables. Write the minus as "−".
 - **Table**: uppercase muted column heads, 12px cell padding, hairline rows.
@@ -73,7 +80,8 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
 - **Theme toggle**: `components/layout/theme-toggle.tsx`, can be dropped into the dashboard sidebar.
 - **Map**: `components/home/map`. `region.ts` is the adapter (points with id, name, lat, lon and a
   projection made from their bounds). `bangladesh.ts` is the data. `DotMap` is the big map,
-  `MiniMap` the small one for cards. Place names appear only as data.
+  `MiniMap` the small one for cards and coverage views. `current.ts` names the one region the
+  site shows. Place names appear only as data.
 
 ## Motion
 
@@ -82,6 +90,9 @@ Uses the `motion` package. Calm and short.
 - Scroll reveal: `Reveal` from `components/home/reveal.tsx` (fade plus 14px rise, 0.45s, once).
 - Stagger siblings by 0.06 to 0.08s. No springs that overshoot, no bounce, no parallax.
 - Hover: colour changes in 150ms. Nothing moves more than 1px.
+- The hero map is the one place with a longer moment: a soft ring grows from the picked place
+  every 4s, and its three lines draw one after another (0.5s each) while the rows beside it
+  come in at the same pace. With reduced motion there is no ring and no tour, lines just show.
 - Anything animated from hidden gets the `reveal` class so it is visible with reduced motion,
   and every component checks `useReducedMotion()`.
 
