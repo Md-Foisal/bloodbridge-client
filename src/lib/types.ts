@@ -17,6 +17,7 @@ export interface Me {
   nextEligibleAt?: string | null;
   eligible?: boolean;
   donationsCount?: number;
+  available?: boolean;
 }
 
 export interface DonationRequest {
@@ -79,6 +80,7 @@ export interface PublicDonor {
   upazila: string;
   eligible?: boolean;
   nextEligibleAt?: string | null;
+  available?: boolean;
 }
 
 export interface PageMeta {
@@ -128,4 +130,25 @@ export interface AppNotification {
   link: string;
   read: boolean;
   createdAt: string;
+}
+
+// one row of GET /users/me/donations: a request where I am the donor
+export interface MyDonation {
+  requestId: string;
+  donationDate: string;
+  donationTime: string;
+  hospitalName: string;
+  recipientDistrict: string;
+  recipientUpazila: string;
+  recipientFirstName: string;
+  urgency: Urgency;
+  status: "inprogress" | "done";
+  acceptedAt: string | null;
+  requestCreatedAt: string;
+}
+
+export interface MyStats {
+  donationsCount: number;
+  requestsCreated: number;
+  memberSince: string | null;
 }
