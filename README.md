@@ -4,8 +4,9 @@ BloodBridge helps a patient's family find a blood donor nearby. They post a requ
 
 This repo is the website (Next.js). The API is a separate Express app.
 
-- **Live site:** _add link_
-- **Server repo:** _add link_
+- **Live site:** https://joinbloodbridge.vercel.app
+- **Live API:** https://bloodbridge-api.vercel.app
+- **Server repo:** https://github.com/Md-Foisal/bloodbridge-server
 
 ## What you can do
 
