@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import StatusBadge from "@/components/shared/status-badge";
+import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -113,11 +114,14 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/donation-requests">
-          <ArrowLeft /> All requests
-        </Link>
-      </Button>
+      <div className="flex items-center justify-between gap-3">
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link href="/donation-requests">
+            <ArrowLeft /> All requests
+          </Link>
+        </Button>
+        <ShareRequest request={r} />
+      </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-start justify-between gap-4">
