@@ -1,23 +1,23 @@
 "use client";
 
-import { usePendingRequests, usePublicStats } from "@/components/home/live-data";
+import { usePublicStats } from "@/components/home/live-data";
 import { region } from "@/components/home/map/current";
 import MiniMap from "@/components/home/map/mini-map";
 import { findPoint } from "@/components/home/map/region";
+import { useRequestPins } from "@/hooks/use-map-data";
 import { BLOOD_GROUPS } from "@/lib/constants";
 import type { DashboardStats } from "@/lib/types";
 
 // where the open requests are, on the same dot map as the home page,
 // next to the donors counted by blood group
 export default function RegionCoverage({ bloodGroups }: { bloodGroups: DashboardStats["bloodGroups"] }) {
-  const pending = usePendingRequests();
+  // the requests still open now, the same list the home page map uses, so both agree
+  const pins = useRequestPins();
   const publicStats = usePublicStats();
 
   // open requests counted per place, busiest first
-  const perPlace = new Map<string, number>();
-  for (const r of pending.data?.data ?? []) perPlace.set(r.recipientDistrictId, (perPlace.get(r.recipientDistrictId) ?? 0) + 1);
-  const busiest = [...perPlace.entries()]
-    .map(([id, count]) => ({ place: findPoint(region, id), count }))
+  const busiest = Object.entries(pins.byDistrict)
+    .map(([id, rows]) => ({ place: findPoint(region, id), count: rows.length }))
     .filter((row) => row.place)
     .sort((a, b) => b.count - a.count);
   const total = region.points.length;
@@ -41,7 +41,7 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
               <div className="py-3 pr-3">
                 <dt className="eyebrow text-[0.75rem]">With an open request</dt>
                 <dd className="mt-1 text-2xl leading-none font-semibold tracking-tight">
-                  {busiest.length} <span className="text-base font-normal text-muted-foreground">of {total}</span>
+                  {pins.data ? busiest.length : "–"} <span className="text-base font-normal text-muted-foreground">of {total}</span>
                 </dd>
               </div>
               <div className="border-l py-3 pl-4">
@@ -64,7 +64,18 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
               </ol>
             ) : (
               <p className="mt-4 text-muted-foreground">
-                {pending.isPending ? "Loading the open requests." : "No open requests to show right now."}
+                {pins.isError ? (
+                  <>
+                    The open requests could not be loaded.{" "}
+                    <button type="button" onClick={() => pins.refetch()} className="font-medium text-foreground underline underline-offset-4">
+                      Try again
+                    </button>
+                  </>
+                ) : pins.data ? (
+                  "No open requests to show right now."
+                ) : (
+                  "Loading the open requests."
+                )}
               </p>
             )}
           </div>
