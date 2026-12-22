@@ -20,9 +20,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRequestActions } from "@/hooks/use-request-actions";
 import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/constants";
+import { requestRowCard } from "@/lib/row-cards";
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import RowMenu from "./row-menu";
 
 // owner: done / cancel while in progress, edit, delete. admin: same on every request and any status.
 // volunteer: can only change the status
@@ -49,7 +51,41 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
 
   return (
     <>
-      <div className={framed ? "overflow-x-auto rounded-xl border bg-card" : "overflow-x-auto"}>
+      {/* phones get cards, the table starts at md */}
+      <ul className={cn("divide-y md:hidden", framed && "rounded-xl border bg-card")} aria-label="Donation requests">
+        {requests.map((r) => {
+          const c = requestRowCard(r, mode);
+          const busy = (setStatus.isPending && setStatus.variables?.id === r._id) || (remove.isPending && remove.variables === r._id);
+          return (
+            <li key={r._id} className="flex items-start gap-3 p-4" data-row-card>
+              <BloodBadge group={c.bloodGroup} variant="quiet" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{c.title}</p>
+                {c.by && <p className="truncate text-sm text-muted-foreground">{c.by}</p>}
+                <p className="mt-1 text-sm text-muted-foreground">{c.meta}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={c.status} />
+                  {c.urgency && <UrgencyBadge urgency={c.urgency} hideNormal className="h-5 px-2 text-[0.6875rem]" />}
+                </div>
+                {c.donor && <p className="mt-1.5 truncate text-sm">{c.donor}</p>}
+              </div>
+              <RowMenu
+                label={`Actions for ${c.title}`}
+                actions={c.actions}
+                disabled={busy}
+                status={r.status}
+                onStatus={(status) => setStatus.mutate({ id: r._id, status })}
+                onAction={(key) => {
+                  if (key === "done") setStatus.mutate({ id: r._id, status: "done" });
+                  if (key === "cancel") setStatus.mutate({ id: r._id, status: "canceled" });
+                  if (key === "delete") setToDelete(r);
+                }}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <div className={cn("hidden md:block", framed ? "overflow-x-auto rounded-xl border bg-card" : "overflow-x-auto")}>
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
