@@ -51,7 +51,6 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
           <TableHeader>
             <TableRow className="bg-muted/50">
               <TableHead>Recipient</TableHead>
-              {showRequester && <TableHead>Requester</TableHead>}
               <TableHead>Location</TableHead>
               <TableHead>Date &amp; time</TableHead>
               <TableHead>Blood</TableHead>
@@ -65,15 +64,14 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
               const busy = (setStatus.isPending && setStatus.variables?.id === r._id) || (remove.isPending && remove.variables === r._id);
               return (
                 <TableRow key={r._id}>
-                  <TableCell className="font-medium">{r.recipientName}</TableCell>
-                  {showRequester && (
-                    <TableCell>
-                      <p className="max-w-44 truncate">{r.requesterName}</p>
-                      <p className="max-w-44 truncate text-sm text-muted-foreground" title={r.requesterEmail}>
-                        {r.requesterEmail}
+                  <TableCell>
+                    <p className="max-w-40 truncate font-medium">{r.recipientName}</p>
+                    {showRequester && (
+                      <p className="max-w-40 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
+                        by {r.requesterName}
                       </p>
-                    </TableCell>
-                  )}
+                    )}
+                  </TableCell>
                   <TableCell>
                     <p className="whitespace-nowrap">{r.recipientUpazila}</p>
                     <p className="text-sm whitespace-nowrap text-muted-foreground">{r.recipientDistrict}</p>
@@ -91,8 +89,8 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                   <TableCell>
                     {r.donor && r.status !== "pending" ? (
                       <>
-                        <p className="max-w-44 truncate">{r.donor.name}</p>
-                        <p className="max-w-44 truncate text-sm text-muted-foreground" title={r.donor.email}>
+                        <p className="max-w-36 truncate">{r.donor.name}</p>
+                        <p className="max-w-36 truncate text-sm text-muted-foreground" title={r.donor.email}>
                           {r.donor.email}
                         </p>
                       </>
@@ -108,17 +106,21 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                             size="sm"
                             variant="outline"
                             disabled={busy}
+                            aria-label="Done"
+                            title="Mark as done"
                             onClick={() => setStatus.mutate({ id: r._id, status: "done" })}
                           >
-                            <Check /> Done
+                            <Check /> <span className="hidden 2xl:inline">Done</span>
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             disabled={busy}
+                            aria-label="Cancel"
+                            title="Cancel this request"
                             onClick={() => setStatus.mutate({ id: r._id, status: "canceled" })}
                           >
-                            <X /> Cancel
+                            <X /> <span className="hidden 2xl:inline">Cancel</span>
                           </Button>
                         </>
                       )}
@@ -172,8 +174,8 @@ function StatusMenu({ value, onChange, disabled }: { value: RequestStatus; onCha
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>
-          Update status <MoreHorizontal />
+        <Button variant="outline" size="sm" disabled={disabled} aria-label="Update status">
+          Status <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
