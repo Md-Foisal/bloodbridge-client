@@ -23,15 +23,15 @@ export default function DonorHome() {
         <ErrorState message={errorMessage(recent.error)} onRetry={() => recent.refetch()} />
       ) : list.length > 0 ? (
         // the doc says to hide this section when there are no requests yet
-        <section className="space-y-4">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 className="heading-card">Your recent donation requests</h2>
-              <p className="text-sm text-muted-foreground">The 3 newest requests you created</p>
-            </div>
+        <section aria-labelledby="recent-title" className="space-y-5">
+          <div>
+            <h2 id="recent-title" className="heading-card">
+              Your recent donation requests
+            </h2>
+            <p className="mt-1 text-muted-foreground">The 3 newest requests you created</p>
           </div>
           <RequestTable requests={list} mode="owner" />
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-end pt-1">
             <Button asChild variant="outline">
               <Link href="/dashboard/my-donation-requests">
                 View my all requests <ArrowRight />
@@ -40,7 +40,12 @@ export default function DonorHome() {
           </div>
         </section>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="rounded-xl border border-dashed bg-card p-6 sm:p-8">
+          <h2 className="heading-card">You have not posted a request yet</h2>
+          <p className="mt-1 max-w-xl text-muted-foreground">
+            When someone you know needs blood, post it here and donors with that group nearby can take it.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button asChild>
             <Link href="/dashboard/create-donation-request">
               <PlusCircle /> Create a donation request
@@ -49,6 +54,7 @@ export default function DonorHome() {
           <Button asChild variant="outline">
             <Link href="/donation-requests">See who needs blood</Link>
           </Button>
+          </div>
         </div>
       )}
     </>

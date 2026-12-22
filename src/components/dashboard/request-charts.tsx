@@ -12,10 +12,11 @@ import { format, parseISO } from "date-fns";
 const barConfig = { count: { label: "Requests", color: "var(--chart-1)" } } satisfies ChartConfig;
 
 const statusConfig = {
-  pending: { label: STATUS_LABEL.pending, color: "var(--chart-1)" },
-  inprogress: { label: STATUS_LABEL.inprogress, color: "var(--chart-2)" },
-  done: { label: STATUS_LABEL.done, color: "var(--chart-3)" },
-  canceled: { label: STATUS_LABEL.canceled, color: "var(--chart-4)" },
+  // the same colours as the status badges
+  pending: { label: STATUS_LABEL.pending, color: "var(--warn)" },
+  inprogress: { label: STATUS_LABEL.inprogress, color: "var(--info)" },
+  done: { label: STATUS_LABEL.done, color: "var(--success)" },
+  canceled: { label: STATUS_LABEL.canceled, color: "var(--dot)" },
 } satisfies ChartConfig;
 
 type Range = "daily" | "weekly" | "monthly";
@@ -42,7 +43,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
   const statusData = stats.byStatus.filter((s) => s.count > 0).map((s) => ({ ...s, fill: `var(--color-${s.status})` }));
 
   return (
-    <div className="grid gap-4 xl:grid-cols-3">
+    <div className="grid gap-5 xl:grid-cols-3">
       <Card className="xl:col-span-2">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
@@ -60,13 +61,13 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
           </Tabs>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={barConfig} className="h-72 w-full">
+          <ChartContainer config={barConfig} className="h-80 w-full">
             <BarChart data={data} margin={{ left: -16, right: 8 }}>
-              <CartesianGrid vertical={false} />
+              <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
               <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-              <Bar dataKey="count" fill="var(--color-count)" radius={[6, 6, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} maxBarSize={36} />
             </BarChart>
           </ChartContainer>
         </CardContent>
@@ -78,25 +79,25 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
         </CardHeader>
         <CardContent>
           {statusData.length === 0 ? (
-            <p className="py-20 text-center text-sm text-muted-foreground">No requests yet</p>
+            <p className="py-20 text-center text-muted-foreground">No requests yet</p>
           ) : (
             <>
               <ChartContainer config={statusConfig} className="mx-auto aspect-square h-56">
                 <PieChart>
                   <ChartTooltip content={<ChartTooltipContent nameKey="status" hideLabel />} />
-                  <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={55} strokeWidth={4}>
+                  <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={58} strokeWidth={3} stroke="var(--card)">
                     {statusData.map((s) => (
                       <Cell key={s.status} fill={s.fill} />
                     ))}
                   </Pie>
                 </PieChart>
               </ChartContainer>
-              <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
+              <ul className="mt-5 border-t">
                 {stats.byStatus.map((s) => (
-                  <li key={s.status} className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-full" style={{ background: statusConfig[s.status]?.color }} />
+                  <li key={s.status} className="flex items-center gap-2.5 border-b py-2 last:border-b-0">
+                    <span aria-hidden className="size-2.5 rounded-full" style={{ background: statusConfig[s.status]?.color }} />
                     <span className="text-muted-foreground">{STATUS_LABEL[s.status]}</span>
-                    <span className="ml-auto font-medium tabular-nums">{s.count}</span>
+                    <span className="ml-auto font-medium">{s.count}</span>
                   </li>
                 ))}
               </ul>
