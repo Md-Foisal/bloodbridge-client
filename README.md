@@ -44,6 +44,13 @@ A blocked user can still log in and look around, but can't create requests. A re
 - Notification bell: you hear about it when someone donates to your request, when a request is closed, or when an admin changes your role.
 - Share a request by link, WhatsApp, Facebook or X, or download a poster with a QR code to print.
 - Ctrl/Cmd + K jumps to any dashboard page, and the funding page shows progress toward a monthly goal.
+- The profile opens like a social profile: a cover banner (upload your own or keep the default), a large photo with a blood group badge, your name, area and a short stat line.
+- Home page map that feels alive: districts with open requests pulse softly, hover or tap a district for its open requests, lines draw to the nearest districts, and it tours the map on its own until you stop it.
+- Quick donor search right in the hero (blood group, district, upazila), and stats that count up as you scroll.
+- "Blood needed now": a need level for all 8 groups from the open requests, plus a "Just now" feed of recent activity shown without names.
+- "Can I donate?" quiz: five quick questions with a friendly answer. It's a general guide; the blood bank decides.
+- Sample stories (clearly marked as placeholders) and an FAQ.
+- Motion is turned off for people who ask their system for reduced motion.
 
 ## Demo roles
 
