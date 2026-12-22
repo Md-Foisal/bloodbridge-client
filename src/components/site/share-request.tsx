@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDate } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site";
 import type { DonationRequest } from "@/lib/types";
 
 export default function ShareRequest({ request }: { request: DonationRequest }) {
@@ -58,7 +59,9 @@ export default function ShareRequest({ request }: { request: DonationRequest }) 
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = `blood-request-${request.bloodGroup.replace("+", "pos").replace("-", "neg").toLowerCase()}-${request._id.slice(-6)}.png`;
+      const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const group = request.bloodGroup.toLowerCase().replace(/[+-]$/, (m) => (m === "+" ? "-pos" : "-neg"));
+      a.download = `${slug(SITE_NAME)}-${group}-${slug(request.recipientDistrict)}.png`;
       a.click();
       URL.revokeObjectURL(href);
     } catch (err) {
