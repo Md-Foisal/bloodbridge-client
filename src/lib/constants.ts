@@ -30,3 +30,6 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
 
 // a donor can give whole blood again 90 days after the last time
 export const DONATION_GAP_DAYS = 90;
+
+// "Need blood now?" in the hero. a logged out visitor is sent to login by proxy.ts and comes back here after
+export const NEED_BLOOD_HREF = "/dashboard/create-donation-request";
