@@ -132,13 +132,17 @@ export interface RequestPin {
   href: string;
 }
 
-// open requests for the dots on the map, public fields only (no names, phone, address or message)
+// open requests for the dots on the map, public fields only (no names, phone, address or message).
+// red means "needed right now": only pending ones whose time is still ahead (the server filters that),
+// checked again every minute while the tab is visible so a taken or passed request loses its glow
 export function useRequestPins(limit = 50) {
   const now = useNow(60_000);
   const query = useQuery({
     queryKey: ["requests", "pending", "pins", limit],
-    queryFn: async () => (await endpoints.pendingRequests({ page: 1, limit })).data,
-    staleTime: 60_000,
+    queryFn: async () => (await endpoints.pendingRequests({ page: 1, limit, current: true })).data,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     select: (rows) =>
       rows.map((r) => ({
         id: r._id,

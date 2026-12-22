@@ -66,7 +66,7 @@ export function fieldErrors(err: unknown): Record<string, string> {
   return Object.fromEntries(err.errors.map((e) => [e.path.split(".")[0], e.message]));
 }
 
-type Query = Record<string, string | number | undefined | null>;
+type Query = Record<string, string | number | boolean | undefined | null>;
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -79,7 +79,7 @@ function withQuery(path: string, query?: Query) {
   if (!query) return path;
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) {
-    if (v !== undefined && v !== null && v !== "" && v !== "all") params.set(k, String(v));
+    if (v !== undefined && v !== null && v !== "" && v !== false && v !== "all") params.set(k, String(v));
   }
   const qs = params.toString();
   return qs ? `${path}?${qs}` : path;
@@ -126,7 +126,7 @@ type One<T> = { data: T };
 // every call the pages make, in one place
 export const endpoints = {
   // public
-  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string; urgency?: string }) =>
+  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string; urgency?: string; current?: boolean }) =>
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
   searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),

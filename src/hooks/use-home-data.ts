@@ -23,7 +23,10 @@ export function useBloodNeed() {
   return useQuery({
     queryKey: ["stats", "need"],
     queryFn: async () => (await endpoints.bloodNeed()).data,
-    staleTime: 60_000,
+    staleTime: 30_000,
+    // the need tiles and the hero's critical count follow requests being taken or passing, without a reload
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     select: (rows): GroupNeed[] =>
       BLOOD_GROUPS.map((g) => {
         const row = rows.find((r) => r.bloodGroup === g);
