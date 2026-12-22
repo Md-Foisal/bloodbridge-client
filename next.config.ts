@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "i.ibb.co" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "i.ibb.co" },
+      { protocol: "https", hostname: "randomuser.me" },
+    ],
   },
   turbopack: {
     rules: {
