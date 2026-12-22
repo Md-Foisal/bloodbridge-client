@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNow } from "@/hooks/use-now";
 import { activityText, shortAgo } from "@/lib/activity";
+import * as band from "@/lib/band";
+import { districts } from "@/lib/geo";
 import { endpoints } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/constants";
 import type { ActivityEvent, GroupNeedRow } from "@/lib/types";
@@ -59,4 +61,46 @@ export function useActivity(limit = 6) {
     ago: now === null ? "" : shortAgo(e.at, now),
   }));
   return { ...query, data: items };
+}
+
+// the stats band under the hero: the four numbers plus every sentence around them, ready to print.
+// refreshed every minute while the tab is visible
+export function useStatsBand() {
+  const now = useNow(60_000);
+  const query = useQuery({
+    queryKey: ["stats", "band"],
+    queryFn: async () => (await endpoints.statsBand()).data,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+  const s = query.data;
+  const view = s && {
+    donors: {
+      value: s.donors.total,
+      growth: band.recentGrowth(s.donors),
+      spark: band.sparkline(s.donors.monthly),
+      byGroup: band.donorsByGroup(s.donors.byGroup),
+    },
+    requests: {
+      value: s.requests.total,
+      note: band.openNow(s.requests.open),
+      growth: band.recentGrowth(s.requests),
+      spark: band.sparkline(s.requests.monthly),
+      breakdown: band.requestBreakdown(s.requests.byStatus),
+    },
+    donations: {
+      value: s.donations.total,
+      note: band.peopleHelped(s.donations.total),
+      growth: band.recentGrowth(s.donations),
+      spark: band.sparkline(s.donations.monthly),
+      breakdown: band.donationBreakdown(s.donations),
+    },
+    reach: {
+      covered: s.districts.covered,
+      ...band.coverage(s.districts.covered, districts),
+    },
+    updated: band.updatedLabel(s.updatedAt, now),
+  };
+  return { ...query, view };
 }
