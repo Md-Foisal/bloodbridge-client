@@ -154,7 +154,7 @@ export function useRequestPins(limit = 50) {
       href: `/donation-requests/${p.id}`,
     };
   });
-  // the same pins grouped for one dot per district, soonest first
+  // the same pins grouped for one dot per district, in the order the requests page lists them
   const byDistrict: Record<string, RequestPin[]> = {};
   for (const pin of pins ?? []) (byDistrict[pin.districtId] ??= []).push(pin);
   return { ...query, data: pins, byDistrict };
