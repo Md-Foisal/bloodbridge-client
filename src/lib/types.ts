@@ -1,4 +1,4 @@
-import type { BloodGroup, RequestStatus, Role, UserStatus } from "./constants";
+import type { BloodGroup, RequestStatus, Role, Urgency, UserStatus } from "./constants";
 
 export interface Me {
   id: string;
@@ -13,6 +13,10 @@ export interface Me {
   upazilaId: string | null;
   upazila: string | null;
   createdAt: string | null;
+  lastDonatedAt?: string | null;
+  nextEligibleAt?: string | null;
+  eligible?: boolean;
+  donationsCount?: number;
 }
 
 export interface DonationRequest {
@@ -31,6 +35,7 @@ export interface DonationRequest {
   donationDate: string;
   donationTime: string;
   requestMessage: string;
+  urgency?: Urgency;
   status: RequestStatus;
   donor?: { id: string; name: string; email: string } | null;
   statusHistory?: { status: RequestStatus; at: string; by: string }[];
@@ -49,6 +54,7 @@ export type RequestInput = Pick<
   | "donationDate"
   | "donationTime"
   | "requestMessage"
+  | "urgency"
 > & { recipientDistrict?: string; recipientUpazila?: string };
 
 export interface Funding {
@@ -71,6 +77,8 @@ export interface PublicDonor {
   bloodGroup: BloodGroup;
   district: string;
   upazila: string;
+  eligible?: boolean;
+  nextEligibleAt?: string | null;
 }
 
 export interface PageMeta {
@@ -101,4 +109,23 @@ export interface PublicStats {
   requests: number;
   done: number;
   districtsCovered: number;
+}
+
+export type NotificationType =
+  | "donation_offer"
+  | "request_done"
+  | "request_canceled"
+  | "role_changed"
+  | "account_blocked"
+  | "account_unblocked";
+
+export interface AppNotification {
+  _id: string;
+  userId: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link: string;
+  read: boolean;
+  createdAt: string;
 }

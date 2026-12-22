@@ -1,4 +1,5 @@
 import type {
+  AppNotification,
   DashboardStats,
   DonationRequest,
   Funding,
@@ -110,7 +111,7 @@ type One<T> = { data: T };
 // every call the pages make, in one place
 export const endpoints = {
   // public
-  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string }) =>
+  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string; urgency?: string }) =>
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
   searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
@@ -119,11 +120,11 @@ export const endpoints = {
 
   // logged in
   me: () => api<One<Me>>("/users/me", { auth: true }),
-  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId">>) =>
+  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId" | "lastDonatedAt">>) =>
     api<One<Me>>("/users/me", { method: "PATCH", body, auth: true }),
 
   createRequest: (body: RequestInput) => api<One<DonationRequest>>("/requests", { method: "POST", body, auth: true }),
-  myRequests: (q: { status?: string; page?: number; limit?: number }) =>
+  myRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number }) =>
     api<Paged<DonationRequest>>("/requests/mine", { query: q, auth: true }),
   myRecentRequests: () => api<{ data: DonationRequest[] }>("/requests/mine/recent", { auth: true }),
   request: (id: string) => api<One<DonationRequest>>(`/requests/${id}`, { auth: true }),
@@ -138,8 +139,15 @@ export const endpoints = {
     api<Paged<Funding> & { meta: { totalAmount?: number; monthAmount?: number } }>("/fundings", { query: q, auth: true }),
   checkout: (amount: number) => api<{ url: string; tranId: string }>("/fundings/checkout", { method: "POST", body: { amount }, auth: true }),
 
+  notifications: (limit = 20) =>
+    api<{ data: AppNotification[]; meta: { unread: number } }>("/notifications", { query: { limit }, auth: true }),
+  readNotification: (id: string) =>
+    api<{ data: AppNotification; meta: { unread: number } }>(`/notifications/${id}/read`, { method: "PATCH", auth: true }),
+  readAllNotifications: () =>
+    api<{ data: { updated: number }; meta: { unread: number } }>("/notifications/read-all", { method: "PATCH", auth: true }),
+
   // admin + volunteer
-  allRequests: (q: { status?: string; page?: number; limit?: number; search?: string }) =>
+  allRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number; search?: string }) =>
     api<Paged<DonationRequest>>("/requests", { query: q, auth: true }),
   dashboardStats: () => api<One<DashboardStats> | DashboardStats>("/stats/dashboard", { auth: true }),
 
