@@ -4,7 +4,7 @@ import PendingRequests from "@/components/site/pending-requests";
 
 export const metadata: Metadata = {
   title: "Donation Requests",
-  description: "Patients across Bangladesh who are waiting for a blood donor right now.",
+  description: "Patients who are waiting for a blood donor right now, with the hospital, date and blood group.",
 };
 
 export default function DonationRequestsPage() {
