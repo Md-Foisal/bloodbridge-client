@@ -11,7 +11,7 @@ export async function downloadDonorsPdf(donors: PublicDonor[], filters: { bloodG
   doc.text(`${SITE_NAME} - donor search results`, 14, 20);
   doc.setFontSize(10);
   doc.setTextColor(110);
-  const where = [filters.upazila, filters.district].filter(Boolean).join(", ") || "All of Bangladesh";
+  const where = [filters.upazila, filters.district].filter(Boolean).join(", ") || "Any location";
   doc.text(`Blood group: ${filters.bloodGroup || "Any"}   Location: ${where}`, 14, 28);
   doc.text(`${donors.length} donors found - ${date}`, 14, 34);
 
