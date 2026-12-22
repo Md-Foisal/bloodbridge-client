@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useProfileEditRequest } from "@/hooks/use-profile-edit-request";
 import { endpoints, errorMessage } from "@/lib/api";
 import { formatDate, initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
@@ -43,6 +44,8 @@ export default function ProfileForm({ me, className }: { me: Me; className?: str
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const set = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));
+  // "Edit profile" in the page header turns on edit mode from outside, then scrolls here
+  useProfileEditRequest(() => setEditing(true));
 
   function cancel() {
     setValues(toValues(me));

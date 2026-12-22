@@ -92,7 +92,7 @@ One product from the dashboard to the funding page. The same six pieces everywhe
 - **Panel** (`shared/panel.tsx`): the dashboard card. `rounded-xl border bg-card`, a 17px semibold title, an optional muted
   line and an optional action on the right, 24px padding. Titles inside cards are 17px; `heading-card` (20px) is for a section
   title that stands on the page.
-- **Number rows** (`profile/impact-row.tsx`, the donor home row, the funding summary): several numbers share one frame and are
+- **Number rows** (the donor home row, the funding summary): several numbers share one frame and are
   split by hairlines (`gap-px` on a `bg-border` grid, `bg-card` cells). Eyebrow label at 12px, the number at 28 to 34px,
   one muted line. A single stat that needs an icon uses `dashboard/stat-card.tsx` (icon in a 36px `rounded-lg` outline box).
 - **Table frame**: the toolbar, the table and the pagination live in one `rounded-xl border bg-card` frame.
@@ -153,3 +153,13 @@ focus rings visible, check both themes at 390, 768 and 1280.
 
 Don't: gradient text, glow or blur blobs, emoji, stock photos, drop shadows on cards, a second
 accent colour, centred body text longer than two lines, hard-coded brand name.
+
+### Profile header
+
+The profile has no page title. It opens with the person, in `profile/profile-header.tsx`:
+
+- Cover: 12.5rem tall (7.5rem on phones), top of the card, a hairline under it. With no photo it is the brand banner: a 10% green wash on the card colour, a fine dot grid, and the dot map turned so the user's district sits in the middle (red ringed dot, the five nearest places in soft red, three thin red lines). Flat colour only. With `coverImage` the photo covers it, centred.
+- "Change cover" sits top right on a solid card-colour pill so it reads on any photo. "Remove cover" is an icon button beside it, only when there is a photo.
+- Avatar: 8rem (6rem on phones), half over the cover edge, a 4px ring in the card colour, the blood group as a red badge on its lower right.
+- Then the name as the page `h1`, one muted line (role, place, member since), the availability chip, and the stat line with the numbers in ink.
+- Actions: "Edit profile" (outline) and "Download card" (primary), right of the avatar on wide screens, full width under the stats on phones. "Edit profile" opens the details form in edit mode and scrolls to it; the form keeps its own "Edit" and "Save".

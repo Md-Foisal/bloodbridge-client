@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/use-current-user";
 import { useMyDonations } from "@/hooks/use-profile-data";
 import { errorMessage } from "@/lib/api";
-import { computeBadges, LIVES_PER_DONATION } from "@/lib/badges";
+import { computeBadges } from "@/lib/badges";
 import { drawDonorCard, type DonorCardData } from "@/lib/donor-card-png";
 import { donorId, donorLink, memberSince } from "@/lib/donor-id";
 import { eligibility } from "@/lib/eligibility";
@@ -27,7 +27,7 @@ import CompatibilityGrid from "./compatibility-grid";
 import DistrictBand from "./district-band";
 import DonationTimeline from "./donation-timeline";
 import DonorCard from "./donor-card";
-import ImpactRow from "./impact-row";
+import ProfileHeader from "./profile-header";
 import StrengthMeter from "./strength-meter";
 
 function cardData(me: Me): DonorCardData {
@@ -60,8 +60,15 @@ export default function ProfileView() {
   if (me.isPending) {
     return (
       <div className="max-w-6xl space-y-5" aria-busy="true" aria-label="Loading your profile">
+        <div className="overflow-hidden rounded-xl border bg-card">
+          <Skeleton className="h-[7.5rem] rounded-none sm:h-[12.5rem]" />
+          <div className="space-y-3 px-5 pb-6 sm:px-7">
+            <Skeleton className="-mt-12 size-24 rounded-full ring-4 ring-card" />
+            <Skeleton className="h-8 w-64 max-w-full" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+        </div>
         <Skeleton className="h-72 rounded-xl" />
-        <Skeleton className="h-28 rounded-xl" />
         <Skeleton className="h-96 rounded-xl" />
       </div>
     );
@@ -74,8 +81,6 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
   const [flipped, setFlipped] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const card = cardData(me);
-  const count = me.donationsCount ?? 0;
-  const since = memberSince(me.memberSince ?? me.createdAt);
 
   async function download() {
     setDrawing(true);
@@ -96,7 +101,9 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
 
   return (
     <div className="@container max-w-6xl space-y-5">
-      {/* the card, and next to it who this is and whether they can give right now */}
+      <ProfileHeader me={me} chip={card.chip} onDownload={download} downloading={drawing} />
+
+      {/* the card, and next to it whether they can give right now */}
       <section aria-label="Donor card" className="grid overflow-hidden rounded-xl border bg-card @3xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
         <div className="flex flex-col justify-center gap-4 border-b bg-muted/45 p-4 sm:p-7 @3xl:border-r @3xl:border-b-0">
           <DonorCard data={card} flipped={flipped} className="mx-auto max-w-[30rem]" />
@@ -104,44 +111,28 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
             <Button variant="ghost" size="sm" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
               <RotateCw /> {flipped ? "Show front" : "Show back"}
             </Button>
-            <Button variant="outline" size="sm" onClick={download} disabled={drawing}>
+            <Button variant="ghost" size="sm" onClick={download} disabled={drawing}>
               {drawing ? <Loader2 className="animate-spin" /> : <Download />} Download card
             </Button>
           </div>
         </div>
         <div className="flex min-w-0 flex-col">
-          <div className="p-5 sm:p-7">
-            <p className="eyebrow text-[0.75rem]">
-              <span className="capitalize">{me.role}</span> <span className="text-primary">/</span> {card.donorId}
-            </p>
-            <p className="mt-2.5 truncate text-[1.625rem] leading-tight font-semibold tracking-tight">{me.name}</p>
-            <p className="mt-1 truncate text-muted-foreground">{me.email}</p>
-            <p className="mt-3 inline-flex items-center gap-2 text-sm">
-              <span aria-hidden className={me.status === "active" ? "size-1.5 rounded-full bg-success" : "size-1.5 rounded-full bg-destructive"} />
-              <span className={me.status === "active" ? undefined : "font-semibold text-destructive"}>
-                {me.status === "active" ? "Active account" : "Blocked account"}
-              </span>
-            </p>
-          </div>
-          <EligibilityCard me={me} className="border-t p-5 sm:px-7">
+          <EligibilityCard me={me} className="p-5 sm:p-7">
             <ReminderActions me={me} className="mt-3" />
           </EligibilityCard>
-          <AvailabilitySwitch me={me} className="mt-auto scroll-mt-24 items-center border-t p-5 sm:px-7" />
+          <AvailabilitySwitch me={me} className="scroll-mt-24 items-center border-t p-5 sm:px-7" />
+          <dl className="mt-auto grid grid-cols-2 border-t">
+            <div className="p-5 sm:px-7">
+              <dt className="eyebrow text-[0.75rem]">Last donation</dt>
+              <dd className="mt-1.5 text-[1.0625rem] leading-snug font-semibold tracking-tight tabular-nums">{card.lastDonation}</dd>
+            </div>
+            <div className="border-l p-5 sm:px-7">
+              <dt className="eyebrow text-[0.75rem]">Donor ID</dt>
+              <dd className="mt-1.5 text-[1.0625rem] leading-snug font-semibold tracking-tight tabular-nums">{card.donorId}</dd>
+            </div>
+          </dl>
         </div>
       </section>
-
-      <ImpactRow
-        items={[
-          { label: "Donations done", value: String(count), hint: count ? "Marked done by the requester" : "Your first one will show here" },
-          {
-            label: "People helped",
-            value: count ? `Up to ${count * LIVES_PER_DONATION}` : "0",
-            hint: `Each donation can help up to ${LIVES_PER_DONATION} people`,
-          },
-          { label: "Requests created", value: String(me.requestsCreated ?? 0), hint: "Posted from your account" },
-          { label: "Member since", value: since ?? "-", hint: card.donorId },
-        ]}
-      />
 
       <div className="grid items-start gap-5 @3xl:grid-cols-12">
         <div className="grid min-w-0 gap-5 @3xl:col-span-7">
