@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { endpoints, errorMessage } from "@/lib/api";
 import { formatTaka } from "@/lib/format";
 import type { DashboardStats } from "@/lib/types";
+import RegionCoverage from "./region-coverage";
 import RequestCharts from "./request-charts";
 import StatCard from "./stat-card";
 import Welcome from "./welcome";
@@ -25,29 +26,33 @@ export default function StaffHome() {
     <>
       <Welcome note="A quick look at donors, funding and blood requests across the platform." />
       {stats.isPending ? (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Skeleton className="h-28" />
-            <Skeleton className="h-28" />
-            <Skeleton className="h-28" />
+        <div className="space-y-5" aria-busy="true" aria-label="Loading the numbers">
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
+            <Skeleton className="h-32 rounded-xl" />
           </div>
-          <Skeleton className="h-96" />
+          <Skeleton className="h-96 rounded-xl" />
         </div>
       ) : stats.isError ? (
         <ErrorState message={errorMessage(stats.error)} onRetry={() => stats.refetch()} />
       ) : (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard index={0} title="Total donors" value={stats.data.totalDonors.toLocaleString()} icon={<Users className="size-5" />} />
-            <StatCard index={1} title="Total funding" value={formatTaka(stats.data.totalFunding)} icon={<HandCoins className="size-5" />} />
+        <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-3">
+            <StatCard index={0} title="Total donors" value={stats.data.totalDonors.toLocaleString()} icon={<Users className="size-5" />}
+              hint="People who can be asked to give" />
+            <StatCard index={1} title="Total funding" value={formatTaka(stats.data.totalFunding)} icon={<HandCoins className="size-5" />}
+              hint="Given by users to keep this running" />
             <StatCard
               index={2}
               title="Blood donation requests"
               value={stats.data.totalRequests.toLocaleString()}
               icon={<Droplets className="size-5" />}
+              hint="Every request posted so far"
             />
           </div>
           <RequestCharts stats={stats.data} />
+          <RegionCoverage bloodGroups={stats.data.bloodGroups} />
         </div>
       )}
     </>
