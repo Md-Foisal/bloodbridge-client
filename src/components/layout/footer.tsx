@@ -92,7 +92,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t">
-        <div className="wrap flex flex-col gap-1 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="wrap flex flex-col gap-1 pt-5 pb-24 text-sm sm:pb-5 sm:pr-24 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
