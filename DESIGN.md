@@ -386,3 +386,23 @@ count next to a high request count never looks like failure.
   all each number is a dash.
 - **Dev fixture**: outside production builds, `window.__bandFixture = <a whole view>` (set before load, or followed by
   `window.dispatchEvent(new Event("bandfixture"))`) feeds the band for screenshots.
+
+## Site round 12 · public pages
+
+`/donation-requests` (`site/pending-requests.tsx`, fed only by `useRequestsPage`) and `/search` (`site/donor-search.tsx`).
+
+- **Requests header** (`site/requests-header.tsx`): eyebrow, `h1`, one line, then the live strip "30 open · 4 critical · 14 urgent"
+  (ink, red and amber dots; critical and urgent are toggle buttons for the urgency filter) and the small open-districts map
+  (`site/open-districts-map.tsx`, 84px wide on phones, 116px from `md`). It uses the hero map's lazy district shapes: a district
+  with an open request is `primary`, the rest is `muted` land. Red means need, as on every map. The map is decoration with a caption.
+- **Filters**: `site/chip.tsx` is the one chip (36px pill, `aria-pressed`, the chosen one filled with ink). Blood group and urgency
+  are chip rows, district and sort are pill selects. Under a hairline: the count, the active filters as removable chips, "Clear all".
+  Everything lives in the address (`bloodGroup`, `districtId`, `urgency`, `sort`, `page`) and is filtered by the server.
+- **Urgency**: the request card has a left edge, 6px `primary` for critical and 4px `warn` for urgent, none for normal, always with
+  the word badge. With "Most urgent" the critical ones get their own lane ("Critical · Needed first") above "Other open requests".
+- **Empty states**: dashed frame, 40px icon box, `heading-card` title, one or two lines, nearby districts as chips with the
+  straight-line km, then one red `lg` action ("Post a request", "Request blood instead") and "Clear filters" as outline.
+- **Search**: "Quick pick" group chips fill the form's group and search at once. "Use my location" fills the nearest district and searches; the line
+  beside it says the location is not stored or sent, and carries the denial text. After a search: one "What happens next" line
+  (no contact details in the search, post a request, the donor's name and email reach you) and "Also try" chips for the three
+  nearest districts.
