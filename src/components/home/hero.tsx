@@ -8,10 +8,16 @@ import { HeroDonors, HeroLive, HeroSearch } from "./live-sections";
 import type { Region } from "./map/region";
 import NearestMap from "./nearest-map";
 
+// runs while the page is still being read, before the map is painted. on the first visit of a tab's session
+// (and only with motion allowed) it marks <html> so the map starts hidden and the opening plays from blank.
+// with no javascript nothing is marked and the finished map shows. the mark is dropped after 4s whatever happens
+const MAP_FIRST = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("hero-map-opened")){var h=document.documentElement;h.classList.add("map-first");setTimeout(function(){h.classList.remove("map-first")},4000)}}catch(e){}`;
+
 // the search and the map share one picked place and one blood group, kept by the providers around them
 export default function Hero({ region }: { region: Region }) {
   return (
     <section aria-labelledby="hero-title">
+      <script dangerouslySetInnerHTML={{ __html: MAP_FIRST }} />
       <HeroDistrictProvider initial={region.defaultFocus}>
         <HeroGroupProvider>
         <div className="wrap grid items-center gap-x-10 gap-y-7 py-7 md:py-10 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[minmax(0,1fr)_38.75rem] xl:gap-x-12 xl:py-8">

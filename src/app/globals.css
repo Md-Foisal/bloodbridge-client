@@ -347,6 +347,10 @@
     opacity: 0;
   }
 }
+/* first visit, before the opening starts: the map waits hidden, so the finished map never flashes first */
+.map-first .hero-map:not(.map-opening) :is(.map-open-land, .map-open-dots, .map-open-glow, .map-open-top) {
+  opacity: 0;
+}
 .map-open-line {
   stroke-dasharray: 1;
   animation: map-open-line 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;

@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
 // timing of the three lines to the nearest places, in seconds. the panel next to the map uses the same numbers
 export const LINE_START = 0.15;
@@ -49,6 +49,12 @@ function readOpening() {
 // true while the opening plays. false on the server, so the html is always the finished map
 export function useOpening() {
   const on = useSyncExternalStore(watchOpening, readOpening, () => false);
+  // the map was held hidden by the "map-first" mark from the hero's inline script. once the opening
+  // classes are in the page (or there is no opening after all) the mark goes, before the next paint
+  // (the hydration pass always says false, so it waits for the render where the opening really starts)
+  useLayoutEffect(() => {
+    if (on || !readOpening()) document.documentElement.classList.remove("map-first");
+  }, [on]);
   useEffect(() => {
     if (!on) return;
     const timer = window.setTimeout(() => {
