@@ -48,8 +48,9 @@ export default function PrivacyPage() {
             are available, and the date you can give again if you donated recently. Your email is not shown.
           </li>
           <li>
-            <strong className="font-semibold">Open requests, open to everyone:</strong> a request is public while it waits for a donor. Treat everything
-            you write in it, and your name and email as the requester, as public. Leave out anything you would not want a stranger to read.
+            <strong className="font-semibold">Open requests, open to everyone:</strong> while a request waits for a donor, the public list shows the
+            patient&apos;s name, blood group, hospital, area, date and time. It does not show who posted it, their email, the full address or the
+            message.
           </li>
           <li>
             <strong className="font-semibold">Logged in members:</strong> the full page of a request, including the donor&apos;s name and email once
