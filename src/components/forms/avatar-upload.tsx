@@ -44,12 +44,12 @@ export default function AvatarUpload({ value, onChange, disabled, onUploadingCha
           <ImagePlus className="size-5 text-muted-foreground" />
         </AvatarFallback>
       </Avatar>
-      <div className="grid gap-1">
+      <div className="grid justify-items-start gap-1.5">
         <Button type="button" variant="outline" size="sm" disabled={disabled || uploading} onClick={() => input.current?.click()}>
           {uploading && <Loader2 className="animate-spin" />}
           {value ? "Change photo" : "Upload photo"}
         </Button>
-        <p className="text-xs text-muted-foreground">JPG or PNG, up to 4 MB</p>
+        <p className="text-sm text-muted-foreground">JPG or PNG, up to 4 MB</p>
       </div>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>

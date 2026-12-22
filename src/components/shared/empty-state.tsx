@@ -11,15 +11,13 @@ interface Props {
 
 export default function EmptyState({ title, description, icon, action, className }: Props) {
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-card px-6 py-14 text-center", className)}>
-      <div className="flex size-12 items-center justify-center rounded-full border text-muted-foreground">
-        {icon ?? <Inbox className="size-5" aria-hidden />}
+    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-14 text-center", className)}>
+      <div aria-hidden className="flex size-10 items-center justify-center rounded-lg border text-muted-foreground [&_svg]:size-[1.125rem]">
+        {icon ?? <Inbox />}
       </div>
-      <div className="space-y-1.5">
-        <p className="heading-card">{title}</p>
-        {description && <p className="mx-auto max-w-sm text-muted-foreground">{description}</p>}
-      </div>
-      {action}
+      <p className="mt-4 text-[1.0625rem] leading-snug font-semibold tracking-tight">{title}</p>
+      {description && <p className="mx-auto mt-1 max-w-sm text-[0.9375rem] leading-normal text-muted-foreground">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

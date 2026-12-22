@@ -19,11 +19,13 @@ export default function StatusBadge({ status, className }: { status: RequestStat
   );
 }
 
-export function BloodBadge({ group, className }: { group: string; className?: string }) {
+// solid red on cards. "quiet" is for tables, where a column of red discs would shout
+export function BloodBadge({ group, variant = "solid", className }: { group: string; variant?: "solid" | "quiet"; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-7 min-w-11 items-center justify-center rounded-full bg-primary px-2.5 text-sm font-bold tracking-tight text-primary-foreground",
+        "inline-flex h-7 min-w-11 items-center justify-center rounded-full px-2.5 text-sm font-bold tracking-tight tabular-nums",
+        variant === "solid" ? "bg-primary text-primary-foreground" : "border border-primary/35 text-primary",
         className,
       )}
     >

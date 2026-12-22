@@ -3,6 +3,7 @@
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { districts, upazilasOf } from "@/lib/geo";
+import { cn } from "@/lib/utils";
 
 interface Props {
   districtId: string;
@@ -13,6 +14,9 @@ interface Props {
   upazilaLabel?: string;
   idPrefix?: string;
   allowAny?: boolean;
+  className?: string;
+  labelClassName?: string;
+  triggerClassName?: string;
 }
 
 // picking a district resets the upazila, the upazila list only shows that district's upazilas
@@ -25,18 +29,23 @@ export default function LocationSelect({
   upazilaLabel = "Upazila",
   idPrefix = "loc",
   allowAny,
+  className,
+  labelClassName,
+  triggerClassName,
 }: Props) {
   const upazilas = upazilasOf(districtId);
   return (
     <>
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-district`}>{districtLabel}</Label>
+      <div className={cn("grid gap-2", className)}>
+        <Label htmlFor={`${idPrefix}-district`} className={labelClassName}>
+          {districtLabel}
+        </Label>
         <Select
           value={districtId || (allowAny ? "all" : "")}
           onValueChange={(v) => onChange({ districtId: v === "all" ? "" : v, upazilaId: "" })}
           disabled={disabled}
         >
-          <SelectTrigger id={`${idPrefix}-district`} className="w-full">
+          <SelectTrigger id={`${idPrefix}-district`} className={cn("w-full", triggerClassName)}>
             <SelectValue placeholder="Select district" />
           </SelectTrigger>
           <SelectContent className="max-h-72">
@@ -49,15 +58,17 @@ export default function LocationSelect({
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-upazila`}>{upazilaLabel}</Label>
+      <div className={cn("grid gap-2", className)}>
+        <Label htmlFor={`${idPrefix}-upazila`} className={labelClassName}>
+          {upazilaLabel}
+        </Label>
         <Select
           key={districtId || "none"}
           value={upazilaId || (allowAny && districtId ? "all" : "")}
           onValueChange={(v) => onChange({ districtId, upazilaId: v === "all" ? "" : v })}
           disabled={disabled || !districtId}
         >
-          <SelectTrigger id={`${idPrefix}-upazila`} className="w-full">
+          <SelectTrigger id={`${idPrefix}-upazila`} className={cn("w-full", triggerClassName)}>
             <SelectValue placeholder={districtId ? "Select upazila" : "Pick a district first"} />
           </SelectTrigger>
           <SelectContent className="max-h-72">

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// a thin ring that fills up over the 90 days of rest after a donation
+// a thin ring that fills up over the 90 days of rest after a donation: the red on a quiet track, green once it is full
 export default function EligibilityRing({
   progress,
   label,
@@ -28,7 +28,7 @@ export default function EligibilityRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - progress)}
-          className={cn("transition-[stroke-dashoffset] duration-500", done ? "stroke-success" : "stroke-foreground")}
+          className={cn("transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none", done ? "stroke-success" : "stroke-primary")}
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">{children}</div>
