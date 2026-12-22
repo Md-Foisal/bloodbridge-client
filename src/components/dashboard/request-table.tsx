@@ -53,8 +53,7 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
               <TableHead>Recipient</TableHead>
               {showRequester && <TableHead>Requester</TableHead>}
               <TableHead>Location</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Time</TableHead>
+              <TableHead>Date &amp; time</TableHead>
               <TableHead>Blood</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Donor</TableHead>
@@ -69,15 +68,20 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                   <TableCell className="font-medium">{r.recipientName}</TableCell>
                   {showRequester && (
                     <TableCell>
-                      <p>{r.requesterName}</p>
-                      <p className="text-xs text-muted-foreground">{r.requesterEmail}</p>
+                      <p className="max-w-44 truncate">{r.requesterName}</p>
+                      <p className="max-w-44 truncate text-sm text-muted-foreground" title={r.requesterEmail}>
+                        {r.requesterEmail}
+                      </p>
                     </TableCell>
                   )}
-                  <TableCell className="whitespace-nowrap">
-                    {r.recipientUpazila}, {r.recipientDistrict}
+                  <TableCell>
+                    <p className="whitespace-nowrap">{r.recipientUpazila}</p>
+                    <p className="text-sm whitespace-nowrap text-muted-foreground">{r.recipientDistrict}</p>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatDate(r.donationDate)}</TableCell>
-                  <TableCell className="whitespace-nowrap">{formatTime(r.donationTime)}</TableCell>
+                  <TableCell>
+                    <p className="whitespace-nowrap">{formatDate(r.donationDate)}</p>
+                    <p className="text-sm whitespace-nowrap text-muted-foreground">{formatTime(r.donationTime)}</p>
+                  </TableCell>
                   <TableCell>
                     <BloodBadge group={r.bloodGroup} />
                   </TableCell>
@@ -87,8 +91,10 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                   <TableCell>
                     {r.donor && r.status !== "pending" ? (
                       <>
-                        <p>{r.donor.name}</p>
-                        <p className="text-xs text-muted-foreground">{r.donor.email}</p>
+                        <p className="max-w-44 truncate">{r.donor.name}</p>
+                        <p className="max-w-44 truncate text-sm text-muted-foreground" title={r.donor.email}>
+                          {r.donor.email}
+                        </p>
                       </>
                     ) : (
                       <span className="text-muted-foreground">-</span>
