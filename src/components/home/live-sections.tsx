@@ -9,6 +9,7 @@ import ActivityFeed from "./activity-feed";
 import NeedBand from "./need-band";
 import QuickSearch from "./quick-search";
 import Reveal from "./reveal";
+import { SITE_NAME } from "@/lib/site";
 import { Section, SectionHeading } from "./section";
 
 // this file is the only place where the home page meets the data hooks.
@@ -72,11 +73,12 @@ export function DonateQuiz() {
 export function StoriesSection() {
   return (
     <Section labelledBy="stories-title" className="bg-card">
-      <SectionHeading id="stories-title" title="From the people who use it">
-        A donor, a family and a volunteer, in their own words.
+      <SectionHeading id="stories-title" title="How it plays out">
+        Sample stories that show how a donor, a family and a volunteer use {SITE_NAME}.
       </SectionHeading>
       <Reveal className="mt-10">
         <Stories />
+        <p className="mt-6 text-sm text-muted-foreground">Illustrative stories for this demo; names and photos are placeholders.</p>
       </Reveal>
     </Section>
   );
