@@ -1,17 +1,16 @@
 import { formatDistanceStrict } from "date-fns";
 import type { ActivityEvent } from "./types";
 
-// one anonymous line per event, no names anywhere
+// one anonymous line per event, no names anywhere: "New O- request in Dhaka", "A+ donor helped in Sylhet"
 export function activityText(e: ActivityEvent) {
+  const where = e.district ? ` in ${e.district}` : "";
   switch (e.type) {
-    case "request_created":
-      return `New ${e.bloodGroup} request in ${e.district}`;
-    case "donation_offer":
-      return `A ${e.bloodGroup} donor is on the way in ${e.district}`;
+    case "request_posted":
+      return `New ${e.bloodGroup ? `${e.bloodGroup} ` : ""}request${where}`;
     case "donation_done":
-      return `${e.bloodGroup} donor helped in ${e.district}`;
-    default:
-      return `${e.bloodGroup} activity in ${e.district}`;
+      return `${e.bloodGroup ? `${e.bloodGroup} donor` : "A donor"} helped${where}`;
+    case "donor_joined":
+      return `${e.bloodGroup ? `New ${e.bloodGroup} donor` : "A new donor"} joined${where}`;
   }
 }
 

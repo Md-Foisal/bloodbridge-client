@@ -159,15 +159,18 @@ export interface GroupNeedRow {
   bloodGroup: BloodGroup;
   openCount: number;
   criticalCount: number;
+  urgentCount: number;
+  // critical 3, urgent 2, normal 1
+  score: number;
   level: NeedLevel;
 }
 
-export type ActivityType = "request_created" | "donation_offer" | "donation_done";
+export type ActivityType = "request_posted" | "donation_done" | "donor_joined";
 
 // GET /stats/activity: recent events with no names in them
 export interface ActivityEvent {
-  type: ActivityType | string;
-  bloodGroup: BloodGroup;
-  district: string;
+  type: ActivityType;
+  bloodGroup: BloodGroup | null;
+  district: string | null;
   at: string;
 }

@@ -31,6 +31,8 @@ export function useBloodNeed() {
           bloodGroup: g,
           openCount: row?.openCount ?? 0,
           criticalCount: row?.criticalCount ?? 0,
+          urgentCount: row?.urgentCount ?? 0,
+          score: row?.score ?? 0,
           level: row?.level ?? "normal",
           href: `/donation-requests?bloodGroup=${encodeURIComponent(g)}`,
         };
