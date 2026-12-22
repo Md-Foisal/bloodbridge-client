@@ -1,4 +1,5 @@
 import { BLOOD_GROUPS } from "./constants";
+import { byPressure, needLevel, shortLine } from "./need";
 
 // round 11 of the stats band: which groups are short, the next milestone, and the share card.
 // plain functions, no react and no browser, so they are easy to test
@@ -31,7 +32,7 @@ export function shortages(available: ByGroup, open: ByGroup): GroupShortage[] {
   return BLOOD_GROUPS.map((g) => {
     const a = count(available, g);
     const o = count(open, g);
-    const short = o > a;
+    const short = needLevel(o, a) === "short";
     return {
       bloodGroup: g,
       label: groupLabel(g),
@@ -45,12 +46,12 @@ export function shortages(available: ByGroup, open: ByGroup): GroupShortage[] {
 }
 
 // the one line under Donors: the shortest groups first (fewest donors per open request)
-export function shortageHint(rows: GroupShortage[]) {
-  const short = rows.filter((r) => r.short).sort((x, y) => x.available / x.open - y.available / y.open || y.open - x.open);
-  if (!short.length) return { short: false, text: "All groups covered" };
-  if (short.length === 1) return { short: true, text: `${short[0].label} is short right now` };
-  if (short.length === 2) return { short: true, text: `${short[0].label} and ${short[1].label} are short right now` };
-  return { short: true, text: `${short.length} groups are short right now` };
+export function shortageHint(rows: GroupShortage[], urgency?: Record<string, { critical: number; urgent: number }>) {
+  const short = rows
+    .filter((r) => r.short)
+    .map((r) => ({ ...r, ready: r.available, ...urgency?.[r.bloodGroup] }))
+    .sort(byPressure);
+  return shortLine(short.map((r) => r.label));
 }
 
 // ---------- milestones ----------
