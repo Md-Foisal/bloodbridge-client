@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import NotificationBell from "@/components/shared/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,7 +59,10 @@ export default function Navbar() {
           {isPending ? (
             <Skeleton className="size-10 rounded-full" />
           ) : user ? (
-            <UserMenu name={user.name} email={user.email} image={user.image} />
+            <>
+              <NotificationBell />
+              <UserMenu name={user.name} email={user.email} image={user.image} />
+            </>
           ) : (
             <Button asChild variant="outline" className="hidden sm:inline-flex">
               <Link href="/login">Login</Link>
