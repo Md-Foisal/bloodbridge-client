@@ -250,6 +250,42 @@ hooks in `@/hooks/use-map-data`, and `hero-group.tsx` shares the search's blood 
   by `window.dispatchEvent(new Event("mapfixture"))` feeds the map for screenshots.
 
 
+## Stats band round 11
+
+Three quiet additions. Nothing new is as loud as the four numbers, and each is one line or one small button.
+
+- **Data**: all of it is printed as `useStatsBand()` gives it (`shortage`, `shortageHint`, `milestone`, `share`, and
+  `celebrate` beside the view). A part that is `null` is not drawn: without `shortage` the Donors step keeps
+  "Across all 8 blood groups" and the popover keeps the eight mini bars.
+- **Short groups**: the sentence under Donors is now `shortageHint.text`. Short: `primary` red ink with a 6px red dot
+  ("O− is short right now"). Covered: muted grey, no dot ("All groups covered"). Red ink is allowed here only because
+  it means blood is needed; it is text, never a fill.
+- **Donors popover**: one row per group: the name, two 4px bars on one scale (donors ready in ink, open requests in
+  grey), "58 · 3" and, for a short group only, the hook's `badge` ("Short") in red ink. Covered rows have no red at
+  all. A legend line names the two bars; screen readers get "O−: 5 open · 3 donors ready, short".
+- **Next milestone**: the last row of the Donors and Donations steps: a 2px hairline (`success` on `border`, at most
+  176px wide, `pct` of the way) and `milestone.label` in 13px muted text. It sits under the sentence, not under the
+  number, so the two steps without a milestone only end a little earlier and no step has a hole in the middle.
+- **Rows that line up**: each step is a subgrid of four rows shared by the whole line (rail, numbers, sentence,
+  milestone), so every kind of line sits level across the band however the words wrap, on phones too.
+- **Milestone reached**: when `celebrate.milestone` arrives and the band has been on screen, the bar fills, the label
+  becomes `celebrate.milestone.text` in `success` green, and one soft green ring opens around the number and fades
+  (`.band-cheer`, 1.2s, after the count-up). After 7.2s `celebrate.dismiss()` is called and the bar settles on the
+  next milestone. Once per browser is the hook's job (`band:milestones`); the band keeps no record. Reduced motion: no
+  ring and the bar does not slide; the line is simply there for the same time. It is also said once through a polite
+  status region. No confetti.
+- **Share impact** (`stats/share-impact.tsx`): a text button with the share icon at the end of the header (13px, muted,
+  `accent` on hover). On phones it shares the second row with the time switch. It asks for `stats/impact-card.ts` only
+  on hover, focus or click, so the first load carries none of it. Phones that can share files open the share sheet
+  with the picture, `shareText` and `url`; everything else downloads `share.fileName`. The button reads "Card saved"
+  or "Shared" with a tick for 2.6s, and a status region says the same.
+- **The card** (`stats/impact-card.ts`): 1200x630, drawn on a canvas after `document.fonts.ready` in the page's own
+  Anek Latin. Always light: sage paper (`#f1f4ee`), a white sheet with a 28px corner and hairline rules, ink text.
+  Top: the mark and name, `asOf` on the right. Then the band's title "From donor to district" at 58px, the four
+  numbers at 84px with eyebrow labels and hairlines between them ("/64" quieter), and a foot with `host` on the left
+  and the six-month line with `lineLabel` on the right. The only red is the dot of the mark.
+- **Dev fixture**: `window.__bandCelebrate = { key, reached, text }` next to `__bandFixture` plays a milestone.
+
 ## Stats band round 10
 
 The same band, now alive and clickable. Calm first: the one red is still the "open right now" dot.
