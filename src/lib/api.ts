@@ -104,7 +104,7 @@ export const endpoints = {
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
   searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
-  publicStats: () => api<PublicStats>("/stats/public"),
+  publicStats: () => api<{ data: PublicStats }>("/stats/public"),
   contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
 
   // logged in

@@ -36,7 +36,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
     range === "daily"
       ? stats.daily.map((d) => ({ label: safe(() => format(parseISO(d.date), "d MMM"), d.date), count: d.count }))
       : range === "weekly"
-        ? stats.weekly.map((w) => ({ label: w.week, count: w.count }))
+        ? stats.weekly.map((w) => ({ label: safe(() => `Week of ${format(parseISO(w.week), "d MMM")}`, w.week), count: w.count }))
         : stats.monthly.map((m) => ({ label: safe(() => format(parseISO(`${m.month}-01`), "MMM yyyy"), m.month), count: m.count }));
 
   const statusData = stats.byStatus.filter((s) => s.count > 0).map((s) => ({ ...s, fill: `var(--color-${s.status})` }));
