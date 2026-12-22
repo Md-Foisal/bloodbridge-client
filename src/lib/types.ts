@@ -18,6 +18,8 @@ export interface Me {
   eligible?: boolean;
   donationsCount?: number;
   available?: boolean;
+  requestsCreated?: number;
+  memberSince?: string | null;
 }
 
 export interface DonationRequest {
@@ -141,14 +143,10 @@ export interface MyDonation {
   recipientDistrict: string;
   recipientUpazila: string;
   recipientFirstName: string;
+  bloodGroup: BloodGroup;
   urgency: Urgency;
   status: "inprogress" | "done";
   acceptedAt: string | null;
+  completedAt: string | null;
   requestCreatedAt: string;
-}
-
-export interface MyStats {
-  donationsCount: number;
-  requestsCreated: number;
-  memberSince: string | null;
 }

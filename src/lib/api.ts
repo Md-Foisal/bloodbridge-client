@@ -5,7 +5,6 @@ import type {
   Funding,
   Me,
   MyDonation,
-  MyStats,
   Paged,
   PublicDonor,
   PublicStats,
@@ -137,7 +136,6 @@ export const endpoints = {
     api<One<Me>>("/users/me", { method: "PATCH", body, auth: true }),
 
   myDonations: () => api<{ data: MyDonation[] }>("/users/me/donations", { auth: true }),
-  myStats: () => api<One<MyStats>>("/users/me/stats", { auth: true }),
 
   createRequest: (body: RequestInput) => api<One<DonationRequest>>("/requests", { method: "POST", body, auth: true }),
   myRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number }) =>

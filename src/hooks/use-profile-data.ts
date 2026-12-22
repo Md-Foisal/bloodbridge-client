@@ -10,11 +10,6 @@ export function useMyDonations() {
   return useQuery({ queryKey: ["me", "donations"], queryFn: async () => (await endpoints.myDonations()).data });
 }
 
-// donations done, requests created, member since
-export function useMyStats() {
-  return useQuery({ queryKey: ["me", "stats"], queryFn: async () => (await endpoints.myStats()).data });
-}
-
 // the availability switch saves on its own, outside the Edit / Save form
 export function useSetAvailable() {
   const qc = useQueryClient();
