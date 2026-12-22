@@ -14,6 +14,10 @@ export interface Series {
   thisMonth: number;
   thisWeek: number;
   monthly: MonthCount[];
+  // round 10, from ?range=: the previous full month, the chosen range's points and their sum
+  lastMonth?: number;
+  series?: { key: string; count: number }[];
+  rangeCount?: number;
 }
 
 export interface StatsBand {
@@ -22,6 +26,7 @@ export interface StatsBand {
   donations: Series;
   districts: { covered: string[]; total: number };
   updatedAt: string;
+  range?: "7d" | "6m" | "all";
 }
 
 const fmt = new Intl.NumberFormat("en");
@@ -103,3 +108,119 @@ export function updatedLabel(updatedAt: string | null | undefined, now: number |
   if (mins < 60) return `Updated ${mins} min ago`;
   return `Updated ${Math.floor(mins / 60)}h ago`;
 }
+
+// ---------- round 10: range switch, month comparison, live change, click-through ----------
+
+export type BandRange = "7d" | "6m" | "all";
+export const BAND_RANGES: { value: BandRange; label: string }[] = [
+  { value: "7d", label: "7 days" },
+  { value: "6m", label: "6 months" },
+  { value: "all", label: "All time" },
+];
+export const DEFAULT_RANGE: BandRange = "6m";
+
+export interface SeriesPoint {
+  key: string; // "2026-12-23" for days, "2026-12" for months
+  count: number;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// "2026-11" -> "November", "2026-12-23" -> "23 Dec"
+export function pointLabel(key: string) {
+  const [y, m, d] = key.split("-").map(Number);
+  if (!y || !m) return key;
+  if (d) return `${d} ${MONTHS[m - 1].slice(0, 3)}`;
+  return MONTHS[m - 1];
+}
+
+// the calendar day in Dhaka for a moment, as numbers
+export function dhakaParts(now: number) {
+  const d = new Date(now + 6 * 3600_000);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
+function daysIn(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+export interface Comparison {
+  direction: "up" | "down" | "flat" | "none";
+  // "↑ 83% vs November", "↓ 20% vs November", "Same pace as November", "Nothing in November to compare"
+  text: string;
+  // green for up, grey for everything else: a dip is not an alarm
+  tone: "positive" | "neutral";
+}
+
+// this month against last month. while the month is still running it compares the pace per day,
+// so the 5th of a month never reads as a 90% drop against a whole month
+export function compareMonths(thisMonth: number, lastMonth: number | null | undefined, now: number): Comparison {
+  const { year, month, day } = dhakaParts(now);
+  const prev = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+  const name = MONTHS[prev.month - 1];
+  if (lastMonth == null || lastMonth <= 0) {
+    return { direction: "none", text: `Nothing in ${name} to compare`, tone: "neutral" };
+  }
+  const pace = thisMonth / day;
+  const before = lastMonth / daysIn(prev.year, prev.month);
+  const pct = Math.round(((pace - before) / before) * 100);
+  if (pct === 0) return { direction: "flat", text: `Same pace as ${name}`, tone: "neutral" };
+  return pct > 0
+    ? { direction: "up", text: `↑ ${n(pct)}% vs ${name}`, tone: "positive" }
+    : { direction: "down", text: `↓ ${n(Math.abs(pct))}% vs ${name}`, tone: "neutral" };
+}
+
+// the "+N" line for the chosen range. the current month is never over, so it always says "so far"
+export function rangeGrowth(range: BandRange, s: { thisMonth: number; thisWeek: number; rangeCount?: number }, series: SeriesPoint[]) {
+  if (range === "7d") {
+    const added = s.rangeCount ?? s.thisWeek;
+    return added > 0 ? `+${n(added)} in the last 7 days` : null;
+  }
+  if (range === "all") {
+    const first = series.find((p) => p.count > 0);
+    return first ? `since ${pointLabel(first.key)} ${first.key.slice(0, 4)}` : null;
+  }
+  if (s.thisMonth > 0) return `+${n(s.thisMonth)} this month so far`;
+  if (s.thisWeek > 0) return `+${n(s.thisWeek)} this week`;
+  return null;
+}
+
+// the sparkline's points with labels for its tooltip: "November: 15"; empty when all are zero
+export function sparkPoints(series: SeriesPoint[]) {
+  if (!series.some((p) => p.count > 0)) return [];
+  return series.map((p) => ({ key: p.key, label: pointLabel(p.key), value: p.count, text: `${pointLabel(p.key)}: ${n(p.count)}` }));
+}
+
+export type StepKey = "donors" | "requests" | "donations" | "reach";
+export type StepValues = Record<StepKey, number>;
+
+export interface StepChange {
+  from: number;
+  to: number;
+  delta: number;
+  // "+3", "−1"
+  text: string;
+}
+
+// what changed between two refreshes, per step, for the rolling number and the floating "+N".
+// nothing on the first load, and nothing for steps that stayed the same
+export function bandChanges(before: StepValues | null | undefined, after: StepValues): Partial<Record<StepKey, StepChange>> {
+  if (!before) return {};
+  const out: Partial<Record<StepKey, StepChange>> = {};
+  for (const key of Object.keys(after) as StepKey[]) {
+    const from = before[key];
+    const to = after[key];
+    if (typeof from !== "number" || from === to) continue;
+    const delta = to - from;
+    out[key] = { from, to, delta, text: delta > 0 ? `+${n(delta)}` : `−${n(-delta)}` };
+  }
+  return out;
+}
+
+// where each step leads. the last two are sections of the home page; focusId is what gets focus there
+export const STEP_TARGETS: Record<StepKey, { href: string; focusId: string | null; label: string }> = {
+  donors: { href: "/search", focusId: null, label: "Search donors" },
+  requests: { href: "/donation-requests", focusId: null, label: "See donation requests" },
+  donations: { href: "/#how-it-works", focusId: "how-it-works", label: "How a request moves" },
+  reach: { href: "/#map", focusId: "map", label: "Go to the map" },
+};

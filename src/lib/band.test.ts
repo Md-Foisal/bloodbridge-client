@@ -1,15 +1,21 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  bandChanges,
+  compareMonths,
   coverage,
   donationBreakdown,
   donorsByGroup,
   listNames,
   openNow,
   peopleHelped,
+  pointLabel,
+  rangeGrowth,
   recentGrowth,
   requestBreakdown,
   sparkline,
+  sparkPoints,
+  STEP_TARGETS,
   updatedLabel,
 } from "./band";
 
@@ -110,5 +116,82 @@ describe("updatedLabel", () => {
   it("is empty until the browser clock is known", () => {
     assert.equal(updatedLabel(at, null), "");
     assert.equal(updatedLabel(null, t), "");
+  });
+});
+
+// 23 December 2026, noon in Dhaka
+const DEC23 = Date.parse("2026-12-23T06:00:00Z");
+
+describe("compareMonths", () => {
+  it("compares the pace per day while the month runs", () => {
+    // 23 days in, 23 so far = 1/day; November 30 days, 15 = 0.5/day -> double
+    assert.deepEqual(compareMonths(23, 15, DEC23), { direction: "up", text: "↑ 100% vs November", tone: "positive" });
+  });
+  it("does not call an early month a drop when the pace is the same", () => {
+    // 23 days at 0.5/day vs November 15 in 30 days
+    assert.equal(compareMonths(11.5, 15, DEC23).direction, "flat");
+    assert.equal(compareMonths(11.5, 15, DEC23).text, "Same pace as November");
+  });
+  it("marks a slower month as down but keeps it neutral", () => {
+    const c = compareMonths(5, 30, DEC23);
+    assert.equal(c.direction, "down");
+    assert.match(c.text, /^↓ \d+% vs November$/);
+    assert.equal(c.tone, "neutral");
+  });
+  it("is neutral with nothing to compare", () => {
+    assert.deepEqual(compareMonths(4, 0, DEC23), { direction: "none", text: "Nothing in November to compare", tone: "neutral" });
+    assert.equal(compareMonths(4, undefined, DEC23).direction, "none");
+  });
+  it("looks back to December of last year in January", () => {
+    assert.match(compareMonths(1, 10, Date.parse("2027-01-10T06:00:00Z")).text, /December$/);
+  });
+});
+
+describe("rangeGrowth", () => {
+  const s = { thisMonth: 12, thisWeek: 3, rangeCount: 5 };
+  it("says so far for the running month", () => {
+    assert.equal(rangeGrowth("6m", s, []), "+12 this month so far");
+    assert.equal(rangeGrowth("6m", { thisMonth: 0, thisWeek: 2 }, []), "+2 this week");
+    assert.equal(rangeGrowth("6m", { thisMonth: 0, thisWeek: 0 }, []), null);
+  });
+  it("uses the last 7 days for the week range", () => {
+    assert.equal(rangeGrowth("7d", s, []), "+5 in the last 7 days");
+    assert.equal(rangeGrowth("7d", { thisMonth: 0, thisWeek: 0, rangeCount: 0 }, []), null);
+  });
+  it("names the first month for all time", () => {
+    assert.equal(rangeGrowth("all", s, [{ key: "2026-06", count: 0 }, { key: "2026-07", count: 8 }]), "since July 2026");
+    assert.equal(rangeGrowth("all", s, [{ key: "2026-07", count: 0 }]), null);
+  });
+});
+
+describe("sparkPoints", () => {
+  it("labels months and days for the tooltip", () => {
+    assert.equal(pointLabel("2026-11"), "November");
+    assert.equal(pointLabel("2026-12-03"), "3 Dec");
+    assert.deepEqual(sparkPoints([{ key: "2026-11", count: 15 }, { key: "2026-12", count: 20 }]).map((p) => p.text), ["November: 15", "December: 20"]);
+    assert.deepEqual(sparkPoints([{ key: "2026-11", count: 0 }]), []);
+  });
+});
+
+describe("bandChanges", () => {
+  const a = { donors: 81, requests: 71, donations: 24, reach: 61 };
+  it("reports only the steps that moved", () => {
+    assert.deepEqual(bandChanges(a, { ...a, requests: 74, reach: 60 }), {
+      requests: { from: 71, to: 74, delta: 3, text: "+3" },
+      reach: { from: 61, to: 60, delta: -1, text: "−1" },
+    });
+  });
+  it("is empty on the first load and when nothing changed", () => {
+    assert.deepEqual(bandChanges(null, a), {});
+    assert.deepEqual(bandChanges(a, { ...a }), {});
+  });
+});
+
+describe("STEP_TARGETS", () => {
+  it("leads each step to its page or section", () => {
+    assert.equal(STEP_TARGETS.donors.href, "/search");
+    assert.equal(STEP_TARGETS.requests.href, "/donation-requests");
+    assert.equal(STEP_TARGETS.donations.href, "/#how-it-works");
+    assert.equal(STEP_TARGETS.reach.focusId, "map");
   });
 });
