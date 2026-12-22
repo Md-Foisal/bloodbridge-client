@@ -45,8 +45,15 @@ A blocked user can still log in and look around, but can't create requests. A re
 - Share a request by link, WhatsApp, Facebook or X, or download a poster with a QR code to print.
 - Ctrl/Cmd + K jumps to any dashboard page, and the funding page shows progress toward a monthly goal.
 - The profile opens like a social profile: a cover banner (upload your own or keep the default), a large photo with a blood group badge, your name, area and a short stat line.
-- Home page map that feels alive: districts with open requests pulse softly, hover or tap a district for its open requests, lines draw to the nearest districts, and it tours the map on its own until you stop it.
-- Quick donor search right in the hero (blood group, district, upazila), and stats that count up as you scroll.
+- A live map of Bangladesh in the hero, drawn from real district boundaries:
+  - On a first visit the outline draws itself, the land rises and the open requests light up one by one.
+  - Hover a district and it lifts; click it to pick it. The search and the nearest-districts panel follow.
+  - Pick a blood group and the districts shade by how many donors of that group live there.
+  - Districts with open requests glow. Hover one to see the group, the hospital and when blood is needed.
+  - A red drop travels from the nearest district to the one you picked.
+  - When someone posts a new request while you're on the page, a ripple spreads from that district.
+  - Double-click or pinch to zoom into a division. In dark mode it becomes a night map with softly twinkling lights.
+- Hero extras: one search bar that drives the map, a live line (critical requests right now, the last donation), donor photos with the donor count, a "Need blood now?" link, and stats that count up as you scroll.
 - "Blood needed now": a need level for all 8 groups from the open requests, plus a "Just now" feed of recent activity shown without names.
 - "Can I donate?" quiz: five quick questions with a friendly answer. It's a general guide; the blood bank decides.
 - Sample stories (clearly marked as placeholders) and an FAQ.
