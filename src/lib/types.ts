@@ -95,7 +95,8 @@ export interface PageMeta {
 
 export interface Paged<T> {
   data: T[];
-  meta: PageMeta;
+  // counts: open requests now, on /requests/pending only (ignores the urgency filter and the page)
+  meta: PageMeta & { counts?: { open: number; critical: number; urgent: number } };
 }
 
 export interface DashboardStats {

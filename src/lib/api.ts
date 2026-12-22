@@ -127,7 +127,15 @@ type One<T> = { data: T };
 // every call the pages make, in one place
 export const endpoints = {
   // public
-  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string; urgency?: string; current?: boolean }) =>
+  pendingRequests: (q: {
+    page?: number;
+    limit?: number;
+    bloodGroup?: string;
+    districtId?: string;
+    urgency?: string;
+    current?: boolean;
+    sort?: "urgent" | "soonest" | "newest";
+  }) =>
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
   searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
