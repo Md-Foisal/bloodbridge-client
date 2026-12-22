@@ -75,13 +75,56 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
   `dashboard/region-coverage.tsx` shows open requests on the dot map.
 - **Blood group**: a red disc with white text (`size-14 rounded-full bg-primary text-primary-foreground font-bold`)
   on cards, or the small `BloodBadge` in tables. Write the minus as "−".
-- **Table**: uppercase muted column heads, 12px cell padding, hairline rows.
+- **Table**: uppercase muted column heads, 12px cell padding, hairline rows. See "Logged-in screens" for the frame around it.
 - **Logo**: `Logo` / `LogoMark` from `components/layout/logo.tsx`. Never type the name by hand.
 - **Theme toggle**: `components/layout/theme-toggle.tsx`, can be dropped into the dashboard sidebar.
 - **Map**: `components/home/map`. `region.ts` is the adapter (points with id, name, lat, lon and a
   projection made from their bounds). `bangladesh.ts` is the data. `DotMap` is the big map,
   `MiniMap` the small one for cards and coverage views. `current.ts` names the one region the
   site shows. Place names appear only as data.
+
+## Logged-in screens
+
+One product from the dashboard to the funding page. The same six pieces everywhere.
+
+- **Page header** (`dashboard/page-header.tsx`): `h1` in `heading-section`, one muted line, the page's main action on the
+  right, a hairline under it (`mb-6 border-b pb-6`). The overview uses `dashboard/welcome.tsx` with the same spacing.
+- **Panel** (`shared/panel.tsx`): the dashboard card. `rounded-xl border bg-card`, a 17px semibold title, an optional muted
+  line and an optional action on the right, 24px padding. Titles inside cards are 17px; `heading-card` (20px) is for a section
+  title that stands on the page.
+- **Number rows** (`profile/impact-row.tsx`, the donor home row, the funding summary): several numbers share one frame and are
+  split by hairlines (`gap-px` on a `bg-border` grid, `bg-card` cells). Eyebrow label at 12px, the number at 28 to 34px,
+  one muted line. A single stat that needs an icon uses `dashboard/stat-card.tsx` (icon in a 36px `rounded-lg` outline box).
+- **Table frame**: the toolbar, the table and the pagination live in one `rounded-xl border bg-card` frame.
+  Toolbar: search (18rem), filters (11rem), then the count on the right (`342 requests`, the number in ink). Head row
+  `bg-muted/40`, 11px uppercase heads, 20px side padding on the first and last cell, rows `hover:bg-muted/40`.
+  Blood group in tables is `BloodBadge variant="quiet"` (red text, thin red outline), so a column of them does not shout.
+  Urgency sits under the status while a request is open. Row actions are ghost icon buttons in muted ink; delete turns red
+  only on hover. Pagination: `1–8 of 342` on the left, ghost numbers with the current page filled in ink.
+- **Fields**: label above, 40px field, error below in `text-sm text-destructive`. Long forms are split into parts
+  (`forms/request-form.tsx`): the part's title and one line on the left (13rem), its fields on the right, a hairline between
+  parts, the submit button in a `bg-muted/40` footer with one line saying what happens next.
+- **Read-only field** (`shared/field-look.ts`): a value the user can see but not change is still a real `<input>`, drawn as
+  text: no border, no fill, no side padding, 17px medium, with a 12px eyebrow label. Used for the profile before Edit, the
+  requester on a request and the donor in the confirm dialog. On Edit the border and fill come back in 200ms
+  (`fieldTransition`, off with reduced motion). Never a grey disabled box.
+- **States**: `shared/empty-state.tsx` and `shared/error-state.tsx` (dashed frame, 40px `rounded-lg` icon box, 17px title, one
+  line, one action), `shared/table-skeleton.tsx` (head row plus two-line rows). Inside a table frame they lose their own border.
+
+### Profile
+
+`components/profile/*`, composed in `profile-view.tsx`. Top to bottom: the donor card with the account, the eligibility ring
+(`primary` on a `muted` track, `success` when full), the reminder and the availability switch beside it; the number row; then
+two columns from 816px of content width (container queries, because the sidebar takes its share): the details form and the
+donation history on the left, profile strength, compatibility, badges and the district on the right.
+
+- **Donor card**: `profile/donor-card.tsx`. Always the light palette. Exact layout in `design/round2/CARD.md`. The PNG is
+  drawn by `lib/donor-card-png.ts` from the same data.
+- **Earned and locked**: earned badges, done steps and matching blood groups are filled with ink (`bg-foreground
+  text-background`). Locked or missing ones are an outline in muted ink with one line on how to get there. Red stays on the
+  card, the ring and the main button.
+- **Details form**: one hairline row per field, the label on the left. Edit on top, Save in a footer that only exists while
+  editing, email always read-only with a small lock line.
 
 ## Motion
 
