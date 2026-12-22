@@ -1,24 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { MoreHorizontal } from "lucide-react";
+import { Ban, Check, CheckCircle2, Eye, HandHeart, MoreHorizontal, Pencil, ShieldCheck, Trash2, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/constants";
 import type { RowAction } from "@/lib/row-cards";
 
+// one icon per action key of "@/lib/row-cards"
+const icons: Record<string, LucideIcon> = {
+  done: Check,
+  cancel: X,
+  view: Eye,
+  edit: Pencil,
+  delete: Trash2,
+  block: Ban,
+  unblock: CheckCircle2,
+  "make-volunteer": HandHeart,
+  "make-admin": ShieldCheck,
+};
+
+function Icon({ name }: { name: string }) {
+  const I = icons[name];
+  return I ? <I /> : null;
+}
+
 // the "⋯" menu on a phone card. links open, the rest call onAction with their key.
-// a "status" action opens the four statuses as a sub menu
+// a "status" action lists the four statuses in the menu itself (a sub menu has no room on a phone).
+// anything that destroys sits last, under a hairline
 export default function RowMenu<K extends string>({
   label,
   actions,
@@ -34,39 +52,56 @@ export default function RowMenu<K extends string>({
   onStatus?: (s: RequestStatus) => void;
   disabled?: boolean;
 }) {
-  if (!actions.length) return null;
+  const statusAction = onStatus ? actions.find((a) => a.key === "status") : undefined;
+  const plain = actions.filter((a) => a !== statusAction && !a.destructive);
+  const danger = actions.filter((a) => a !== statusAction && a.destructive);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} disabled={disabled} className="-mr-2 shrink-0 text-muted-foreground">
-          <MoreHorizontal />
+        {/* a row with nothing to do (your own account) keeps the button in place, switched off */}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          disabled={disabled || !actions.length}
+          className="-mt-1.5 -mr-2 -ml-1 shrink-0 text-muted-foreground hover:text-foreground"
+        >
+          <MoreHorizontal className="size-5" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        {actions.map((a) =>
-          a.key === "status" && onStatus ? (
-            <DropdownMenuSub key={a.key}>
-              <DropdownMenuSubTrigger>{a.label}</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup value={status} onValueChange={(v) => v !== status && onStatus(v as RequestStatus)}>
-                  {REQUEST_STATUSES.map((s) => (
-                    <DropdownMenuRadioItem key={s} value={s}>
-                      {STATUS_LABEL[s]}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          ) : a.href ? (
-            <DropdownMenuItem key={a.key} asChild>
-              <Link href={a.href}>{a.label}</Link>
+      <DropdownMenuContent align="end" className="w-56">
+        {statusAction && onStatus && (
+          <>
+            <DropdownMenuLabel>{statusAction.label}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={status} onValueChange={(v) => v !== status && onStatus(v as RequestStatus)}>
+              {REQUEST_STATUSES.map((s) => (
+                <DropdownMenuRadioItem key={s} value={s} className="py-2">
+                  {STATUS_LABEL[s]}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            {plain.length + danger.length > 0 && <DropdownMenuSeparator />}
+          </>
+        )}
+        {plain.map((a) =>
+          a.href ? (
+            <DropdownMenuItem key={a.key} asChild className="py-2">
+              <Link href={a.href}>
+                <Icon name={a.key} /> {a.label}
+              </Link>
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem key={a.key} variant={a.destructive ? "destructive" : "default"} onSelect={() => onAction?.(a.key)}>
-              {a.label}
+            <DropdownMenuItem key={a.key} className="py-2" onSelect={() => onAction?.(a.key)}>
+              <Icon name={a.key} /> {a.label}
             </DropdownMenuItem>
           ),
         )}
+        {plain.length > 0 && danger.length > 0 && <DropdownMenuSeparator />}
+        {danger.map((a) => (
+          <DropdownMenuItem key={a.key} variant="destructive" className="py-2" onSelect={() => onAction?.(a.key)}>
+            <Icon name={a.key} /> {a.label}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

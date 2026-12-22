@@ -23,8 +23,9 @@ import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/consta
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { requestRowCard } from "./r12-adapters";
-import RowCards from "./row-cards";
+import { requestRowCard } from "@/lib/row-cards";
+import RowCard, { RowCardList } from "./row-cards";
+import RowMenu from "./row-menu";
 
 // owner: done / cancel while in progress, edit, delete. admin: same on every request and any status.
 // volunteer: can only change the status
@@ -53,21 +54,41 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
   return (
     <>
       {/* below md the same rows are cards, the table is for wider screens */}
-      <RowCards
-        rows={requests}
-        rowKey={(r) => r._id}
-        card={(r) => requestRowCard(r, mode)}
-        framed={framed}
-        busyKey={busyId}
-        subtitle={showRequester ? (r) => `by ${r.requesterName}` : undefined}
-        chips={(r) => (r.status === "pending" || r.status === "inprogress" ? <UrgencyBadge urgency={r.urgency} hideNormal /> : null)}
-        note={(r) => (r.donor && r.status !== "pending" ? `Donor: ${r.donor.name}` : null)}
-        onAction={(key, r) => {
-          if (key === "delete") setToDelete(r);
-          else if (key === "done" || key === "cancel") setStatus.mutate({ id: r._id, status: key === "done" ? "done" : "canceled" });
-          else if (key.startsWith("status:")) setStatus.mutate({ id: r._id, status: key.slice(7) as RequestStatus });
-        }}
-      />
+      <RowCardList label="Donation requests" framed={framed}>
+        {requests.map((r) => {
+          const c = requestRowCard(r, mode);
+          return (
+            <RowCard
+              key={c.id}
+              title={<span className="truncate">{c.title}</span>}
+              subtitle={c.by}
+              bloodGroup={c.bloodGroup}
+              chips={
+                <>
+                  <StatusBadge status={c.status} />
+                  {c.urgency && <UrgencyBadge urgency={c.urgency} hideNormal />}
+                </>
+              }
+              meta={c.meta}
+              note={c.donor}
+              menu={
+                <RowMenu
+                  label={`Actions for ${c.title}`}
+                  actions={c.actions}
+                  disabled={busyId === r._id}
+                  status={r.status}
+                  onStatus={(status) => setStatus.mutate({ id: r._id, status })}
+                  onAction={(key) => {
+                    if (key === "done") setStatus.mutate({ id: r._id, status: "done" });
+                    if (key === "cancel") setStatus.mutate({ id: r._id, status: "canceled" });
+                    if (key === "delete") setToDelete(r);
+                  }}
+                />
+              }
+            />
+          );
+        })}
+      </RowCardList>
       <div className={framed ? "hidden overflow-x-auto rounded-xl border bg-card md:block" : "hidden overflow-x-auto md:block"}>
         <Table>
           <TableHeader>
@@ -206,7 +227,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
 }
 
 // the volunteer's only action gets its word, the admin's row has four actions so it is an icon there
-export function StatusMenu({ value, onChange, disabled, compact }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean; compact?: boolean }) {
+function StatusMenu({ value, onChange, disabled, compact }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean; compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

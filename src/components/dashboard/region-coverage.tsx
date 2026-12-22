@@ -10,14 +10,22 @@ import { TriangleAlert } from "lucide-react";
 import { useBloodNeed } from "@/hooks/use-home-data";
 import type { DashboardStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { lowestGroup } from "./r12-adapters";
 import { NumberSkeleton } from "./skeletons";
 
 // where the open requests are, on the same dot map as the home page,
 // next to the donors counted by blood group
 // bloodGroups is undefined while the numbers load: the cards and their words are drawn at once.
 // openByGroup: open requests per group, read from the public need numbers when it is not passed
-export default function RegionCoverage({ bloodGroups, openByGroup }: { bloodGroups?: DashboardStats["bloodGroups"]; openByGroup?: Record<string, number> }) {
+// lowest: the hook's lowestGroup(bloodGroups). warn is true when the group has less than half of an average group
+export default function RegionCoverage({
+  bloodGroups,
+  lowest,
+  openByGroup,
+}: {
+  bloodGroups?: DashboardStats["bloodGroups"];
+  lowest?: { bloodGroup: string; label: string; count: number; warn: boolean; text: string } | null;
+  openByGroup?: Record<string, number>;
+}) {
   const need = useBloodNeed();
   // the requests still open now, the same list the home page map uses, so both agree
   const pins = useRequestPins();
@@ -33,12 +41,13 @@ export default function RegionCoverage({ bloodGroups, openByGroup }: { bloodGrou
 
   const groupCount = (g: string) => bloodGroups?.find((b) => b.bloodGroup === g)?.count ?? 0;
 
-  // the group with the fewest donors. it is only "short" (and only then red) when it has no donor at all,
-  // or when its open requests are already as many as its donors
-  const low = lowestGroup(bloodGroups);
-  const open = low ? (openByGroup?.[low.group] ?? need.data?.find((n) => n.bloodGroup === low.group)?.openCount) : undefined;
-  const short = Boolean(low && (low.count === 0 || (open !== undefined && open > 0 && open >= low.count)));
-  const lowName = low?.group.replace("-", "−");
+  // red ink only when the hook says so (warn: far below the other groups).
+  // the open requests for that group only change the quiet line under it
+  const low = lowest ?? null;
+  const open = low ? (openByGroup?.[low.bloodGroup] ?? need.data?.find((n) => n.bloodGroup === low.bloodGroup)?.openCount) : undefined;
+  const pressed = Boolean(low && open !== undefined && open > 0 && open >= low.count);
+  const short = Boolean(low?.warn);
+  const lowName = low?.label;
 
   return (
     <div className="grid gap-5 xl:grid-cols-3">
@@ -108,7 +117,7 @@ export default function RegionCoverage({ bloodGroups, openByGroup }: { bloodGrou
               key={g}
               className={cn(
                 "flex aspect-square flex-col items-center justify-center rounded-lg border tabular-nums",
-                low?.group === g && (short ? "border-destructive/60 bg-destructive/8" : "border-foreground/45"),
+                low?.bloodGroup === g && (short ? "border-destructive/60 bg-destructive/8" : "border-foreground/45"),
               )}
             >
               <dt className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">{g.replace("-", "−")}</dt>
@@ -118,22 +127,21 @@ export default function RegionCoverage({ bloodGroups, openByGroup }: { bloodGrou
         </dl>
         {low && (
           <div className="mt-auto pt-5">
-            <div className="border-t pt-4">
-              <p className="eyebrow text-[0.75rem]">Lowest group</p>
-              <p className={cn("mt-1.5 flex items-start gap-2 leading-snug font-semibold", short && "text-destructive")}>
+            <div className="border-t pt-4" data-lowest-group>
+              <p className={cn("flex items-start gap-2 leading-snug font-semibold", short && "text-destructive")}>
                 {short && <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
                 {low.text}
               </p>
               <p className="mt-1 text-sm leading-snug text-muted-foreground">
-                {short
-                  ? low.count === 0
-                    ? `A request for ${lowName} has nobody to ask.`
-                    : `${open} open ${open === 1 ? "request needs" : "requests need"} ${lowName} right now. Ask ${lowName} donors to join.`
-                  : open === undefined
-                    ? "Not short: no shortage is on record for it."
-                    : open === 0
-                      ? `Not short: no open request needs ${lowName} right now.`
-                      : `Not short: ${open} open ${open === 1 ? "request" : "requests"} for ${low.count} donors.`}
+                {low.count === 0
+                  ? `A request for ${lowName} has nobody to ask.`
+                  : pressed
+                    ? `${open} open ${open === 1 ? "request needs" : "requests need"} ${lowName} right now. Ask ${lowName} donors to join.`
+                    : low.warn
+                      ? `Less than half of an average group. Ask ${lowName} donors to join.`
+                      : open
+                        ? `Not short: ${open} open ${open === 1 ? "request" : "requests"} for ${low.count} donors.`
+                        : "Not short: close to the other groups."}
               </p>
             </div>
           </div>

@@ -27,8 +27,9 @@ import { PAGE_SIZE, type Role, type UserStatus } from "@/lib/constants";
 import { initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { userRowCard } from "./r12-adapters";
-import RowCards from "./row-cards";
+import { userRowCard } from "@/lib/row-cards";
+import RowCard, { RowCardList } from "./row-cards";
+import RowMenu from "./row-menu";
 import { ListSkeleton } from "./skeletons";
 import StatusFilter from "./status-filter";
 import { useDashboardUser } from "./user-context";
@@ -229,28 +230,49 @@ function UserMenu({ user, self, onAction }: { user: Me; self: boolean; onAction:
 export function UsersView({ rows, meId, onAction }: { rows: Me[]; meId: string; onAction: (p: Pending) => void }) {
   return (
     <>
-      <RowCards
-        rows={rows}
-        rowKey={(u) => u.id}
-        card={(u) => userRowCard(u, u.id === meId)}
-        leading={(u) => (
-          <Avatar className="size-10">
-            <AvatarImage src={u.image ?? undefined} alt="" className="object-cover" />
-            <AvatarFallback>{initials(u.name)}</AvatarFallback>
-          </Avatar>
-        )}
-        subtitle={(u) => u.email}
-        chips={(u) => (
-          <>
-            <RoleLabel role={u.role} />
-            {u.id === meId && <span className="rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
-          </>
-        )}
-        onAction={(key, user) => {
-          if (key === "block" || key === "unblock") onAction({ user, kind: "status", value: key === "block" ? "blocked" : "active" });
-          else if (key === "make-volunteer" || key === "make-admin") onAction({ user, kind: "role", value: key === "make-admin" ? "admin" : "volunteer" });
-        }}
-      />
+      <RowCardList label="Users">
+        {rows.map((u) => {
+          const c = userRowCard(u, u.id === meId);
+          return (
+            <RowCard
+              key={c.id}
+              leading={
+                <Avatar className="size-10">
+                  <AvatarImage src={c.image ?? undefined} alt="" className="object-cover" />
+                  <AvatarFallback>{initials(c.title)}</AvatarFallback>
+                </Avatar>
+              }
+              title={
+                <>
+                  <span className="truncate">{c.title}</span>
+                  {c.self && <span className="shrink-0 rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
+                </>
+              }
+              subtitle={c.email}
+              bloodGroup={c.bloodGroup}
+              // the card's meta ("Volunteer · Active") is these two chips
+              chips={
+                <>
+                  <UserStatusBadge status={c.status} />
+                  <RoleLabel role={c.role} />
+                </>
+              }
+              menu={
+                <RowMenu
+                  label={`Actions for ${c.title}`}
+                  actions={c.actions}
+                  onAction={(key) => {
+                    if (key === "block") onAction({ user: u, kind: "status", value: "blocked" });
+                    if (key === "unblock") onAction({ user: u, kind: "status", value: "active" });
+                    if (key === "make-volunteer") onAction({ user: u, kind: "role", value: "volunteer" });
+                    if (key === "make-admin") onAction({ user: u, kind: "role", value: "admin" });
+                  }}
+                />
+              }
+            />
+          );
+        })}
+      </RowCardList>
       <div className="hidden overflow-x-auto md:block">
         <Table>
           <TableHeader>

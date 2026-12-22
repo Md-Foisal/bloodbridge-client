@@ -1,12 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Droplets, HandCoins, Users } from "lucide-react";
 import ErrorState from "@/components/shared/error-state";
-import { endpoints, errorMessage } from "@/lib/api";
+import { useDashboardStats, useVolunteerOverview } from "@/hooks/use-dashboard";
+import { useNow } from "@/hooks/use-now";
+import { errorMessage } from "@/lib/api";
 import { formatTaka } from "@/lib/format";
 import type { DashboardStats } from "@/lib/types";
-import { useVolunteerOverview } from "./r12-adapters";
 import RegionCoverage from "./region-coverage";
 import RequestCharts from "./request-charts";
 import StatCard from "./stat-card";
@@ -16,7 +16,9 @@ import Welcome from "./welcome";
 
 // the three totals, the charts and the map. stats is undefined while it loads:
 // every card, title and label is drawn at once and only the numbers and charts wait
-export function StaffNumbers({ stats, openByGroup }: { stats?: DashboardStats; openByGroup?: Record<string, number> }) {
+type Hook = ReturnType<typeof useDashboardStats>;
+
+export function StaffNumbers({ stats, peak, lowest, openByGroup }: { stats?: DashboardStats; peak?: Hook["peak"]; lowest?: Hook["lowest"]; openByGroup?: Record<string, number> }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-3">
@@ -24,17 +26,26 @@ export function StaffNumbers({ stats, openByGroup }: { stats?: DashboardStats; o
         <StatCard title="Total funding" value={stats && formatTaka(stats.totalFunding)} icon={<HandCoins className="size-5" />} hint="Given by users to keep this running" />
         <StatCard title="Blood donation requests" value={stats?.totalRequests.toLocaleString()} icon={<Droplets className="size-5" />} hint="Every request posted so far" />
       </div>
-      <RequestCharts stats={stats} />
-      <RegionCoverage bloodGroups={stats?.bloodGroups} openByGroup={openByGroup} />
+      <RequestCharts stats={stats} peak={peak} />
+      <RegionCoverage bloodGroups={stats?.bloodGroups} lowest={lowest} openByGroup={openByGroup} />
     </div>
   );
 }
 
 function VolunteerPart() {
+  // the last overview seen in this browser shows at once, the queue drops a row the moment its status is set
   const v = useVolunteerOverview();
+  const now = useNow(60_000);
   return (
     <div className="mb-5">
-      <VolunteerOverview needsToday={v.needsToday} handled={v.handled} queue={v.queue} setStatus={v.setStatus} error={v.isError} onRetry={() => v.refetch()} />
+      <VolunteerOverview
+        data={v.data}
+        setStatus={v.setStatus}
+        busyId={v.busyId}
+        when={now === null ? undefined : (r) => v.when(r.donationDate, r.donationTime, now)}
+        error={v.isError}
+        onRetry={() => v.refetch()}
+      />
     </div>
   );
 }
@@ -43,13 +54,8 @@ function VolunteerPart() {
 export default function StaffHome() {
   const user = useDashboardUser();
   const volunteer = user.role === "volunteer";
-  const stats = useQuery({
-    queryKey: ["stats", "dashboard"],
-    queryFn: async () => {
-      const res = await endpoints.dashboardStats();
-      return ("data" in res ? res.data : res) as DashboardStats;
-    },
-  });
+  // the last numbers seen in this browser show at once, fresh ones replace them
+  const stats = useDashboardStats();
 
   return (
     <>
@@ -61,7 +67,11 @@ export default function StaffHome() {
         }
       />
       {volunteer && <VolunteerPart />}
-      {stats.isError ? <ErrorState message={errorMessage(stats.error)} onRetry={() => stats.refetch()} /> : <StaffNumbers stats={stats.data} />}
+      {stats.isError && !stats.data ? (
+        <ErrorState message={errorMessage(stats.error)} onRetry={() => stats.refetch()} />
+      ) : (
+        <StaffNumbers stats={stats.data} peak={stats.peak} lowest={stats.lowest} />
+      )}
     </>
   );
 }
