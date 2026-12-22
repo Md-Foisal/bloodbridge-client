@@ -69,16 +69,20 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
               return (
                 <TableRow key={r._id}>
                   <TableCell>
-                    <p className="max-w-36 truncate font-semibold">{r.recipientName}</p>
+                    <p className="max-w-28 truncate font-semibold">{r.recipientName}</p>
                     {showRequester && (
-                      <p className="max-w-36 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
+                      <p className="max-w-28 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
                         by {r.requesterName}
                       </p>
                     )}
                   </TableCell>
                   <TableCell>
-                    <p className="whitespace-nowrap">{r.recipientUpazila}</p>
-                    <p className="text-sm whitespace-nowrap text-muted-foreground">{r.recipientDistrict}</p>
+                    <p className="max-w-24 truncate" title={r.recipientUpazila}>
+                      {r.recipientUpazila}
+                    </p>
+                    <p className="max-w-24 truncate text-sm text-muted-foreground" title={r.recipientDistrict}>
+                      {r.recipientDistrict}
+                    </p>
                   </TableCell>
                   <TableCell className="tabular-nums">
                     <p className="whitespace-nowrap">{formatDate(r.donationDate)}</p>
@@ -97,8 +101,8 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                   <TableCell>
                     {r.donor && r.status !== "pending" ? (
                       <>
-                        <p className="max-w-36 truncate">{r.donor.name}</p>
-                        <p className="max-w-36 truncate text-sm text-muted-foreground" title={r.donor.email}>
+                        <p className="max-w-28 truncate">{r.donor.name}</p>
+                        <p className="max-w-28 truncate text-sm text-muted-foreground" title={r.donor.email}>
                           {r.donor.email}
                         </p>
                       </>
