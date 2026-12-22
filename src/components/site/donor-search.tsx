@@ -13,10 +13,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { endpoints, errorMessage } from "@/lib/api";
-import { initials } from "@/lib/format";
+import { formatDate, initials } from "@/lib/format";
 import { districtName, upazilaName } from "@/lib/geo";
 import { downloadDonorsPdf } from "@/lib/pdf";
 import type { PublicDonor } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export default function DonorSearch() {
   const [bloodGroup, setBloodGroup] = useState("");
@@ -107,6 +108,12 @@ export default function DonorSearch() {
                         <p className="mt-0.5 flex items-center gap-1.5 truncate text-muted-foreground">
                           <MapPin className="size-4 shrink-0" aria-hidden /> {d.upazila}, {d.district}
                         </p>
+                        {d.eligible !== undefined && (
+                          <p className={cn("mt-1 flex items-center gap-1.5 text-sm", d.eligible ? "font-medium text-success" : "text-muted-foreground")}>
+                            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                            {d.eligible ? "Available now" : `Available from ${formatDate(d.nextEligibleAt)}`}
+                          </p>
+                        )}
                       </div>
                       <BloodBadge group={d.bloodGroup} />
                     </CardContent>

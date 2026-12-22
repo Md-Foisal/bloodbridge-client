@@ -1,3 +1,4 @@
+import { formatDate } from "./format";
 import type { PublicDonor } from "./types";
 import { SITE_NAME } from "./site";
 
@@ -17,8 +18,15 @@ export async function downloadDonorsPdf(donors: PublicDonor[], filters: { bloodG
 
   autoTable(doc, {
     startY: 40,
-    head: [["#", "Name", "Blood group", "Upazila", "District"]],
-    body: donors.map((d, i) => [i + 1, d.name, d.bloodGroup, d.upazila, d.district]),
+    head: [["#", "Name", "Blood group", "Upazila", "District", "Available"]],
+    body: donors.map((d, i) => [
+      i + 1,
+      d.name,
+      d.bloodGroup,
+      d.upazila,
+      d.district,
+      d.eligible === false ? `From ${formatDate(d.nextEligibleAt)}` : "Now",
+    ]),
     headStyles: { fillColor: [185, 28, 28] },
     styles: { fontSize: 10 },
   });
