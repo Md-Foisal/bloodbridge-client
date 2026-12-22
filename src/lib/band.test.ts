@@ -155,6 +155,10 @@ describe("rangeGrowth", () => {
     assert.equal(rangeGrowth("6m", { thisMonth: 0, thisWeek: 2 }, []), "+2 this week");
     assert.equal(rangeGrowth("6m", { thisMonth: 0, thisWeek: 0 }, []), null);
   });
+  it("adds up the 7 daily points when the server sends no sum", () => {
+    const days = [1, 0, 2, 2, 1, 0, 0].map((count, i) => ({ key: `2026-12-${17 + i}`, count }));
+    assert.equal(rangeGrowth("7d", { thisMonth: 9, thisWeek: 99 }, days), "+6 in the last 7 days");
+  });
   it("uses the last 7 days for the week range", () => {
     assert.equal(rangeGrowth("7d", s, []), "+5 in the last 7 days");
     assert.equal(rangeGrowth("7d", { thisMonth: 0, thisWeek: 0, rangeCount: 0 }, []), null);

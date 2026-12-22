@@ -27,6 +27,9 @@ export interface StatsBand {
   districts: { covered: string[]; total: number };
   updatedAt: string;
   range?: "7d" | "6m" | "all";
+  unit?: "day" | "month";
+  // "2026-11", the month the lastMonth counts belong to
+  lastMonth?: string;
 }
 
 const fmt = new Intl.NumberFormat("en");
@@ -175,7 +178,8 @@ export function compareMonths(thisMonth: number, lastMonth: number | null | unde
 // the "+N" line for the chosen range. the current month is never over, so it always says "so far"
 export function rangeGrowth(range: BandRange, s: { thisMonth: number; thisWeek: number; rangeCount?: number }, series: SeriesPoint[]) {
   if (range === "7d") {
-    const added = s.rangeCount ?? s.thisWeek;
+    // the 7 daily points add up to the week; older servers without them fall back to thisWeek
+    const added = s.rangeCount ?? (series.length ? series.reduce((sum, p) => sum + p.count, 0) : s.thisWeek);
     return added > 0 ? `+${n(added)} in the last 7 days` : null;
   }
   if (range === "all") {
