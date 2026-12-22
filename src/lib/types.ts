@@ -151,3 +151,23 @@ export interface MyDonation {
   completedAt: string | null;
   requestCreatedAt: string;
 }
+
+export type NeedLevel = "critical" | "high" | "normal";
+
+// GET /stats/need: one row per blood group, from open pending requests
+export interface GroupNeedRow {
+  bloodGroup: BloodGroup;
+  openCount: number;
+  criticalCount: number;
+  level: NeedLevel;
+}
+
+export type ActivityType = "request_created" | "donation_offer" | "donation_done";
+
+// GET /stats/activity: recent events with no names in them
+export interface ActivityEvent {
+  type: ActivityType | string;
+  bloodGroup: BloodGroup;
+  district: string;
+  at: string;
+}

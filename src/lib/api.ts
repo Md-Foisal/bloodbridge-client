@@ -1,8 +1,10 @@
 import type {
+  ActivityEvent,
   AppNotification,
   DashboardStats,
   DonationRequest,
   Funding,
+  GroupNeedRow,
   Me,
   MyDonation,
   Paged,
@@ -127,6 +129,8 @@ export const endpoints = {
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
   searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
+  bloodNeed: () => api<{ data: GroupNeedRow[] }>("/stats/need"),
+  activity: (limit = 6) => api<{ data: ActivityEvent[] }>("/stats/activity", { query: { limit } }),
   publicStats: () => api<{ data: PublicStats }>("/stats/public"),
   contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
 
