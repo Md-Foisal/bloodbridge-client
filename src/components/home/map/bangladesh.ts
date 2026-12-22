@@ -5,17 +5,17 @@ import type { Region } from "./region";
 export const bangladesh: Region = {
   name: "Bangladesh",
   unit: { one: "district", many: "districts" },
-  defaultFocus: "60",
-  // only a few names are printed on the map so it stays readable
+  defaultFocus: "47",
+  // only eight city names are printed on the map so it stays readable
   labels: {
-    "47": { dx: 9, dy: -7 },
-    "8": { dx: 9, dy: 4 },
-    "15": { dx: -9, dy: -8, anchor: "end" },
-    "27": { dx: -4, dy: -10, anchor: "end" },
-    "33": { dx: 9, dy: 14 },
-    "36": { dx: 10, dy: 4 },
-    "62": { dx: -9, dy: 16, anchor: "end" },
-    "9": { dx: -10, dy: 4, anchor: "end" },
+    "47": { dx: 8, dy: -6 },
+    "8": { dx: 8, dy: 4 },
+    "15": { dx: 7, dy: 14 },
+    "27": { dx: -8, dy: -6, anchor: "end" },
+    "33": { dx: 8, dy: 12 },
+    "36": { dx: 8, dy: 4 },
+    "62": { dx: -8, dy: -6, anchor: "end" },
+    "59": { dx: 8, dy: 4 },
   },
   points: [
     { id: "28", name: "Bagerhat", lat: 22.652, lon: 89.786 },

@@ -102,6 +102,21 @@
   --group-a: #efc31d;
   --group-b: #ee9db5;
   --group-ab: #ffffff;
+
+  /* hero map: the soft land and the dot grid */
+  --map-land-a: #ffffff;
+  --map-land-b: #f3f6f1;
+  --map-rim: #c8d1c9;
+  --map-border: #d3dbd4;
+  --map-river: #dfe6df;
+  --map-shadow: #13221e;
+  --map-shadow-near: 0.16;
+  --map-shadow-far: 0.13;
+  --map-centre: #7e948b;
+  --map-centre-glow: 0;
+  --map-half: #7e948b;
+  --map-dot: #13221e;
+  --map-glow: 0.34;
 }
 
 /* dark: the same ink turned into the page, red lifted to a coral so it stays readable */
@@ -143,6 +158,21 @@
   --success: #7fd1a8;
   --warn: #efc31d;
   --info: #8fb3f0;
+
+  /* the soft land at night: deep land, warm district lights, coral glows */
+  --map-land-a: #1b2c28;
+  --map-land-b: #13201d;
+  --map-rim: #34493f;
+  --map-border: #263833;
+  --map-river: #101c19;
+  --map-shadow: #000000;
+  --map-shadow-near: 0.5;
+  --map-shadow-far: 0.45;
+  --map-centre: #f0dcae;
+  --map-centre-glow: 0.85;
+  --map-half: #4d655d;
+  --map-dot: #c9d4ce;
+  --map-glow: 0.5;
 }
 
 /* one heading style for the whole site: use these instead of ad-hoc sizes */
@@ -236,10 +266,25 @@
   animation: need-ring 2.8s ease-out infinite;
 }
 
+/* hero headline: a red line draws once under the last words. it follows the text over a line break */
+@keyframes hero-underline {
+  from {
+    background-size: 0% 3px;
+  }
+}
+.hero-underline {
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 100% / 100% 3px;
+  padding-bottom: 0.08em;
+  animation: hero-underline 0.9s 0.5s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
 /* things that fade in on scroll must be visible when motion is turned off */
 @media (prefers-reduced-motion: reduce) {
   .need-ring {
     display: none;
+  }
+  .hero-underline {
+    animation: none;
   }
   .reveal {
     opacity: 1 !important;
