@@ -278,6 +278,32 @@
   transition: fill-opacity 0.45s ease;
 }
 
+/* stats band: the small coverage map. a district with a donor is green, one without is a hollow ink outline */
+.coverage-on {
+  fill: var(--map-cover);
+  stroke: var(--map-cover);
+  stroke-width: 0.5px;
+}
+.coverage-off {
+  fill: var(--card);
+  stroke: var(--foreground);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+.coverage-in {
+  animation: coverage-in 0.4s ease both;
+}
+@keyframes coverage-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coverage-in {
+    animation: none;
+  }
+}
+
 /* dark theme: the district lights twinkle very slowly, each group at its own pace */
 @keyframes map-twinkle {
   from {

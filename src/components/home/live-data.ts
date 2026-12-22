@@ -12,9 +12,11 @@ export function usePendingRequests() {
   });
 }
 
-export function usePublicStats() {
+// the stats band asks for it only when its own endpoint cannot be read
+export function usePublicStats(enabled = true) {
   return useQuery({
     queryKey: ["home", "stats"],
+    enabled,
     queryFn: async () => (await endpoints.publicStats()).data,
   });
 }
