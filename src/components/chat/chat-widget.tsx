@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Loader2, MessageCircleHeart, RotateCcw, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,8 +19,37 @@ const HELLO: Message = {
   text: "Hi! Ask me anything about blood donation: who can give, how to get ready, what happens during the donation and how to recover after. For personal medical advice, please talk to a healthcare professional.",
 };
 
+// pages with a form to fill in: the round button would sit on top of the last field or the submit button
+const HIDDEN_ON = ["/login", "/register", "/funding"];
+
 // a small assistant for blood donation questions, the answer streams in from the api
 export default function ChatWidget() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
+  return <Chat />;
+}
+
+// on phones the round button steps aside while the page scrolls down, so it never sits on what is being read,
+// and comes back on any scroll up
+function useTuckedAway() {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 639px)");
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setTucked(phone.matches && y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return tucked;
+}
+
+function Chat() {
+  const tucked = useTuckedAway();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([HELLO]);
   const [input, setInput] = useState("");
@@ -80,7 +110,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="fixed right-4 bottom-20 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border bg-card shadow-lg"
+            className="fixed right-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] z-50 sm:right-4 sm:bottom-20 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border bg-card shadow-lg"
             aria-label="Blood donation assistant"
           >
             <header className="flex items-center justify-between border-b px-4 py-3">
@@ -150,7 +180,12 @@ export default function ChatWidget() {
       </AnimatePresence>
       <Button
         size="icon-lg"
-        className="fixed right-4 bottom-4 z-50 size-12 rounded-full shadow-md"
+        className={cn(
+          "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 size-11 rounded-full shadow-md transition-[translate,opacity] duration-200 motion-reduce:transition-none sm:right-4 sm:bottom-4 sm:size-12",
+          tucked && !open && "pointer-events-none translate-y-4 opacity-0",
+        )}
+        aria-hidden={tucked && !open ? true : undefined}
+        tabIndex={tucked && !open ? -1 : undefined}
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close blood donation assistant" : "Open blood donation assistant"}
       >
