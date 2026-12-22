@@ -249,6 +249,45 @@ hooks in `@/hooks/use-map-data`, and `hero-group.tsx` shares the search's blood 
 - **Dev fixture**: outside production builds, `window.__mapFixture = { coverage: { "47": 120 }, ripple: "15" }` followed
   by `window.dispatchEvent(new Event("mapfixture"))` feeds the map for screenshots.
 
+
+## Stats band round 10
+
+The same band, now alive and clickable. Calm first: the one red is still the "open right now" dot.
+
+- **Data**: `stats/use-band-data.ts` passes on `useStatsBand()` whole: the view, `range` / `ranges` / `setRange` and
+  `goToStep`. Every sentence (`growth`, `compare.text`, `points[].text`, `change.text`, `target.label`) is printed as
+  the hook gives it, and every number goes through `formatCount` from `@/lib/band`. A part the hook leaves `null` or
+  empty is simply not drawn.
+- **Live change** (`stats/live-number.tsx`): the number counts up once on first sight. When a refresh brings
+  `change`, only the digits that differ slide to the new value (0.7s, 60ms apart from the right; up for more, down for
+  less) and `change.text` floats up 12px beside it and fades in 1.2s: `success` green for more, muted ink for less,
+  never red. It plays once per `view.changeKey`. Reduced motion: the number just swaps. Band numbers are
+  `tabular-nums`, so nothing shifts while they roll.
+- **Comparison**: under the "+N" line, 13px. `tone: "positive"` is `success` green and medium weight, everything else
+  (down, flat, none) is muted grey. A dip is not an alarm.
+- **Sparkline values** (`stats/sparkline.tsx`): resting the mouse on the line, a tap, or the arrow keys while it has
+  the focus show one point: a hairline, a ringed dot and a small inverted tooltip (`foreground` on `background`, so it
+  works in both themes) that is pulled back inside the window. It is a focusable `group` with a spoken summary; Left /
+  Right / Home / End move, Esc or leaving puts it away, and the point is announced through a polite live region.
+- **Time switch** (`stats/range-switch.tsx`): "7 days · 6 months · All time" as a radio group in the header, left of
+  "Updated just now"; on phones it takes its own row. One tab stop, arrow keys move and choose, the ink thumb slides.
+  It changes the sparklines and the "+N" line only: the old line fades out in 0.25s while the new one draws, and the
+  words fade in. Totals stay all time.
+- **Click-through**: each step is one link laid over it (`target.href`, named by `target.label`, `goToStep` on
+  click). Hover tints the step with `accent` at 60%, darkens its rail icon and nudges the small arrow after the unit
+  word (right for a page, down for the section below, up for the map). The name with its chevron is the breakdown
+  button and sits above the link with the sparkline, each its own tab stop: link, breakdown, sparkline. The popover
+  opens above the name so the number stays in view. Anchors: `id="how-it-works"` on "How a request moves" and
+  `id="map"` with `tabIndex={-1}` on the hero map's `role="img"`; its frame gets an outline when a keyboard sent the
+  focus there.
+- **Travelling dot** (`globals.css`, `.band-track` / `.band-turn`): one 3px `success` dot crosses the three
+  connectors in turn inside a 12.6s cycle, donors to districts. On phones it follows the turn at the end of the first
+  row (an `offset-path` on the same curve that is drawn). It runs only while the band is on screen
+  (`data-live` from an IntersectionObserver) and is not drawn with reduced motion.
+- **Dev fixture**: `window.__bandFixture` may now also be one view per range, `{ "7d": view, "6m": view, all: view }`,
+  so the switch can be shot. To see a live change, set a fixture with a new `value`, a `change` and a new `changeKey`,
+  then dispatch `bandfixture`.
+
 ## Map round 8
 
 Everything from round 7 stays, except where red is used.
