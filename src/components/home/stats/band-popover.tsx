@@ -10,7 +10,7 @@ interface Props {
   className?: string;
 }
 
-// one card's breakdown. a mouse opens it by resting on the card and a click keeps it open; a tap or
+// one step's breakdown, behind its name. a mouse opens it by resting on the name and a click keeps it open; a tap or
 // Enter / Space toggles it; Esc or a click outside closes it. a real button, so it is in the tab order
 export default function BandPopover({ trigger, children, className }: Props) {
   const [open, setOpen] = useState(false);
@@ -56,13 +56,15 @@ export default function BandPopover({ trigger, children, className }: Props) {
           setOpen(next);
         }}
         className={cn(
-          "group/band -mx-2 flex cursor-pointer items-end justify-between gap-3 rounded-lg sm:justify-start sm:gap-6 px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent/70",
+          "eyebrow group/band relative z-[2] -mx-2 -my-1 inline-flex min-h-7 w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-left outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground",
           className,
         )}
       >
         {trigger}
       </PopoverTrigger>
       <PopoverContent
+        // above the name, so the number it explains stays in view
+        side="top"
         align="start"
         sideOffset={8}
         collisionPadding={12}

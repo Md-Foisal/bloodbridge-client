@@ -443,3 +443,88 @@
     animation: none !important;
   }
 }
+
+/* stats band round 10 */
+/* the travelling dot: one small green dot crosses each connector in turn, from the donors to the districts.
+   the track is as wide as the hairline and carries the dot at its right end, so sliding the track moves the dot */
+.band-line {
+  clip-path: inset(-3px 0);
+}
+.band-track {
+  position: absolute;
+  inset: -1px 0;
+  opacity: 0;
+  animation: band-travel 12.6s linear infinite both paused;
+}
+.band-track::after,
+.band-turn {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.band-track::after {
+  top: 0;
+  right: 0;
+}
+/* phones: the dot follows the turn down to the second row */
+.band-turn {
+  top: 0;
+  left: 0;
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: band-turn 12.6s linear infinite both paused;
+}
+.band[data-live="true"] :is(.band-track, .band-turn) {
+  animation-play-state: running;
+}
+@keyframes band-travel {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  2%,
+  25% {
+    opacity: 0.9;
+  }
+  27.8%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+@keyframes band-turn {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  0.6%,
+  5.4% {
+    opacity: 0.9;
+  }
+  6.3%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+/* the "+N" line fades in when the time range changes its words */
+.band-swap {
+  animation: band-swap 0.35s ease both;
+}
+@keyframes band-swap {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-track,
+  .band-turn {
+    display: none;
+  }
+  .band-swap {
+    animation: none;
+  }
+}

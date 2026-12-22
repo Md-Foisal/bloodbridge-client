@@ -22,7 +22,7 @@ const steps = [
 // the three statuses a request goes through, drawn as dots on one line
 export default function RequestSteps() {
   return (
-    <Section labelledBy="steps-title" className="bg-card">
+    <Section id="how-it-works" labelledBy="steps-title" className="bg-card">
       <SectionHeading id="steps-title" title="How a request moves">
         Every request has one status at a time, and everyone looking at it sees the same one.
       </SectionHeading>

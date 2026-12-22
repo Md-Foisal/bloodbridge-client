@@ -88,7 +88,8 @@ export default function NearestMap({ region }: { region: Region }) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
     >
       <div className="relative">
-        <div className="mx-auto max-w-[26rem] overflow-x-clip xl:mr-0 xl:max-w-[30rem]">
+        {/* the stats band's "Go to the map" puts the focus on the map: the frame shows where it went */}
+        <div className="mx-auto max-w-[26rem] overflow-x-clip rounded-xl outline-ring has-[#map:focus-visible]:outline-2 has-[#map:focus-visible]:-outline-offset-2 xl:mr-0 xl:max-w-[30rem]">
           <HeroMap
             region={region}
             focusId={focus?.id}

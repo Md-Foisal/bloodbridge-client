@@ -405,11 +405,13 @@ export default function HeroMap({
         <svg
           ref={svg}
           viewBox={boxText(BOX)}
+          id="map"
+          tabIndex={-1}
           role="img"
           aria-label={label}
           data-cover={coverage ? "" : undefined}
           data-zoom={division ? division.name : undefined}
-          className={`hero-map relative block h-auto w-full overflow-hidden select-none ${opening ? "map-opening" : ""}`}
+          className={`hero-map relative block h-auto w-full scroll-mt-20 overflow-hidden outline-none select-none ${opening ? "map-opening" : ""}`}
           style={{ maskImage: edge, WebkitMaskImage: edge, maskComposite: "intersect", WebkitMaskComposite: "source-in" }}
           onDoubleClick={(e) => zoomTo((e.target as Element).closest<SVGElement>("[data-place]")?.dataset.place ?? null, true)}
           onPointerLeave={() => setNote((n) => (n?.byTap ? n : null))}

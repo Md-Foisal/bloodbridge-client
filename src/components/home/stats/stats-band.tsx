@@ -1,16 +1,18 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CornerDownLeft, Droplet, HandHeart, MapPinned, UsersRound, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronRight, Droplet, HandHeart, MapPinned, UsersRound, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { PopoverDescription, PopoverTitle } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCount, STEP_TARGETS } from "@/lib/band";
 import { cn } from "@/lib/utils";
-import CountUp from "../count-up";
 import BandPopover from "./band-popover";
 import CoverageMap from "./coverage-map";
-import Sparkline from "./sparkline";
-import type { BandData } from "./use-band-data";
-
-const number = new Intl.NumberFormat("en");
+import LiveNumber from "./live-number";
+import RangeSwitch from "./range-switch";
+import Sparkline, { type SparkPoint } from "./sparkline";
+import type { BandData, BandStepKey, BandView } from "./use-band-data";
 
 // the request statuses keep the colours they have everywhere else on the site
 const STATUS_TONE: Record<string, string> = {
@@ -20,8 +22,21 @@ const STATUS_TONE: Record<string, string> = {
   canceled: "bg-muted-foreground",
 };
 
+// one dot travels the whole flow: each connector takes its turn inside one shared cycle (globals.css).
+// on phones the second connector ends in a turn down to the next row, which takes 0.8s of its own
+const TRAVEL_DELAY = [0, 3.5, 7.8];
+const TURN_DELAY = 7;
+// the turn at the end of the first row on phones: the hairline runs on and bends down to the next row
+const TURN = "M0 14H4a6 6 0 0 1 6 6V28";
+
+// where a step's link points: along to a page, down to a section, or back up to the map
+const STEP_ARROW: Record<BandStepKey, LucideIcon> = { donors: ArrowRight, requests: ArrowRight, donations: ArrowDown, reach: ArrowUp };
+
+type Change = BandView["donors"]["change"];
+
 interface StepProps {
   index: number;
+  step: BandStepKey;
   icon: LucideIcon;
   name: string;
   // the small words under the number
@@ -30,6 +45,12 @@ interface StepProps {
   // printed after the number in a quieter weight, the "/64" of the reach
   outOf?: number;
   loading: boolean;
+  // set on the refresh where the number moved
+  change?: Change;
+  changeKey?: number;
+  // where the whole step leads
+  target: { href: string; label: string };
+  goTo: BandData["goTo"];
   // the line under the number: a sparkline with its growth, or the coverage bar
   trend?: React.ReactNode;
   note?: React.ReactNode;
@@ -40,96 +61,150 @@ interface StepProps {
   roomy: boolean;
 }
 
-// one step of the flow: its icon on the rail, the number, the six months and one sentence.
-// all four are built here, so they are the same size and line up
-function Step({ index, icon: Icon, name, unit, value, outOf, loading, trend, note, aside, popover, roomy }: StepProps) {
+// one step of the flow: its icon on the rail, the number, the trend and one sentence.
+// all four are built here, so they are the same size and line up.
+// the whole step is one link, laid over it; the name (the breakdown) and the sparkline sit above the link
+function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, change, changeKey, target, goTo, trend, note, aside, popover, roomy }: StepProps) {
   const last = index === 3;
-  const face = (
-    <>
-      <span className="flex min-w-0 flex-col">
-        <span className="eyebrow flex items-center gap-1">
-          {name}
-          {popover && (
-            <ChevronDown
-              aria-hidden
-              className="size-3.5 transition-transform duration-150 group-data-[state=open]/band:rotate-180 motion-reduce:transition-none"
-            />
-          )}
-        </span>
-        <span className="mt-2 flex items-baseline gap-1 text-4xl leading-none font-semibold tracking-tight text-foreground">
-          {loading ? (
-            <Skeleton className="h-9 w-20" />
-          ) : typeof value === "number" ? (
-            <>
-              <CountUp value={value} format={number.format} delay={index * 0.08} />
-              {outOf !== undefined && (
-                <span className="text-xl leading-none font-medium tracking-normal text-muted-foreground">
-                  <span aria-hidden>/</span>
-                  <span className="sr-only"> of </span>
-                  {number.format(outOf)}
-                </span>
-              )}
-            </>
-          ) : (
-            <>
-              <span aria-hidden className="text-muted-foreground">
-                –
-              </span>
-              <span className="sr-only">not available right now</span>
-            </>
-          )}
-        </span>
-        <span className="mt-1.5 text-sm text-muted-foreground">{unit}</span>
-      </span>
-      {aside}
-      {popover && <span className="sr-only">. Show the breakdown</span>}
-    </>
-  );
+  const Arrow = STEP_ARROW[step];
 
   return (
-    <li className="flex min-w-0 flex-col">
+    <li className="group/step flex min-w-0 flex-col">
       {/* the rail: this step's icon, then a hairline that runs to the next one */}
       <div aria-hidden className="flex h-9 items-center">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/30 bg-card text-foreground">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/30 bg-card text-foreground transition-colors duration-200 group-has-[[data-step-link]:hover]/step:border-foreground motion-reduce:transition-none">
           <Icon className="size-4" strokeWidth={1.75} />
         </span>
         {!last && (
           <>
-            <span className="ml-3 h-px flex-1 bg-border" />
-            {/* on phones the second step ends the row, so its arrow turns down to the next row */}
-            {index === 1 ? (
-              <>
-                <CornerDownLeft className="mr-1 ml-1.5 size-4 text-muted-foreground lg:hidden" strokeWidth={1.5} />
-                <ChevronRight className="mr-2 -ml-1.5 hidden size-4 text-muted-foreground lg:block" strokeWidth={1.5} />
-              </>
-            ) : (
-              <ChevronRight className="mr-2 -ml-1.5 size-4 text-muted-foreground" strokeWidth={1.5} />
+            <span className="band-line relative ml-3 h-px flex-1 bg-border">
+              <span className="band-track" style={{ animationDelay: `${TRAVEL_DELAY[index]}s` }} />
+            </span>
+            {/* on phones the second step ends the row, so its line turns down to the next row */}
+            {index === 1 && (
+              <span className="relative mr-1 block h-7 w-4 shrink-0 lg:hidden">
+                <svg viewBox="0 0 16 28" className="block size-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={TURN} className="stroke-border" strokeWidth={1} />
+                  <path d="M7 25L10 28L13 25" className="stroke-muted-foreground" strokeWidth={1.5} />
+                </svg>
+                <span className="band-turn" style={{ offsetPath: `path("${TURN}")`, animationDelay: `${TURN_DELAY}s` }} />
+              </span>
             )}
+            <ChevronRight className={cn("mr-2 -ml-1.5 size-4 text-muted-foreground", index === 1 && "hidden lg:block")} strokeWidth={1.5} />
           </>
         )}
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col pr-4 sm:pr-6">
-        {popover ? (
-          <BandPopover trigger={face}>{popover}</BandPopover>
-        ) : (
-          <div className="flex items-end justify-between gap-3 py-1.5 sm:justify-start sm:gap-6">{face}</div>
-        )}
+      <div className="relative isolate mt-4 flex flex-1 flex-col pr-4 sm:pr-6">
+        <Link
+          href={target.href}
+          aria-label={target.label}
+          data-step-link
+          onClick={(e) => goTo(step, e)}
+          className="peer absolute -inset-y-2 right-3 -left-2 z-[1] rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:-left-3"
+        />
+        {/* the tint under a step the pointer is on */}
+        <span
+          aria-hidden
+          className="absolute -inset-y-2 right-3 -left-2 -z-10 rounded-xl bg-accent opacity-0 transition-opacity duration-200 peer-hover:opacity-60 motion-reduce:transition-none sm:right-4 sm:-left-3"
+        />
+        <div className="flex items-end justify-between gap-3 py-1.5 sm:justify-start sm:gap-6">
+          <div className="flex min-w-0 flex-col">
+            {popover ? (
+              <BandPopover
+                trigger={
+                  <>
+                    {name}
+                    <ChevronDown
+                      aria-hidden
+                      className="size-3.5 transition-transform duration-150 group-data-[state=open]/band:rotate-180 motion-reduce:transition-none"
+                    />
+                    <span className="sr-only">, show the breakdown</span>
+                  </>
+                }
+              >
+                {popover}
+              </BandPopover>
+            ) : (
+              <span className="eyebrow">{name}</span>
+            )}
+            <span className="mt-2 flex items-baseline gap-1 text-4xl leading-none font-semibold tracking-tight text-foreground">
+              {loading ? (
+                <Skeleton className="h-9 w-20" />
+              ) : typeof value === "number" ? (
+                <>
+                  <LiveNumber value={value} format={formatCount} delay={index * 0.08} change={change} changeKey={changeKey} />
+                  {outOf !== undefined && (
+                    <span className="text-xl leading-none font-medium tracking-normal text-muted-foreground">
+                      <span aria-hidden>/</span>
+                      <span className="sr-only"> of </span>
+                      {formatCount(outOf)}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span aria-hidden className="text-muted-foreground">
+                    –
+                  </span>
+                  <span className="sr-only">not available right now</span>
+                </>
+              )}
+            </span>
+            <span className="mt-1.5 text-sm text-muted-foreground">
+              {unit}{" "}
+              <Arrow
+                aria-hidden
+                className={cn(
+                  "mb-0.5 inline size-3.5 opacity-60 transition-[opacity,translate,color] duration-200 group-has-[[data-step-link]:focus-visible]/step:opacity-100 group-has-[[data-step-link]:hover]/step:text-foreground group-has-[[data-step-link]:hover]/step:opacity-100 motion-reduce:transition-none",
+                  Arrow === ArrowRight && "group-has-[[data-step-link]:hover]/step:translate-x-0.5",
+                  Arrow === ArrowDown && "group-has-[[data-step-link]:hover]/step:translate-y-0.5",
+                  Arrow === ArrowUp && "group-has-[[data-step-link]:hover]/step:-translate-y-0.5",
+                )}
+              />
+            </span>
+          </div>
+          {aside}
+        </div>
         {/* with the full numbers both lines keep their height when empty, so the four steps stay level */}
         {(roomy || trend) && (
-          <div className="mt-3 flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">{trend}</div>
+          <div className="mt-3 flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">{trend}</div>
         )}
-        {(roomy || note) && <p className="mt-2 min-h-6 text-sm text-foreground">{note}</p>}
+        {(roomy || note) && <p className="mt-auto min-h-6 pt-2 text-sm text-foreground">{note}</p>}
       </div>
     </li>
   );
 }
 
-function Trend({ points, growth, label, delay }: { points: number[]; growth: string | null; label: string; delay: number }) {
+interface TrendProps {
+  points: SparkPoint[];
+  growth: string | null;
+  compare: BandView["donors"]["compare"];
+  label: string;
+  series: string;
+  delay: number;
+}
+
+// the sparkline, then the "+N" line for the chosen range and how this month compares with the last.
+// every sentence is printed as the hook gives it
+function Trend({ points, growth, compare, label, series, delay }: TrendProps) {
   return (
     <>
-      <Sparkline points={points} label={label} delay={delay} />
-      {growth && <span className="whitespace-nowrap">{growth}</span>}
+      <Sparkline points={points} label={label} series={series} delay={delay} />
+      {(growth || compare) && (
+        <span className="flex min-w-0 flex-col gap-0.5 leading-snug">
+          {growth && (
+            <span key={growth} className="band-swap">
+              {growth}
+            </span>
+          )}
+          {compare && (
+            <span data-band-compare={compare.direction} className={cn("text-[0.8125rem]", compare.tone === "positive" && "font-medium text-success")}>
+              {compare.text}
+            </span>
+          )}
+        </span>
+      )}
     </>
   );
 }
@@ -137,7 +212,10 @@ function Trend({ points, growth, label, delay }: { points: number[]; growth: str
 // the band under the hero. it reads as one flow: donors, the requests they answer, the donations that
 // came of them, and how far across the country it reaches. plain props in, so any data can be shown
 export default function StatsBand({ data, regionSize, unit }: { data: BandData; regionSize: number; unit: string }) {
-  const { view, basics, loading } = data;
+  const { view, basics, loading, range, ranges, setRange, goTo } = data;
+  const rangeLabel = ranges.find((r) => r.value === range)?.label ?? "";
+  const [bandRef, onScreen] = useOnScreen();
+  const key = view?.changeKey;
   const missing = view?.reach.missing ?? [];
   const covered = view ? regionSize - missing.length : basics?.covered;
   const open = view?.requests.breakdown.find((b) => b.key === "pending")?.count ?? 0;
@@ -146,23 +224,34 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
   const statusTotal = view?.requests.breakdown.reduce((sum, b) => sum + b.count, 0) ?? 0;
 
   return (
-    <section aria-label="Numbers so far" className="border-t bg-card">
+    <section ref={bandRef} aria-label="Numbers so far" data-live={onScreen} className="band border-t bg-card">
       <div className="wrap py-8 md:py-10">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="eyebrow">From donor to {unit.replace(/s$/, "")}</p>
-          <p className="min-h-5 text-right text-[0.8125rem] text-muted-foreground">{view?.updated}</p>
+        {/* on phones the switch takes its own row under the title */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="eyebrow mr-auto">From donor to {unit.replace(/s$/, "")}</p>
+          <p className="order-2 min-h-5 text-right text-[0.8125rem] text-muted-foreground sm:order-3">{view?.updated}</p>
+          {view && (
+            <div className="order-3 w-full sm:order-2 sm:w-auto">
+              <RangeSwitch value={range} options={ranges} onChange={setRange} label="Time range of the trend lines" />
+            </div>
+          )}
         </div>
 
-        <ol className="mt-6 grid grid-cols-2 gap-y-9 lg:grid-cols-4">
+        <ol className="mt-7 grid grid-cols-2 gap-y-10 lg:grid-cols-4">
           <Step
             index={0}
+            step="donors"
+            target={view?.donors.target ?? STEP_TARGETS.donors}
+            goTo={goTo}
+            change={view?.donors.change}
+            changeKey={key}
             icon={UsersRound}
             name="Donors"
             unit="registered"
             value={view?.donors.value ?? basics?.donors}
             loading={loading}
             roomy={roomy}
-            trend={view && <Trend points={view.donors.spark} growth={view.donors.growth} label="New donors, last six months" delay={0} />}
+            trend={view && <Trend points={view.donors.points} growth={view.donors.growth} compare={view.donors.compare} label={`New donors, ${rangeLabel.toLowerCase()}`} series={range} delay={0} />}
             note={view && groups > 0 && (groups === 8 ? "Across all 8 blood groups" : `Across ${groups} of 8 blood groups`)}
             popover={
               view && (
@@ -172,7 +261,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
                     {view.donors.byGroup.map((g) => (
                       <li key={g.bloodGroup} className="flex flex-col items-center gap-1">
                         <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
-                          {number.format(g.count)}
+                          {formatCount(g.count)}
                         </span>
                         <span aria-hidden className="flex h-14 w-full items-end rounded-sm bg-muted">
                           <span
@@ -194,6 +283,11 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
 
           <Step
             index={1}
+            step="requests"
+            target={view?.requests.target ?? STEP_TARGETS.requests}
+            goTo={goTo}
+            change={view?.requests.change}
+            changeKey={key}
             icon={HandHeart}
             name="Requests"
             unit="posted"
@@ -201,7 +295,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
             loading={loading}
             roomy={roomy}
             trend={
-              view && <Trend points={view.requests.spark} growth={view.requests.growth} label="Requests posted, last six months" delay={0.08} />
+              view && <Trend points={view.requests.points} growth={view.requests.growth} compare={view.requests.compare} label={`Requests posted, ${rangeLabel.toLowerCase()}`} series={range} delay={0.08} />
             }
             note={
               view && (
@@ -231,7 +325,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
                           {b.label}
                         </span>
                         <span aria-hidden className="font-semibold tabular-nums">
-                          {number.format(b.count)}
+                          {formatCount(b.count)}
                         </span>
                         <span className="sr-only">{b.text}</span>
                       </li>
@@ -244,6 +338,11 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
 
           <Step
             index={2}
+            step="donations"
+            target={view?.donations.target ?? STEP_TARGETS.donations}
+            goTo={goTo}
+            change={view?.donations.change}
+            changeKey={key}
             icon={Droplet}
             name="Donations"
             unit="completed"
@@ -252,7 +351,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
             roomy={roomy}
             trend={
               view && (
-                <Trend points={view.donations.spark} growth={view.donations.growth} label="Donations completed, last six months" delay={0.16} />
+                <Trend points={view.donations.points} growth={view.donations.growth} compare={view.donations.compare} label={`Donations completed, ${rangeLabel.toLowerCase()}`} series={range} delay={0.16} />
               )
             }
             note={view?.donations.note}
@@ -269,10 +368,15 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
 
           <Step
             index={3}
+            step="reach"
+            target={view?.reach.target ?? STEP_TARGETS.reach}
+            goTo={goTo}
+            change={view?.reach.change}
+            changeKey={key}
             icon={MapPinned}
             name="Reach"
             unit={`${unit} covered`}
-            value={covered}
+            value={view?.reach.value ?? covered}
             outOf={regionSize}
             loading={loading}
             roomy={roomy}
@@ -288,7 +392,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
                 </span>
               )
             }
-            note={view && (missing.length ? `${number.format(missing.length)} still to reach` : "Every one is covered")}
+            note={view && (missing.length ? `${formatCount(missing.length)} still to reach` : "Every one is covered")}
             popover={
               view && (
                 <>
@@ -298,7 +402,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
                     <div className="flex min-w-0 flex-col gap-2">
                       <p>
                         {missing.length > 2
-                          ? `${number.format(missing.length)} ${unit} have no donor yet.`
+                          ? `${formatCount(missing.length)} ${unit} have no donor yet.`
                           : (view.reach.missingLabel ?? "A donor is registered in every one.")}
                       </p>
                       <p className="flex flex-col gap-1 text-xs text-muted-foreground">
@@ -326,4 +430,18 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
       </div>
     </section>
   );
+}
+
+// true while the band is on screen: the travelling dot rests when nobody can see it
+function useOnScreen() {
+  const ref = useRef<HTMLElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const seen = new IntersectionObserver(([entry]) => setOn(entry.isIntersecting));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  return [ref, on] as const;
 }
