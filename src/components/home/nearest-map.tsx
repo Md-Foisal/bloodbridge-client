@@ -4,10 +4,12 @@ import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useHeroDistrict } from "@/hooks/use-hero-district";
+import { useHeroGroup } from "./hero-group";
 import { usePendingRequests } from "./live-data";
 import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/motion";
-import HeroMap from "./map/hero-map";
+import HeroMap, { COVER_STEPS } from "./map/hero-map";
 import { findPoint, nearestTo, type Region } from "./map/region";
+import { useMapData } from "./map/use-map-data";
 
 // how long the map stays on one place while it is showing them in turn
 const TOUR_MS = 6000;
@@ -16,7 +18,7 @@ const TOUR_MS = 6000;
 // a dot picked here fills the search, a place picked in the search moves the map.
 // until the visitor picks one, the map moves through the places with an open request.
 // the tour waits while the pointer or the keyboard is on the map, while the tab
-// is in the background and while the map is scrolled out of view
+// is in the background, while the map is scrolled out of view and while it is zoomed in on a division
 export default function NearestMap({ region }: { region: Region }) {
   const reduce = useReducedMotion();
   const hydrated = useHydrated();
@@ -33,12 +35,19 @@ export default function NearestMap({ region }: { region: Region }) {
   const [focused, setFocused] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { amount: 0.25 });
+  const [zoomed, setZoomed] = useState(false);
   const pending = usePendingRequests();
+  const group = useHeroGroup()?.group ?? "";
+  const data = useMapData(group);
 
-  const requests = pending.data?.data ?? [];
+  // the request list for the dots has every open request; the short home list stands in until it arrives
   const openCounts: Record<string, number> = {};
-  for (const r of requests) {
-    if (findPoint(region, r.recipientDistrictId)) openCounts[r.recipientDistrictId] = (openCounts[r.recipientDistrictId] ?? 0) + 1;
+  if (data.requestsByDistrict) {
+    for (const [id, list] of Object.entries(data.requestsByDistrict)) if (findPoint(region, id)) openCounts[id] = list.length;
+  } else {
+    for (const r of pending.data?.data ?? []) {
+      if (findPoint(region, r.recipientDistrictId)) openCounts[r.recipientDistrictId] = (openCounts[r.recipientDistrictId] ?? 0) + 1;
+    }
   }
   const openIds = Object.keys(openCounts);
   const focus = findPoint(region, districtId);
@@ -48,7 +57,7 @@ export default function NearestMap({ region }: { region: Region }) {
   const tourKey = openIds.join(",");
   const canTour = live && openIds.length > 1;
   const onTour = tour.on && tour.at === districtId && canTour;
-  const moving = onTour && inView && !hovered && !focused;
+  const moving = onTour && inView && !hovered && !focused && !zoomed;
 
   useEffect(() => {
     if (!moving) return;
@@ -80,7 +89,18 @@ export default function NearestMap({ region }: { region: Region }) {
     >
       <div className="relative">
         <div className="mx-auto max-w-[26rem] overflow-x-clip xl:mr-0 xl:max-w-[30rem]">
-          <HeroMap region={region} focusId={focus?.id} openIds={openIds} openCounts={openCounts} moving={inView} onPick={pick} />
+          <HeroMap
+            region={region}
+            focusId={focus?.id}
+            openIds={openIds}
+            openCounts={openCounts}
+            coverage={data.coverage}
+            pins={data.requestsByDistrict}
+            ripples={data.ripples}
+            moving={inView}
+            onPick={pick}
+            onZoom={setZoomed}
+          />
         </div>
         {/* quiet for screen readers while it moves by itself, polite once the visitor is choosing */}
         <aside
@@ -128,6 +148,18 @@ export default function NearestMap({ region }: { region: Region }) {
             <span aria-hidden className={"size-2.5 rounded-full bg-[var(--map-centre)]"} />{" "}
             {region.unit.one[0].toUpperCase() + region.unit.one.slice(1)} centre
           </li>
+          {/* colour by blood group: five steps of green, from few donors to many */}
+          {group && data.coverage && (
+            <li data-cover-legend className="flex w-max items-center gap-2 whitespace-nowrap">
+              <span>{group} donors: few</span>
+              <span aria-hidden className="flex overflow-hidden rounded-[3px] border bg-[var(--map-land-a)]">
+                {COVER_STEPS.map((o) => (
+                  <span key={o} className="h-2.5 w-3 bg-[var(--map-cover)]" style={{ opacity: o }} />
+                ))}
+              </span>
+              <span>many</span>
+            </li>
+          )}
           {canTour && (
             <li>
               <button

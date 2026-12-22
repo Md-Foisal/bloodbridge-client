@@ -115,6 +115,8 @@
   --map-centre: #7e948b;
   --map-centre-glow: 0;
   --map-glow: 0.34;
+  --map-shadow-lift: 0.3;
+  --map-cover: #1f6b4a;
 }
 
 /* dark: the same ink turned into the page, red lifted to a coral so it stays readable */
@@ -169,6 +171,8 @@
   --map-centre: #f0dcae;
   --map-centre-glow: 0.85;
   --map-glow: 0.5;
+  --map-shadow-lift: 0.7;
+  --map-cover: #4fb688;
 }
 
 /* one heading style for the whole site: use these instead of ad-hoc sizes */
@@ -262,6 +266,104 @@
   animation: need-ring 2.8s ease-out infinite;
 }
 
+/* home map, round 7 */
+/* on the green of the blood group colours the quiet dots need more ink */
+.hero-map[data-cover] {
+  --map-centre: #3f584e;
+}
+.dark .hero-map[data-cover] {
+  --map-centre: #f0dcae;
+}
+.map-cover {
+  transition: fill-opacity 0.45s ease;
+}
+
+/* dark theme: the district lights twinkle very slowly, each group at its own pace */
+@keyframes map-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+.dark .map-lights {
+  animation: map-twinkle 5s ease-in-out infinite alternate;
+}
+
+/* a new request: two soft rings grow out of its district, once */
+@keyframes map-ripple {
+  from {
+    transform: scale(0.06);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes map-ripple-still {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.map-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  animation: map-ripple 1.45s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+.map-ripple-late {
+  animation-delay: 0.35s;
+}
+
+/* the opening, once per visit: the outline draws, the land rises with its shadow, the dots and then the red glows come on */
+@keyframes map-open-line {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.6;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 0.6;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes map-open-land {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes map-open-fade {
+  from {
+    opacity: 0;
+  }
+}
+.map-open-line {
+  stroke-dasharray: 1;
+  animation: map-open-line 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.map-opening .map-open-land {
+  animation: map-open-land 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.map-opening .map-open-dots {
+  animation: map-open-fade 0.4s 0.85s ease-out backwards;
+}
+.map-opening .map-open-glow {
+  animation: map-open-fade 0.35s ease-out backwards;
+}
+.map-opening .map-open-top {
+  animation: map-open-fade 0.3s 1.2s ease-out backwards;
+}
+
 /* hero headline: a red line draws once under the last words. it follows the text over a line break */
 @keyframes hero-underline {
   from {
@@ -281,6 +383,27 @@
   }
   .hero-underline {
     animation: none;
+  }
+  .dark .map-lights,
+  .map-opening .map-open-land,
+  .map-opening .map-open-dots,
+  .map-opening .map-open-glow,
+  .map-opening .map-open-top {
+    animation: none;
+  }
+  .map-open-line {
+    display: none;
+  }
+  .map-cover {
+    transition: none;
+  }
+  /* no growing rings: one still ring shows for a moment */
+  .map-ripple {
+    transform: scale(0.42);
+    animation: map-ripple-still 1.8s steps(1, end) both;
+  }
+  .map-ripple-late {
+    display: none;
   }
   .reveal {
     opacity: 1 !important;
