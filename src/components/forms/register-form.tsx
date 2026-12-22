@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SITE_NAME } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,7 +87,7 @@ export default function RegisterForm() {
       return;
     }
     clearToken();
-    toast.success("Account created, welcome!");
+    toast.success(`Account created. Welcome to ${SITE_NAME}`);
     router.push("/dashboard");
     router.refresh();
   }
