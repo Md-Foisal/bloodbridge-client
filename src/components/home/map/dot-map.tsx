@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useSyncExternalStore } from "react";
 import { findPoint, makeProjection, nearestTo, type Region } from "./region";
 
 interface Props {
@@ -13,6 +14,20 @@ interface Props {
 
 const RINGS = [50, 100];
 
+// timing of the three lines, in seconds. the panel next to the map uses the same numbers
+export const LINE_START = 0.15;
+export const LINE_GAP = 0.32;
+export const LINE_DRAW = 0.5;
+
+const noop = () => () => {};
+
+// false on the server and on the first browser render, true after that.
+// animations that start from "hidden" only run once this is true, so the
+// page the server sends is always complete
+export function useHydrated() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
 function degreeLabel(value: number, positive: string, negative: string) {
   return `${Math.abs(value)}°${value >= 0 ? positive : negative}`;
 }
@@ -21,6 +36,8 @@ function degreeLabel(value: number, positive: string, negative: string) {
 // the picked place gets distance rings and lines to its three nearest places
 export default function DotMap({ region, focusId, openIds = [], onPick }: Props) {
   const reduce = useReducedMotion();
+  const hydrated = useHydrated();
+  const live = hydrated && !reduce;
   const view = makeProjection(region.points);
   const { bounds } = view;
   const focus = findPoint(region, focusId) ?? region.points[0];
@@ -64,9 +81,10 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
           );
         })}
 
-        {/* rings and lines are redrawn with a quick fade when another place is picked */}
+        {/* rings and lines are redrawn when another place is picked:
+            the rings fade in, then the three lines draw out one after another */}
         <motion.g
-          key={focus.id}
+          key={live ? focus.id : "still"}
           className="reveal"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -83,18 +101,38 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
               </g>
             );
           })}
-          {near.map((n) => {
+          {near.map((n, i) => {
             const to = view.project(n.point.lat, n.point.lon);
+            const delay = LINE_START + i * LINE_GAP;
             return (
-              <line
-                key={n.point.id}
-                x1={here.x}
-                y1={here.y}
-                x2={to.x}
-                y2={to.y}
-                strokeWidth={1.2}
-                className="stroke-foreground"
-              />
+              <g key={n.point.id}>
+                <motion.line
+                  x1={here.x}
+                  y1={here.y}
+                  x2={to.x}
+                  y2={to.y}
+                  strokeWidth={1.2}
+                  className="stroke-foreground"
+                  initial={live ? { pathLength: 0, opacity: 0 } : false}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{
+                    pathLength: { duration: LINE_DRAW, delay, ease: [0.22, 0.61, 0.36, 1] },
+                    opacity: { duration: 0.01, delay },
+                  }}
+                />
+                {/* a thin ring lands on each near place as its line arrives */}
+                <motion.circle
+                  cx={to.x}
+                  cy={to.y}
+                  r={8.5}
+                  fill="none"
+                  strokeWidth={1.2}
+                  className="stroke-foreground"
+                  initial={live ? { opacity: 0 } : false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.3, delay: delay + LINE_DRAW - 0.1, ease: "easeOut" }}
+                />
+              </g>
             );
           })}
         </motion.g>
@@ -131,16 +169,22 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
           );
         })}
 
-        <motion.circle
-          cx={here.x}
-          cy={here.y}
-          r={11}
-          fill="none"
-          strokeWidth={1.5}
-          className="pointer-events-none stroke-primary"
-          animate={reduce ? undefined : { scale: [1, 1.4, 1], opacity: [1, 0.35, 1] }}
-          transition={{ duration: 3.6, ease: "easeInOut", repeat: Infinity }}
-        />
+        <circle cx={here.x} cy={here.y} r={11} fill="none" strokeWidth={1.5} className="pointer-events-none stroke-primary" />
+        {/* the slow pulse: one soft ring grows out to the 50 km line and fades */}
+        {live && (
+          <motion.circle
+            key={`pulse-${focus.id}`}
+            cx={here.x}
+            cy={here.y}
+            r={view.kmToPx(RINGS[0])}
+            strokeWidth={1.5}
+            vectorEffect="non-scaling-stroke"
+            className="pointer-events-none fill-primary/10 stroke-primary"
+            initial={{ scale: 0.2, opacity: 0 }}
+            animate={{ scale: [0.2, 1], opacity: [0.5, 0] }}
+            transition={{ duration: 3.6, ease: "easeOut", repeat: Infinity, repeatDelay: 0.4, delay: 0.6 }}
+          />
+        )}
         <text
           x={here.x + (here.x > view.width * 0.75 ? -16 : 16)}
           y={here.y - 12}

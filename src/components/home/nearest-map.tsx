@@ -1,16 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { usePendingRequests } from "./live-data";
-import DotMap from "./map/dot-map";
+import DotMap, { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/dot-map";
 import { findPoint, nearestTo, type Region } from "./map/region";
 
-// the hero map with its small panel: pick a place, see the three nearest ones
+// how long the map stays on one place while it is showing them in turn
+const TOUR_MS = 6000;
+
+// the hero map with its small panel: pick a place, see the three nearest ones.
+// until the visitor picks one, it moves through the places with an open request
 export default function NearestMap({ region }: { region: Region }) {
   const selectId = useId();
+  const reduce = useReducedMotion();
+  const hydrated = useHydrated();
+  const live = hydrated && !reduce;
   const [focusId, setFocusId] = useState(region.defaultFocus);
+  const [touring, setTouring] = useState(true);
   const pending = usePendingRequests();
 
   const requests = pending.data?.data ?? [];
@@ -19,10 +28,30 @@ export default function NearestMap({ region }: { region: Region }) {
   const near = nearestTo(region, focusId, 3);
   const sorted = [...region.points].sort((a, b) => a.name.localeCompare(b.name));
 
+  const tourKey = openIds.join(",");
+  const onTour = touring && live && openIds.length > 1;
+
+  useEffect(() => {
+    if (!onTour) return;
+    const stops = tourKey.split(",");
+    const timer = window.setInterval(() => {
+      // wait while the tab is in the background
+      if (document.hidden) return;
+      setFocusId((now) => stops[(stops.indexOf(now) + 1) % stops.length]);
+    }, TOUR_MS);
+    return () => window.clearInterval(timer);
+  }, [onTour, tourKey]);
+
+  // any choice by the visitor ends the tour for good
+  function pick(id: string) {
+    setTouring(false);
+    setFocusId(id);
+  }
+
   return (
     <div>
       <div className="mx-auto max-w-[27rem] overflow-x-clip">
-        <DotMap region={region} focusId={focusId} openIds={openIds} onPick={setFocusId} />
+        <DotMap region={region} focusId={focusId} openIds={openIds} onPick={pick} />
       </div>
       <div className="mt-4 grid gap-x-6 gap-y-3 rounded-xl border bg-card p-4 sm:grid-cols-[13rem_1fr] sm:items-start sm:p-5">
         <div>
@@ -33,7 +62,8 @@ export default function NearestMap({ region }: { region: Region }) {
             <select
               id={selectId}
               value={focusId}
-              onChange={(e) => setFocusId(e.target.value)}
+              onChange={(e) => pick(e.target.value)}
+              onFocus={() => setTouring(false)}
               className="h-10 w-full appearance-none rounded-lg border border-input bg-card pr-9 pl-3 text-base font-semibold outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               {sorted.map((p) => (
@@ -52,12 +82,19 @@ export default function NearestMap({ region }: { region: Region }) {
             </p>
           )}
         </div>
-        <ol aria-live="polite" className="text-[0.9375rem]">
+        {/* quiet for screen readers while it moves by itself, polite once the visitor is choosing */}
+        <ol aria-live={onTour ? "off" : "polite"} className="text-[0.9375rem]">
           {near.map((n, i) => (
-            <li key={n.point.id} className={`flex justify-between gap-3 py-1.5 ${i ? "border-t" : "sm:pt-0"}`}>
+            <motion.li
+              key={`${focusId}-${n.point.id}`}
+              className={`reveal flex justify-between gap-3 py-1.5 ${i ? "border-t" : "sm:pt-0"}`}
+              initial={live ? { opacity: 0, x: -6 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: LINE_START + i * LINE_GAP + LINE_DRAW - 0.2, ease: "easeOut" }}
+            >
               <span className="text-muted-foreground">{n.point.name}</span>
               <span className="font-medium">{Math.round(n.km)} km away</span>
-            </li>
+            </motion.li>
           ))}
         </ol>
       </div>
@@ -69,6 +106,17 @@ export default function NearestMap({ region }: { region: Region }) {
           <span aria-hidden className="size-2.5 rounded-full bg-foreground" /> One {region.unit.one}
         </li>
         <li>Straight-line distance between {region.unit.one} centres.</li>
+        {onTour && (
+          <li>
+            <button
+              type="button"
+              onClick={() => setTouring(false)}
+              className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Stop moving the map
+            </button>
+          </li>
+        )}
       </ul>
     </div>
   );
