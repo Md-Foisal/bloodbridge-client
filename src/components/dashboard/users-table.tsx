@@ -27,6 +27,7 @@ import { endpoints, errorMessage } from "@/lib/api";
 import { PAGE_SIZE, type Role, type UserStatus } from "@/lib/constants";
 import { initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import StatusFilter from "./status-filter";
 import { useDashboardUser } from "./user-context";
 
@@ -88,18 +89,18 @@ export default function UsersTable() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex flex-col gap-2.5 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
         <form
-          className="relative w-full sm:max-w-xs"
+          className="relative w-full sm:w-72"
           onSubmit={(e) => {
             e.preventDefault();
             setTerm(search.trim());
             setPage(1);
           }}
         >
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" className="pl-9" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" aria-label="Search users" className="pl-9" />
         </form>
         <StatusFilter
           value={status}
@@ -119,20 +120,26 @@ export default function UsersTable() {
             setPage(1);
           }}
         />
-        {query.data && <p className="text-sm text-muted-foreground sm:ml-auto">{query.data.meta.total} users</p>}
+        {query.data && (
+          <p className="px-1 text-sm text-muted-foreground tabular-nums sm:ml-auto" aria-live="polite">
+            <span className="font-semibold text-foreground">{query.data.meta.total.toLocaleString()}</span> {query.data.meta.total === 1 ? "user" : "users"}
+          </p>
+        )}
       </div>
 
       {query.isPending ? (
-        <TableSkeleton rows={6} cols={6} />
+        <TableSkeleton rows={6} cols={6} className="rounded-none border-0" />
       ) : query.isError ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+        <div className="p-4">
+          <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+        </div>
       ) : rows.length === 0 ? (
-        <EmptyState title="No users found" description="Try another filter or search." />
+        <EmptyState className="rounded-none border-0" title="No users found" description="Try another filter or search." />
       ) : (
-        <div className={`overflow-x-auto rounded-xl border ${query.isPlaceholderData ? "opacity-60" : ""}`}>
+        <div className={`overflow-x-auto ${query.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
                 <TableHead>User</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Blood</TableHead>
@@ -152,28 +159,39 @@ export default function UsersTable() {
                           <AvatarImage src={u.image ?? undefined} alt={u.name} className="object-cover" />
                           <AvatarFallback>{initials(u.name)}</AvatarFallback>
                         </Avatar>
-                        <span className="font-medium">
+                        <span className="font-semibold">
                           {u.name}
-                          {self && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
+                          {self && <span className="ml-2 rounded-full border px-1.5 py-px text-[0.6875rem] font-semibold text-muted-foreground">You</span>}
                         </span>
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                    <TableCell>{u.bloodGroup ? <BloodBadge group={u.bloodGroup} /> : "-"}</TableCell>
+                    <TableCell>{u.bloodGroup ? <BloodBadge group={u.bloodGroup} variant="quiet" /> : <span className="text-muted-foreground">–</span>}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="capitalize">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-medium capitalize">
+                        {u.role === "admin" ? (
+                          <ShieldCheck className="size-3.5 text-muted-foreground" aria-hidden />
+                        ) : u.role === "volunteer" ? (
+                          <HandHeart className="size-3.5 text-muted-foreground" aria-hidden />
+                        ) : (
+                          <UserRound className="size-3.5 text-muted-foreground" aria-hidden />
+                        )}
                         {u.role}
-                      </Badge>
+                      </span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={u.status === "active" ? "outline" : "destructive"} className="capitalize">
+                      <Badge
+                        variant="secondary"
+                        className={cn("gap-1.5 border-0 capitalize", u.status === "active" ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive")}
+                      >
+                        <span aria-hidden className="size-1.5 rounded-full bg-current" />
                         {u.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${u.name}`} disabled={self}>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${u.name}`} disabled={self} className="text-muted-foreground hover:text-foreground">
                             <MoreVertical />
                           </Button>
                         </DropdownMenuTrigger>
@@ -214,7 +232,7 @@ export default function UsersTable() {
           </Table>
         </div>
       )}
-      <PaginationBar meta={query.data?.meta} onPage={setPage} />
+      <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
 
       {pending && (
         <ConfirmDialog
