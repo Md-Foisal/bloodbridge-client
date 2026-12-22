@@ -2,16 +2,18 @@ import { Badge } from "@/components/ui/badge";
 import { STATUS_LABEL, type RequestStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+// a coloured dot plus the word, so the status never depends on colour alone
 const tone: Record<RequestStatus, string> = {
-  pending: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  inprogress: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  done: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
-  canceled: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  pending: "bg-warn/12 text-warn",
+  inprogress: "bg-info/12 text-info",
+  done: "bg-success/12 text-success",
+  canceled: "bg-muted text-muted-foreground",
 };
 
 export default function StatusBadge({ status, className }: { status: RequestStatus; className?: string }) {
   return (
-    <Badge variant="secondary" className={cn("border-0 font-medium", tone[status], className)}>
+    <Badge variant="secondary" className={cn("gap-1.5 border-0", tone[status], className)}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {STATUS_LABEL[status] ?? status}
     </Badge>
   );
@@ -21,11 +23,11 @@ export function BloodBadge({ group, className }: { group: string; className?: st
   return (
     <span
       className={cn(
-        "inline-flex h-7 min-w-10 items-center justify-center rounded-md bg-primary/10 px-2 text-sm font-semibold text-primary",
+        "inline-flex h-7 min-w-11 items-center justify-center rounded-full bg-primary px-2.5 text-sm font-bold tracking-tight text-primary-foreground",
         className,
       )}
     >
-      {group}
+      {group.replace("-", "−")}
     </span>
   );
 }

@@ -42,6 +42,8 @@
   --color-dot: var(--dot);
   --color-grid: var(--grid);
   --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
   --color-group-o: var(--group-o);
   --color-group-a: var(--group-a);
   --color-group-b: var(--group-b);
@@ -94,6 +96,8 @@
   --dot: #7e948b;
   --grid: #dce3dc;
   --success: #1f6b4a;
+  --warn: #835400;
+  --info: #2a559c;
   --group-o: #2d5da8;
   --group-a: #efc31d;
   --group-b: #ee9db5;
@@ -137,6 +141,8 @@
   --dot: #587068;
   --grid: #1d2b27;
   --success: #7fd1a8;
+  --warn: #efc31d;
+  --info: #8fb3f0;
 }
 
 /* one heading style for the whole site: use these instead of ad-hoc sizes */
