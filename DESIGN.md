@@ -406,3 +406,28 @@ count next to a high request count never looks like failure.
   beside it says the location is not stored or sent, and carries the denial text. After a search: one "What happens next" line
   (no contact details in the search, post a request, the donor's name and email reach you) and "Also try" chips for the three
   nearest districts.
+
+## Site round 12 · dashboard
+
+- **Tables on phones.** Below `md` every dashboard table is a list of cards (`dashboard/row-cards.tsx`):
+  title, blood group and the "⋯" menu on the first line, then the status chip (plus urgency or role),
+  then one quiet line for date and place. From `md` up the table is unchanged. Both are in the page and
+  CSS picks one (`md:hidden` / `hidden md:block`), so nothing jumps after hydration. The card's words and
+  actions come from `lib/row-cards.ts`; the table runs its own handler for each action key.
+- **The "⋯" menu** (`dashboard/row-menu.tsx`): a 40px ghost button named "Actions for <title>". Status
+  choices sit in the menu itself under a small label (no sub menu on a phone), links next, anything that
+  destroys last under a hairline, in `destructive` ink. A row with no action keeps the button, switched off.
+- **Loading.** Static words never wait: the greeting, card titles, labels and hints are drawn at once and
+  only the number or chart is a skeleton (`dashboard/skeletons.tsx`: card rows, bars on an axis, a ring,
+  an inline number). A skeleton has the shape of what replaces it. The overview shows the last numbers
+  seen in this browser first (`hooks/use-dashboard.ts`).
+- **Volunteer overview** (`dashboard/volunteer-overview.tsx`): two equal tiles, "Needs a volunteer today"
+  (red hairline only while the number is above zero) and "Requests I've handled", beside one "Pending
+  queue" (today's requests first, no request twice). Each row has one outline button for the next step
+  and a "⋯" for the rest. The platform numbers follow, the same as for an admin.
+- **Admin charts.** Cards in one row end on one line: the chart takes the height that is left. Bars are
+  quiet ink (`foreground` at 50% on `card`); the one red bar is the peak, and the strip under the chart
+  says it in words ("Peak day: 18 Dec, 4 requests · 2.2 a day on average"). Red stays one thing per card.
+- **Lowest group.** The donors by group card ends with the lowest group. Its tile gets an ink border.
+  Red ink, a red tile and the warning icon only when the group is really short (`lowest.warn`); otherwise
+  the line is neutral and says why it is not short.
