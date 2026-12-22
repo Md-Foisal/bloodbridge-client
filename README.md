@@ -63,6 +63,13 @@ There are three demo accounts, one each for admin, volunteer and donor. The logi
 - Avatars go to ImgBB through a small route on this site, so the ImgBB key never reaches the browser.
 - District and upazila lists come from the bangladesh-geocode data and are bundled with the site.
 
+## Map data
+
+- Country outline and rivers: Natural Earth, 1:10m (public domain). Made with Natural Earth.
+- District boundaries: Bangladesh Bureau of Statistics (BBS) and OCHA ROAP, via geoBoundaries (CC BY 3.0 IGO). Simplified.
+  Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866
+- The shapes are simplified and stored in `src/components/home/map/bd-geo.ts`. The home page map has two looks: the soft land (default) and the dot grid (`/?map=dots`).
+
 ## Packages
 
 next, react, typescript, tailwindcss, shadcn/ui (radix-ui), better-auth, @better-auth/mongo-adapter, mongodb, @tanstack/react-query, motion, recharts, sonner, lucide-react, date-fns, jspdf, jspdf-autotable, next-themes, qrcode, cmdk.

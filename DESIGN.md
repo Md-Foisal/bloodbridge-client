@@ -194,3 +194,28 @@ share the page colour because one leads into the other.
 - **Stories** (`stories.tsx`): one story at a time on a scroll-snap track, so a swipe works without a library. Arrows, dots
   and the arrow keys; it never moves by itself. Portraits are placeholders.
 - **Questions** (`faq.tsx`): the radix accordion, hairline rows, a plus in a 32px ring that fills with ink and turns when open.
+
+## Hero round 6
+
+- **One place for the search and the map**: the hero sits in `HeroDistrictProvider`. The district in the search is the
+  place the map shows. A dot picked on the map fills the search; a district picked in the search moves the map and ends
+  the tour. There is no second "Nearest to" select. The panel with the three nearest places is attached to the map
+  (over its lower left corner from `xl`, under it on smaller screens).
+- **Search bar** (`quick-search.tsx`): one row in one frame, blood group, district, then an ink "Find donors" button
+  (a search icon with a hidden label on phones). The fields are drawn as text; the cell shows the focus ring.
+- **Live line and faces** (`hero-live.tsx`, fed from `live-sections.tsx`): an eyebrow line above the headline with a red
+  dot ("3 critical requests now · last donation 2h ago") and, under the search, up to five round photos with
+  "43 donors registered". A part with no data is left out. Both keep their height while loading.
+- **Third link**: "Need blood now?" is a small red text link after the two buttons.
+- **Headline underline** (`hero-underline` in `globals.css`): a 3px red line draws once under the last words, 0.9s.
+  With reduced motion it is simply there.
+- **Map** (`map/hero-map.tsx`): the real outline, two looks chosen with `?map=` on the home page.
+  `softland` (default) is one raised paper shape: two soft shadows, faint district borders and rivers, a small dot per
+  district, a red glow on open requests. It leans up to 3.5 degrees toward a mouse pointer. In the dark theme it is a
+  night map: deep land, warm cream district lights, coral glows. `dots` is a halftone grid of about 5,500 dots painted
+  on a canvas (`map/halftone.tsx`), smaller toward the coast, rivers as channels, dots near an open request in red.
+  Both print eight quiet city names, and neither has the degree grid or the km rings. Map colours are the `--map-*` tokens.
+- **Drop journey**: after the first line is drawn, one small red drop travels from the nearest place to the picked one
+  in 2s and leaves a soft flash. Once per pick or tour stop. With reduced motion there is no drop, only the lines.
+- **Credit**: the soft land shows "Boundaries: BBS, OCHA ROAP via geoBoundaries (CC BY 3.0 IGO)" under the map.
+  Data sources are in the README under "Map data". `map/bd-geo.ts` is generated; do not edit it by hand.
