@@ -1,30 +1,42 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useCoverage, useNewRequests, useRequestPins } from "@/hooks/use-map-data";
+import { useCoverage, useDropOrigin, useNewRequests, useRequestPins } from "@/hooks/use-map-data";
+import { dropOrigin } from "@/lib/drop-origin";
+import type { Region } from "./region";
 
 // the one place where the hero map meets its data. the map itself takes plain props
 
-// one open request as the map's note shows it. public fields only
+// one open request as the map shows it. public fields only
 export interface MapPin {
   id: string;
   bloodGroup: string;
   hospitalName: string;
   when: string;
+  // where in the district it is. without it the glow sits on the district centre
+  upazilaId?: string | null;
+  // its name, for the card
+  upazila?: string | null;
+  // "critical", "urgent" or "normal"
+  urgency?: string;
 }
 
-// one ripple to play, from the centre of a district
+// one ripple to play, from the upazila when it is known, else from the centre of the district
 export interface MapRipple {
   id: string;
   districtId: string;
+  upazilaId?: string | null;
 }
 
 // dev only: lets a screenshot run feed the map without a server. set window.__mapFixture to
-// { coverage: { "47": 120, ... } } (donors per district id) and/or { ripple: "47" },
+// { coverage: { "47": 120, ... } } (donors per district id), { ripple: "47", rippleUpazila: "365" } and/or
+// { pins: [{ id, districtId, upazilaId, bloodGroup, hospitalName, when, urgency }] },
 // then run window.dispatchEvent(new Event("mapfixture")). never read in a production build
 interface Fixture {
   coverage?: Record<string, number>;
   ripple?: string;
+  rippleUpazila?: string;
+  pins?: (MapPin & { districtId: string })[];
 }
 const DEV = process.env.NODE_ENV !== "production";
 
@@ -38,33 +50,35 @@ function toSteps(donors: Record<string, number>) {
   return steps;
 }
 
-export function useMapData(bloodGroup: string) {
+export function useMapData(bloodGroup: string, districtId: string | null, region: Region) {
   const cover = useCoverage(bloodGroup);
   const pins = useRequestPins();
   const [ripples, setRipples] = useState<MapRipple[]>([]);
-  const [fixture, setFixture] = useState<Record<string, number>>();
+  const [fixture, setFixture] = useState<Fixture>();
 
   // the last three stay in the list. a ripple that has played is invisible, so nothing has to remove it
-  const ripple = useCallback((districtId: string) => {
-    setRipples((list) => [...list.slice(-2), { id: `${districtId}-${++rippleCount}`, districtId }]);
+  const ripple = useCallback((at: string, upazilaId?: string | null) => {
+    setRipples((list) => [...list.slice(-2), { id: `${at}-${++rippleCount}`, districtId: at, upazilaId }]);
   }, []);
-  useNewRequests((events) => events.forEach((e) => ripple(e.districtId)));
+  // the feed names the district. it starts from the upazila once the event carries one
+  useNewRequests((events) => events.forEach((e) => ripple(e.districtId, (e as { upazilaId?: string | null }).upazilaId)));
 
   useEffect(() => {
     if (!DEV) return;
     const read = () => {
       const f = (window as { __mapFixture?: Fixture }).__mapFixture;
-      setFixture(f?.coverage);
-      if (f?.ripple) ripple(f.ripple);
+      setFixture(f);
+      if (f?.ripple) ripple(f.ripple, f.rippleUpazila);
     };
     window.addEventListener("mapfixture", read);
     return () => window.removeEventListener("mapfixture", read);
   }, [ripple]);
+  const fixed = DEV ? fixture : undefined;
 
   // "any group" means no colouring. the hook keeps the old group's numbers while the next load, so the map does not blink
   let coverage: Record<string, number> | undefined;
   if (bloodGroup) {
-    if (DEV && fixture) coverage = toSteps(fixture);
+    if (fixed?.coverage) coverage = toSteps(fixed.coverage);
     else if (cover.data && cover.data.total > 0) {
       coverage = {};
       for (const id of Object.keys(cover.data.byDistrict)) coverage[id] = cover.data.step(id);
@@ -72,10 +86,29 @@ export function useMapData(bloodGroup: string) {
   }
 
   let requestsByDistrict: Record<string, MapPin[]> | undefined;
-  if (pins.data) {
+  if (fixed?.pins) {
     requestsByDistrict = {};
-    for (const p of pins.data) (requestsByDistrict[p.districtId] ??= []).push({ id: p.id, bloodGroup: p.bloodGroup, hospitalName: p.hospitalName, when: p.when });
+    for (const { districtId: at, ...p } of fixed.pins) (requestsByDistrict[at] ??= []).push(p);
+  } else if (pins.data) {
+    requestsByDistrict = {};
+    for (const p of pins.data) {
+      (requestsByDistrict[p.districtId] ??= []).push({
+        id: p.id,
+        bloodGroup: p.bloodGroup,
+        hospitalName: p.hospitalName,
+        when: p.when,
+        upazilaId: p.upazilaId,
+        upazila: p.upazila,
+        urgency: p.urgency,
+      });
+    }
   }
 
-  return { coverage, ripples, requestsByDistrict };
+  // where the drop of blood starts: the nearest district with a donor of the group in the search, else of the group
+  // of the first open request in the chosen district, else of any group. null while it loads
+  const requestGroup = districtId ? requestsByDistrict?.[districtId]?.[0]?.bloodGroup : undefined;
+  const origin = useDropOrigin({ toId: districtId, heroGroup: bloodGroup, requestGroup, region });
+  const drop = fixed?.coverage ? dropOrigin(region, districtId, fixed.coverage, bloodGroup || requestGroup || null) : origin;
+
+  return { coverage, ripples, requestsByDistrict, drop };
 }

@@ -22,10 +22,15 @@ interface Props {
   donorCounts?: Record<string, number>;
   // colour by blood group: a step from 1 (few donors) to 5 (many) per place id. no entry = plain land
   coverage?: Record<string, number>;
-  // the open requests of each place, listed in the note. public facts only
+  // the open requests of each place: one small glow each, at its upazila when the pin names one, and the list in the note.
+  // public facts only. before this arrives, the places in openIds glow at their centres
   pins?: Record<string, MapPin[]>;
   // each new entry plays one big soft ripple from its place, once
   ripples?: MapRipple[];
+  // where the drop of blood starts. local: the picked place has the donors itself, so there is no journey, only a
+  // short pulse. fromId null: no place has them, so no drop. null: not known yet, the drop waits.
+  // left out, the drop comes from the nearest place
+  drop?: { local: boolean; fromId: string | null } | null;
   // false stops the looping rings, for example while the map is off screen
   moving?: boolean;
   onPick?: (id: string) => void;
@@ -61,6 +66,15 @@ const ZOOM_TIME = 0.7;
 const KEEP = 0.7;
 // two fingers have to move this much apart (or together) before the map zooms
 const PINCH = 1.25;
+// one glow for each open request: how big by need, how far two in the same upazila sit apart, how long the glide
+// from the district centre takes once the upazila points have arrived, how long a glow takes to come and go,
+// and how close "the same spot" is for the card
+const GLOW_R: Record<string, number> = { critical: 16, urgent: 14 };
+const GLOW_R_QUIET = 12;
+const GLOW_APART = 4;
+const GLOW_GLIDE = 0.9;
+const GLOW_FADE = 0.6;
+const SPOT_NEAR = 7;
 // the quiet dots sit in a few groups, so in the dark theme each group can twinkle at its own slow pace
 const LIGHTS = 6;
 
@@ -111,6 +125,7 @@ export default function HeroMap({
   coverage,
   pins,
   ripples = [],
+  drop,
   moving = true,
   onPick,
   onZoom,
@@ -122,10 +137,13 @@ export default function HeroMap({
   const opening = useOpening();
   // lines and the drop wait for the opening to finish
   const wait = opening ? OPEN_WAIT : 0;
-  const [note, setNote] = useState<{ id: string; byTap: boolean } | null>(null);
+  // pin: the note is about one request glow, not the whole place
+  const [note, setNote] = useState<{ id: string; byTap: boolean; pin?: string } | null>(null);
   // the place under a finger, for the short press state
   const [pressed, setPressed] = useState<string | null>(null);
   const [shapes, setShapes] = useState<Shapes | null>(null);
+  // true once the shapes are here, or will not come
+  const [settled, setSettled] = useState(false);
   // the division the map is zoomed to
   const [zoomId, setZoomId] = useState<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -133,7 +151,7 @@ export default function HeroMap({
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ gap: number; done: boolean } | null>(null);
 
-  const noteLong = Boolean(note && pins?.[note.id]?.length);
+  const noteLong = Boolean(note && (note.pin || pins?.[note.id]?.length));
   // a note opened by a tap closes by itself
   useEffect(() => {
     if (!note?.byTap) return;
@@ -144,7 +162,11 @@ export default function HeroMap({
   // the district shapes arrive once the page is idle. until then the map works by its dots
   useEffect(() => {
     let on = true;
-    const start = () => void loadShapes().then((s) => on && setShapes(s));
+    const start = () =>
+      void loadShapes()
+        .then((s) => on && setShapes(s))
+        .catch(() => undefined)
+        .finally(() => on && setSettled(true));
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 2500 });
       return () => {
@@ -172,7 +194,15 @@ export default function HeroMap({
   const here = focus ? view.project(focus.lat, focus.lon) : null;
   const near = focus ? nearestTo(region, focus.id, 3) : [];
   const nearIds = near.map((n) => n.point.id);
-  const from = near[0] ? at(near[0].point.id) : null;
+  // the drop: from the place the page names, or from the nearest one. a local drop has no journey
+  const fromId = drop === undefined ? near[0]?.point.id : drop && !drop.local ? (drop.fromId ?? undefined) : undefined;
+  const from = fromId && fromId !== focus?.id ? at(fromId) : null;
+  // its start gets its own faint line when it is not one of the three nearest
+  const fromFar = Boolean(from && fromId && !nearIds.includes(fromId));
+  // red means blood is needed there right now, and nothing else. the ring, the pulse and the flash of the picked
+  // place are red only when it has an open request, and ink otherwise
+  const needHere = Boolean(focus && openIds.includes(focus.id));
+  const tone = needHere ? "stroke-primary" : "stroke-foreground";
 
   const divisionOf = (id?: string | null) =>
     shapes && id ? (Object.keys(shapes.DIVISIONS).find((d) => shapes.DIVISIONS[d].ids.includes(id)) ?? null) : null;
@@ -232,8 +262,36 @@ export default function HeroMap({
       : `No ${region.unit.one} is picked.`) +
     (division ? ` Zoomed in on ${division.name} division.` : "");
 
+  // one spot for each open request: its upazila's point once the points are here, else the district centre.
+  // requests that share a point sit a few units apart, always the same way
+  const spots: { pin: MapPin; placeId: string; x: number; y: number; placed: boolean }[] = [];
+  for (const [placeId, list] of Object.entries(pins ?? {})) {
+    const centre = at(placeId);
+    if (!centre) continue;
+    const taken: Record<string, number> = {};
+    for (const pin of list) {
+      const point = pin.upazilaId ? shapes?.UPAZILAS[pin.upazilaId] : undefined;
+      const key = point && pin.upazilaId ? pin.upazilaId : "centre";
+      const n = (taken[key] = (taken[key] ?? -1) + 1);
+      const step = n ? Math.min(GLOW_APART, 2.6 + n * 0.35) : 0;
+      const base = point ? { x: point[0], y: point[1] } : centre;
+      spots.push({
+        pin,
+        placeId,
+        x: Math.round((base.x + Math.cos(n * 2.4) * step) * 10) / 10,
+        y: Math.round((base.y + Math.sin(n * 2.4) * step) * 10) / 10,
+        placed: Boolean(point),
+      });
+    }
+  }
+  const notedSpot = note?.pin ? spots.find((s) => s.pin.id === note.pin) : undefined;
+  // the card of a glow lists that request first, then any others right beside it
+  const spotPins = notedSpot
+    ? [notedSpot, ...spots.filter((s) => s !== notedSpot && Math.hypot(s.x - notedSpot.x, s.y - notedSpot.y) <= SPOT_NEAR)].map((s) => s.pin)
+    : [];
+
   const noted = note ? findPoint(region, note.id) : undefined;
-  const notedAt = noted ? view.project(noted.lat, noted.lon) : null;
+  const notedAt = notedSpot ?? (noted ? view.project(noted.lat, noted.lon) : null);
   const notedPins = noted ? (pins?.[noted.id] ?? []) : [];
   const notedOpen = noted ? Math.max(openCounts?.[noted.id] ?? (openIds.includes(noted.id) ? 1 : 0), notedPins.length) : 0;
   const notedDonors = noted ? donorCounts?.[noted.id] : undefined;
@@ -265,14 +323,15 @@ export default function HeroMap({
   const halo = { paintOrder: "stroke", stroke: "var(--map-land-a)", strokeWidth: 3.2, strokeLinejoin: "round" } as const;
 
   // what a place answers to, on its shape and on its dot alike
-  const hit = (id: string) => ({
+  // with a pin, the note is the card of that one request
+  const hit = (id: string, pin?: string) => ({
     "data-place": id,
     onClick: () => {
       onPick?.(id);
-      setNote((n) => (n && !n.byTap ? n : { id, byTap: true }));
+      setNote((n) => (n && !n.byTap ? n : { id, byTap: true, pin }));
     },
     onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType === "mouse") setNote({ id, byTap: false });
+      if (e.pointerType === "mouse") setNote({ id, byTap: false, pin });
     },
     onPointerLeave: (e: React.PointerEvent) => {
       if (e.pointerType === "mouse") setNote((n) => (n?.byTap ? n : null));
@@ -291,7 +350,8 @@ export default function HeroMap({
     const isFocus = p.id === focus?.id;
     const open = openIds.includes(p.id);
     const isNear = nearIds.includes(p.id);
-    return { p, x, y, isFocus, open, isNear, strong: isFocus || open || isNear, group: i % LIGHTS };
+    // the red is carried by the request glows at their upazilas, so a district centre stays neutral
+    return { p, x, y, isFocus, open, isNear, strong: isFocus || isNear, group: i % LIGHTS };
   });
 
   return (
@@ -399,9 +459,9 @@ export default function HeroMap({
                       />
                     );
                   })}
-                {/* the picked district, as a faint red shape */}
+                {/* the picked district, as a faint ink shape */}
                 {shapes && focus && shapes.DISTRICTS[focus.id] && (
-                  <path d={shapes.DISTRICTS[focus.id]} className="fill-primary/[0.07] stroke-primary/40" style={{ strokeWidth: thin(0.8) }} />
+                  <path d={shapes.DISTRICTS[focus.id]} className="fill-foreground/[0.05] stroke-foreground/40" style={{ strokeWidth: thin(0.8) }} />
                 )}
                 <path d={BORDERS} style={{ stroke: "var(--map-border)", strokeWidth: thin(0.6) }} />
                 <path d={RIVERS} strokeLinecap="round" style={{ stroke: "var(--map-river)", strokeWidth: thin(1.6) }} />
@@ -428,30 +488,72 @@ export default function HeroMap({
                 >
                   <g clipPath={`url(#${clip})`}>
                     <path d={liftPath} style={{ fill: "var(--map-land-a)" }} />
-                    <path d={liftPath} strokeLinejoin="round" className="fill-primary/[0.13] stroke-primary/55" style={{ strokeWidth: thin(0.9) }} />
+                    <path d={liftPath} strokeLinejoin="round" className="fill-foreground/[0.07] stroke-foreground/50" style={{ strokeWidth: thin(0.9) }} />
                   </g>
                 </motion.g>
               )}
             </AnimatePresence>
 
-            {/* open requests glow. in the opening they light one by one */}
-            {openIds.map((id, i) => {
-              const p = at(id);
-              if (!p) return null;
-              const r = 24 * (id === focus?.id ? 1.25 : 1);
-              return (
-                <Pin key={`glow-${id}`} x={p.x} y={p.y} className="pointer-events-none">
-                  <circle
-                    cx={p.x}
-                    cy={p.y}
-                    r={r}
-                    fill={`url(#${glow})`}
-                    className="map-open-glow"
-                    style={{ animationDelay: `${(0.95 + i * Math.min(0.09, 0.55 / openIds.length)).toFixed(2)}s` }}
-                  />
-                </Pin>
-              );
-            })}
+            {/* open requests glow, one small glow each. in the opening they light one by one.
+                a glow starts on its district centre and glides to its upazila when the points arrive.
+                a request that is gone at the next refresh fades out, a new one fades in */}
+            <AnimatePresence initial={false}>
+              {spots.map((s, i) => {
+                // with reduced motion nothing travels: the glow waits for its point and shows there
+                if (reduce && s.pin.upazilaId && !settled) return null;
+                const need = s.pin.urgency ?? "";
+                const delay = `${(0.95 + i * Math.min(0.09, 0.55 / spots.length)).toFixed(2)}s`;
+                const fade = { duration: reduce ? 0 : GLOW_FADE, ease: "easeOut" } as const;
+                return (
+                  <motion.g
+                    key={`glow-${s.pin.id}`}
+                    data-glow={s.pin.id}
+                    className="pointer-events-none"
+                    initial={{ opacity: 0, x: s.x, y: s.y }}
+                    animate={{ opacity: 1, x: s.x, y: s.y }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: live ? GLOW_GLIDE : 0, ease: DRAW_EASE, opacity: fade }}
+                  >
+                    <g style={{ transform: "scale(var(--inv, 1))" }}>
+                      <circle r={GLOW_R[need] ?? GLOW_R_QUIET} fill={`url(#${glow})`} className="map-open-glow" style={{ animationDelay: delay }} />
+                      {/* away from the centre dot the request has a small dot of its own */}
+                      {s.placed && (
+                        <circle r={1.9} strokeWidth={0.7} className="map-open-glow fill-primary" style={{ stroke: "var(--map-land-a)", animationDelay: delay }} />
+                      )}
+                      {/* need: a soft ring breathes out, only where the need is urgent or critical. css only, off with reduced motion */}
+                      {live && GLOW_R[need] && (s.placed || s.placeId !== focus?.id) && (
+                        <g className="map-open-top">
+                          <circle
+                            r={s.placed ? 3.6 : 5}
+                            fill="none"
+                            strokeWidth={1.3}
+                            className="need-ring stroke-primary"
+                            style={{ animationDelay: `${(i % 5) * -0.56}s`, animationPlayState: moving ? "running" : "paused" }}
+                          />
+                        </g>
+                      )}
+                    </g>
+                  </motion.g>
+                );
+              })}
+            </AnimatePresence>
+            {/* until the requests are known, the places the page already knows about glow at their centres */}
+            {!pins &&
+              openIds.map((id, i) => {
+                const p = at(id);
+                return p ? (
+                  <Pin key={`glow-${id}`} x={p.x} y={p.y} className="pointer-events-none">
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={GLOW_R.urgent}
+                      fill={`url(#${glow})`}
+                      className="map-open-glow"
+                      style={{ animationDelay: `${(0.95 + i * Math.min(0.09, 0.55 / openIds.length)).toFixed(2)}s` }}
+                    />
+                  </Pin>
+                ) : null;
+              })}
 
             <g className="map-open-top">
               {/* a few city names, quiet. a name gives way when the picked place's name needs the room */}
@@ -522,29 +624,33 @@ export default function HeroMap({
                         </g>
                       );
                     })}
+                    {/* the drop's start, when it is farther than the three nearest: a faint dotted line and a ring, in ink */}
+                    {from && fromFar && (
+                      <motion.g
+                        key={fromId}
+                        data-drop-from={fromId}
+                        initial={live ? { opacity: 0 } : false}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4, delay: wait + LINE_START, ease: "easeOut" }}
+                      >
+                        <line
+                          x1={here.x}
+                          y1={here.y}
+                          x2={from.x}
+                          y2={from.y}
+                          strokeLinecap="round"
+                          className="stroke-foreground/70"
+                          style={{ strokeWidth: thin(1.2), strokeDasharray: `${thin(0.1)} ${thin(4)}` }}
+                        />
+                        <Pin x={from.x} y={from.y}>
+                          <circle cx={from.x} cy={from.y} r={6.5} fill="none" strokeWidth={1.1} className="stroke-foreground" />
+                        </Pin>
+                      </motion.g>
+                    )}
                   </motion.g>
                 )}
               </AnimatePresence>
 
-              {/* need: a soft ring breathes out from every place with an open request. css only, off with reduced motion */}
-              {live &&
-                region.points.map((p, i) => {
-                  if (p.id === focus?.id || !openIds.includes(p.id)) return null;
-                  const { x, y } = view.project(p.lat, p.lon);
-                  return (
-                    <Pin key={`need-${p.id}`} x={x} y={y}>
-                      <circle
-                        cx={x}
-                        cy={y}
-                        r={5}
-                        fill="none"
-                        strokeWidth={1.4}
-                        className="need-ring pointer-events-none stroke-primary"
-                        style={{ animationDelay: `${(i % 5) * -0.56}s`, animationPlayState: moving ? "running" : "paused" }}
-                      />
-                    </Pin>
-                  );
-                })}
             </g>
 
             {/* one dot for each place: red with an open request, ink next to the picked one, quiet otherwise */}
@@ -567,8 +673,8 @@ export default function HeroMap({
                         <circle
                           cx={d.x}
                           cy={d.y}
-                          r={d.isFocus ? 4.4 : d.open ? 3.3 : d.isNear ? 3.1 : 2.1}
-                          className={d.isFocus || d.open ? "fill-primary" : d.isNear ? "fill-foreground" : undefined}
+                          r={d.isFocus ? 4.4 : d.isNear ? 3.1 : 2.1}
+                          className={d.isFocus || d.isNear ? "fill-foreground" : undefined}
                           style={d.strong ? undefined : { fill: "var(--map-centre)" }}
                         />
                       </Pin>
@@ -587,7 +693,7 @@ export default function HeroMap({
                       r={9.5}
                       fill="none"
                       strokeWidth={1.3}
-                      className="pointer-events-none stroke-primary"
+                      className={`pointer-events-none ${tone}`}
                       initial={false}
                       animate={{ cx: here.x, cy: here.y }}
                       transition={{ duration: live ? 0.5 : 0, ease: DRAW_EASE }}
@@ -603,7 +709,7 @@ export default function HeroMap({
                         r={36}
                         strokeWidth={1.5}
                         vectorEffect="non-scaling-stroke"
-                        className="pointer-events-none fill-primary/10 stroke-primary"
+                        className={`pointer-events-none ${needHere ? "fill-primary/10" : "fill-foreground/[0.06]"} ${tone}`}
                         initial={{ scale: 0.2, opacity: 0 }}
                         animate={{ scale: [0.2, 1], opacity: [0.5, 0] }}
                         transition={{ duration: 3.6, ease: "easeOut", repeat: Infinity, repeatDelay: 0.4, delay: wait + 0.6 }}
@@ -612,15 +718,15 @@ export default function HeroMap({
                   )}
                 </>
               )}
-              {notedAt && noted && noted.id !== focus?.id && (
+              {notedAt && noted && (notedSpot || noted.id !== focus?.id) && (
                 <Pin x={notedAt.x} y={notedAt.y}>
-                  <circle cx={notedAt.x} cy={notedAt.y} r={7.5} fill="none" strokeWidth={1.2} className="pointer-events-none stroke-foreground" />
+                  <circle cx={notedAt.x} cy={notedAt.y} r={notedSpot ? 5.5 : 7.5} fill="none" strokeWidth={1.2} className="pointer-events-none stroke-foreground" />
                 </Pin>
               )}
 
               {/* the journey: one drop of blood travels in from the nearest place, once for each pick */}
               {live && moving && here && from && focus && (
-                <g key={`drop-${focus.id}`} className="pointer-events-none" data-drop>
+                <g key={`drop-${focus.id}-${fromId}`} className="pointer-events-none" data-drop={fromId}>
                   <motion.g
                     initial={{ x: from.x, y: from.y, opacity: 0 }}
                     animate={{ x: here.x, y: here.y, opacity: [0, 1, 1, 0] }}
@@ -648,13 +754,33 @@ export default function HeroMap({
                       cx={here.x}
                       cy={here.y}
                       r={9}
-                      className="fill-primary"
+                      className={needHere ? "fill-primary" : "fill-foreground"}
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: [0.4, 2.8], opacity: [0.45, 0] }}
                       transition={{ duration: 0.8, delay: wait + DROP_START + DROP_TIME - 0.12, ease: "easeOut" }}
                     />
                   </Pin>
                 </g>
+              )}
+
+              {/* donors of the group are in the picked place itself: no journey, two short soft rings there, once */}
+              {live && moving && here && focus && drop?.local && (
+                <Pin key={`local-${focus.id}`} x={here.x} y={here.y} className="pointer-events-none">
+                  {[0, 0.32].map((late) => (
+                    <motion.circle
+                      key={late}
+                      data-drop-local={late ? undefined : focus.id}
+                      cx={here.x}
+                      cy={here.y}
+                      r={17}
+                      strokeWidth={1.2}
+                      className={needHere ? "fill-primary/15 stroke-primary/70" : "fill-foreground/10 stroke-foreground/60"}
+                      initial={{ scale: 0.25, opacity: 0 }}
+                      animate={{ scale: [0.25, 1], opacity: [0.6, 0] }}
+                      transition={{ duration: 1.1, delay: wait + DROP_START + late, ease: "easeOut" }}
+                    />
+                  ))}
+                </Pin>
               )}
 
               {here && focus && (
@@ -675,7 +801,8 @@ export default function HeroMap({
             {/* a new request: one big soft ripple from its district, two rings, once.
                 with reduced motion it is a still ring that shows for a moment */}
             {ripples.map((r) => {
-              const p = at(r.districtId);
+              const point = r.upazilaId ? shapes?.UPAZILAS[r.upazilaId] : undefined;
+              const p = point ? { x: point[0], y: point[1] } : at(r.districtId);
               return p ? (
                 <Pin key={r.id} x={p.x} y={p.y} className="pointer-events-none">
                   <circle cx={p.x} cy={p.y} r={78} data-ripple={r.districtId} className="map-ripple fill-primary/10 stroke-primary" />
@@ -690,6 +817,14 @@ export default function HeroMap({
                 <circle cx={d.x} cy={d.y} r={11} fill="transparent" {...hit(d.p.id)} />
               </Pin>
             ))}
+            {/* and a small one on each request that sits away from the centre: it opens the card of that request */}
+            {spots.map((s) =>
+              s.placed ? (
+                <Pin key={`spot-${s.pin.id}`} x={s.x} y={s.y}>
+                  <circle cx={s.x} cy={s.y} r={6.5} fill="transparent" data-spot={s.pin.id} {...hit(s.placeId, s.pin.id)} />
+                </Pin>
+              ) : null
+            )}
           </g>
         </svg>
         {division && (
@@ -712,7 +847,7 @@ export default function HeroMap({
             className="pointer-events-none absolute z-10 max-w-[min(16rem,60vw)] rounded-lg border bg-popover px-2.5 py-1.5 text-[0.8125rem] leading-tight font-medium text-popover-foreground shadow-md"
             style={{
               // a little higher over the picked place, so its own name stays readable
-              top: `calc(${noteY * 100}% - ${noted.id === focus?.id ? 28 : 13}px)`,
+              top: `calc(${noteY * 100}% - ${!notedSpot && noted.id === focus?.id ? 28 : 13}px)`,
               // near a side it hangs from that side, in the middle it sits centred, so it never leaves the map
               ...(noteX > 0.62
                 ? { right: `calc(${(1 - noteX) * 100}% - 14px)`, transform: "translateY(-100%)" }
@@ -721,31 +856,54 @@ export default function HeroMap({
                   : { left: `${noteX * 100}%`, transform: "translate(-50%, -100%)" }),
             }}
           >
-            <p className="whitespace-nowrap">
-              <span className="font-semibold">{noted.name}</span>
-              <span className="text-muted-foreground"> · </span>
-              <span className={notedOpen ? "text-primary" : "text-muted-foreground"}>
-                {notedOpen ? plural(notedOpen, "open request") : "no open requests"}
-              </span>
-              {notedDonors !== undefined && (
-                <>
+            {notedSpot ? (
+              <>
+                {/* the card of one glow: that request, and any others right beside it */}
+                <p className="whitespace-nowrap">
+                  <span className="font-semibold">{notedSpot.pin.upazila ? `${notedSpot.pin.upazila}, ${noted.name}` : noted.name}</span>
                   <span className="text-muted-foreground"> · </span>
-                  {plural(notedDonors, "donor")}
-                </>
-              )}
-            </p>
-            {/* the first requests there: group, hospital, when. no names */}
-            {notedPins.length > 0 && (
-              <ul data-map-requests className="mt-1.5 space-y-1 border-t pt-1.5 font-normal">
-                {notedPins.slice(0, 2).map((r) => (
-                  <li key={r.id} className="flex gap-1.5">
-                    <span className="shrink-0 font-semibold">{r.bloodGroup}</span>
-                    <span className="min-w-0 truncate text-muted-foreground">{r.hospitalName}</span>
-                    {r.when && <span className="shrink-0 whitespace-nowrap">{r.when}</span>}
-                  </li>
-                ))}
-                {notedOpen > 2 && <li className="text-muted-foreground">+{notedOpen - 2} more</li>}
-              </ul>
+                  <span className="text-primary">{spotPins.length === 1 ? "open request" : `${spotPins.length} open requests`}</span>
+                </p>
+                <ul data-map-spot className="mt-1.5 space-y-1 border-t pt-1.5 font-normal">
+                  {spotPins.slice(0, 3).map((r) => (
+                    <li key={r.id} className="flex gap-1.5">
+                      <span className="shrink-0 font-semibold">{r.bloodGroup}</span>
+                      <span className="min-w-0 truncate text-muted-foreground">{r.hospitalName}</span>
+                      {r.when && <span className="shrink-0 whitespace-nowrap">{r.when}</span>}
+                    </li>
+                  ))}
+                  {spotPins.length > 3 && <li className="text-muted-foreground">+{spotPins.length - 3} more</li>}
+                </ul>
+              </>
+            ) : (
+              <>
+                <p className="whitespace-nowrap">
+                  <span className="font-semibold">{noted.name}</span>
+                  <span className="text-muted-foreground"> · </span>
+                  <span className={notedOpen ? "text-primary" : "text-muted-foreground"}>
+                    {notedOpen ? plural(notedOpen, "open request") : "no open requests"}
+                  </span>
+                  {notedDonors !== undefined && (
+                    <>
+                      <span className="text-muted-foreground"> · </span>
+                      {plural(notedDonors, "donor")}
+                    </>
+                  )}
+                </p>
+                {/* the first requests there: group, hospital, when. no names */}
+                {notedPins.length > 0 && (
+                  <ul data-map-requests className="mt-1.5 space-y-1 border-t pt-1.5 font-normal">
+                    {notedPins.slice(0, 2).map((r) => (
+                      <li key={r.id} className="flex gap-1.5">
+                        <span className="shrink-0 font-semibold">{r.bloodGroup}</span>
+                        <span className="min-w-0 truncate text-muted-foreground">{r.hospitalName}</span>
+                        {r.when && <span className="shrink-0 whitespace-nowrap">{r.when}</span>}
+                      </li>
+                    ))}
+                    {notedOpen > 2 && <li className="text-muted-foreground">+{notedOpen - 2} more</li>}
+                  </ul>
+                )}
+              </>
             )}
           </div>
         )}

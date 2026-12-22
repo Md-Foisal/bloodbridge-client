@@ -38,7 +38,7 @@ export default function NearestMap({ region }: { region: Region }) {
   const [zoomed, setZoomed] = useState(false);
   const pending = usePendingRequests();
   const group = useHeroGroup()?.group ?? "";
-  const data = useMapData(group);
+  const data = useMapData(group, districtId || null, region);
 
   // the request list for the dots has every open request; the short home list stands in until it arrives
   const openCounts: Record<string, number> = {};
@@ -97,6 +97,7 @@ export default function NearestMap({ region }: { region: Region }) {
             coverage={data.coverage}
             pins={data.requestsByDistrict}
             ripples={data.ripples}
+            drop={data.drop && { local: data.drop.local, fromId: data.drop.from?.id ?? null }}
             moving={inView}
             onPick={pick}
             onZoom={setZoomed}
@@ -110,6 +111,13 @@ export default function NearestMap({ region }: { region: Region }) {
         >
           <p className="eyebrow text-xs">Nearest to</p>
           <p className="mt-0.5 text-xl font-semibold">{focus ? focus.name : `Any ${region.unit.one}`}</p>
+          {/* whose donors are closest: the group in the search, else the group of the open request here.
+              two lines are kept free, so the page under the panel does not move while the map goes round */}
+          {focus && data.drop && (
+            <p data-donor-line className="mt-1 min-h-10 text-sm text-muted-foreground xl:min-h-0">
+              {data.drop.label}
+            </p>
+          )}
           <p className="mt-1 min-h-5 text-sm font-semibold">
             {openHere > 0 && (
               <Link href="/donation-requests" className="inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline">
