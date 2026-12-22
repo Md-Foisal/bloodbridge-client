@@ -136,7 +136,8 @@ export const endpoints = {
   coverage: (bloodGroup?: string) =>
     api<{ data: DistrictCoverage[] }>("/stats/coverage", { query: { bloodGroup: bloodGroup || undefined } }),
   donorFaces: (limit = 5) => api<{ data: string[] }>("/stats/faces", { query: { limit } }),
-  statsBand: (range?: string) => api<{ data: StatsBand }>("/stats/band", { query: { range } }),
+  // range goes in the path itself: the query helper drops "all", which is a real range here
+  statsBand: (range = "6m") => api<{ data: StatsBand }>(`/stats/band?range=${encodeURIComponent(range)}`),
   publicStats: () => api<{ data: PublicStats }>("/stats/public"),
   contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
 
