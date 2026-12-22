@@ -46,7 +46,7 @@ export default function OpenRequests({ region }: { region: Region }) {
       ) : rows.length ? (
         <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((r, i) => (
-            <li key={r._id} className={i === 2 ? "md:hidden lg:block" : undefined}>
+            <li key={r._id} className={i === 2 ? "min-w-0 md:hidden lg:block" : "min-w-0"}>
               <RequestCard request={r} region={region} index={i} headingLevel="h3" />
             </li>
           ))}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BLOOD_GROUPS } from "@/lib/constants";
 import { SITE_NAME } from "@/lib/site";
+import { HeroSearch } from "./live-sections";
 import NearestMap from "./nearest-map";
 import type { Region } from "./map/region";
 
@@ -29,6 +30,7 @@ export default function Hero({ region }: { region: Region }) {
               <Link href="/search">Search Donors</Link>
             </Button>
           </div>
+          <HeroSearch />
         </div>
         <NearestMap region={region} />
       </div>
