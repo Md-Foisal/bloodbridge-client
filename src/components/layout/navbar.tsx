@@ -65,7 +65,7 @@ export default function Navbar() {
             </>
           ) : (
             <Button asChild variant="outline" className="hidden sm:inline-flex">
-              <Link href="/login">Login</Link>
+              <Link href="/login">Log in</Link>
             </Button>
           )}
           <Sheet>
@@ -98,13 +98,13 @@ export default function Navbar() {
                       </Link>
                     </SheetClose>
                     <button onClick={logout} className={sheetLink}>
-                      Logout
+                      Log out
                     </button>
                   </>
                 ) : (
                   <SheetClose asChild>
                     <Link href="/login" className={sheetLink}>
-                      Login
+                      Log in
                     </Link>
                   </SheetClose>
                 )}

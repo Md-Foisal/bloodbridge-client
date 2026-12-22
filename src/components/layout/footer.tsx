@@ -16,7 +16,7 @@ const groups = [
   {
     title: "Account",
     links: [
-      { href: "/login", label: "Login" },
+      { href: "/login", label: "Log in" },
       { href: "/dashboard", label: "Dashboard" },
       { href: "/funding", label: "Funding" },
     ],

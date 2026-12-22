@@ -50,7 +50,7 @@ export default function UserMenu({ name, email, image }: { name: string; email: 
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={logout}>
-          <LogOut /> Logout
+          <LogOut /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

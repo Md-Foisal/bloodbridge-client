@@ -135,9 +135,9 @@ export default function DashboardSidebar() {
         </div>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={logout} tooltip="Logout" className="h-9">
+            <SidebarMenuButton onClick={logout} tooltip="Log out" className="h-9">
               <LogOut aria-hidden />
-              <span>Logout</span>
+              <span>Log out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -5,7 +5,7 @@ import AuthCard from "@/components/forms/auth-card";
 import LoginForm from "@/components/forms/login-form";
 import { getServerSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Login" };
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage() {
   if (await getServerSession()) redirect("/dashboard");
