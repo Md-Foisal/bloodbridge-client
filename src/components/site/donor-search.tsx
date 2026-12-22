@@ -4,7 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download, Loader2, MapPin, Search, Users } from "lucide-react";
+import Link from "next/link";
+import { Download, LocateFixed, Loader2, MapPin, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import LocationSelect from "@/components/forms/location-select";
@@ -13,7 +14,11 @@ import { BloodBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { region } from "@/components/home/map/current";
+import { useMyLocation } from "@/hooks/use-my-location";
 import { endpoints, errorMessage } from "@/lib/api";
+import { BLOOD_GROUPS, NEED_BLOOD_HREF } from "@/lib/constants";
+import { neighbours } from "@/lib/nearest";
 import { formatDate, initials } from "@/lib/format";
 import { districtName, upazilaName } from "@/lib/geo";
 import { downloadDonorsPdf } from "@/lib/pdf";
@@ -65,16 +70,36 @@ function SearchForm({ initial }: { initial: Query }) {
     mutate(initial);
   }, [hasInitial, initial, mutate]);
 
+  function run(q: Query) {
+    setSearched(q);
+    search.mutate(q);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!bloodGroup && !loc.districtId) {
       toast.error("Pick a blood group or a district to search");
       return;
     }
-    const q: Query = { bloodGroup, ...loc };
-    setSearched(q);
-    search.mutate(q);
+    run({ bloodGroup, ...loc });
   }
+
+  // a quick group chip searches at once, keeping the place already picked
+  function pickGroup(g: string) {
+    setBloodGroup(g);
+    run({ bloodGroup: g, ...loc });
+  }
+
+  // a district from "Use my location" or an "Also near" chip searches there at once
+  function pickDistrict(districtId: string) {
+    const next = { districtId, upazilaId: "" };
+    setLoc(next);
+    run({ bloodGroup, ...next });
+  }
+
+  const where = useMyLocation((d) => pickDistrict(d.id));
+  // districts next to the one searched, offered when few donors were found there
+  const near = searched?.districtId ? neighbours(region, searched.districtId, 3) : [];
 
   async function pdf() {
     if (!searched) return;
@@ -103,6 +128,34 @@ function SearchForm({ initial }: { initial: Query }) {
               {search.isPending ? <Loader2 className="animate-spin" /> : <Search />} Search
             </Button>
           </form>
+          <div className="mt-5 flex flex-col gap-4 border-t pt-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick blood group">
+              {BLOOD_GROUPS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => pickGroup(g)}
+                  aria-pressed={searched?.bloodGroup === g}
+                  className={cn(
+                    "min-w-11 rounded-full border px-3 py-1 text-sm font-semibold tabular-nums hover:border-foreground",
+                    searched?.bloodGroup === g && "border-foreground bg-foreground text-background",
+                  )}
+                >
+                  {g.replace("-", "−")}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col items-start gap-1 md:items-end">
+              <Button type="button" variant="outline" size="sm" onClick={where.locate} disabled={where.busy}>
+                {where.busy ? <Loader2 className="animate-spin" /> : <LocateFixed />} Use my location
+              </Button>
+              {where.message && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {where.message}
+                </p>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -119,8 +172,37 @@ function SearchForm({ initial }: { initial: Query }) {
               </Button>
             )}
           </div>
+          {donors.length > 0 && (
+            <p className="text-muted-foreground">
+              Next: <Link href={NEED_BLOOD_HREF} className="font-medium text-foreground underline underline-offset-4">post a request</Link> with
+              the hospital and time. Donors like these see it and confirm they can give.
+            </p>
+          )}
+          {donors.length < 3 && near.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">Also near {districtName(searched.districtId)}:</span>
+              {near.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => pickDistrict(d.id)}
+                  className="rounded-full border px-3 py-1 text-sm hover:border-foreground"
+                >
+                  {d.name} <span className="text-muted-foreground">· {d.km} km</span>
+                </button>
+              ))}
+            </div>
+          )}
           {donors.length === 0 ? (
-            <EmptyState title="No donors match this search" description="Try a nearby upazila or another district." />
+            <EmptyState
+              title="No donors match this search"
+              description="Try a nearby district, or post a request so donors who match can find you."
+              action={
+                <Button asChild variant="outline" size="sm">
+                  <Link href={NEED_BLOOD_HREF}>Request blood instead</Link>
+                </Button>
+              }
+            />
           ) : (
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {donors.map((d, i) => (
