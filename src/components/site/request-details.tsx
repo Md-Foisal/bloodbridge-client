@@ -7,15 +7,16 @@ import { ArrowLeft, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mai
 import { toast } from "sonner";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
-import StatusBadge, { BloodBadge } from "@/components/shared/status-badge";
+import StatusBadge from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 interface Viewer {
   id: string;
@@ -26,13 +27,42 @@ interface Viewer {
 
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">{icon}</div>
+    <div className="flex gap-3.5">
+      <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border text-muted-foreground">{icon}</div>
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <div className="font-medium break-words">{children}</div>
+        <dt className="eyebrow">{label}</dt>
+        <dd className="mt-0.5 font-medium break-words">{children}</dd>
       </div>
     </div>
+  );
+}
+
+const STEPS = [
+  { status: "pending", label: "Pending" },
+  { status: "inprogress", label: "In progress" },
+  { status: "done", label: "Done" },
+] as const;
+
+// where the request is on the pending, in progress, done line
+function StatusLine({ status }: { status: string }) {
+  if (status === "canceled") return null;
+  const at = STEPS.findIndex((s) => s.status === status);
+  return (
+    <ol aria-label="Request progress" className="grid grid-cols-3 border-t">
+      {STEPS.map((step, i) => (
+        <li key={step.status} aria-current={i === at ? "step" : undefined} className="relative pt-4">
+          <span
+            aria-hidden
+            className={cn(
+              "absolute -top-[7px] left-0 size-3.5 rounded-full border-2 bg-card",
+              i <= at ? "border-primary" : "border-border",
+              i === at && "bg-primary",
+            )}
+          />
+          <span className={cn("eyebrow", i === at && "text-foreground")}>{step.label}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -91,56 +121,64 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-start justify-between gap-4">
-            <div className="space-y-2">
+            <div className="space-y-3">
               <StatusBadge status={r.status} />
-              <CardTitle className="text-2xl">Blood needed for {r.recipientName}</CardTitle>
+              <h1 className="heading-section">Blood needed for {r.recipientName}</h1>
             </div>
-            <BloodBadge group={r.bloodGroup} className="h-12 min-w-16 text-xl" />
+            <div
+              aria-label={`Blood group ${r.bloodGroup}`}
+              className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold tracking-tight text-primary-foreground"
+            >
+              {r.bloodGroup.replace("-", "−")}
+            </div>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Row icon={<Building2 className="size-4" />} label="Hospital">
+          <CardContent className="space-y-8">
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <Row icon={<Building2 className="size-4" aria-hidden />} label="Hospital">
                 {r.hospitalName}
               </Row>
-              <Row icon={<MapPin className="size-4" />} label="Address">
+              <Row icon={<MapPin className="size-4" aria-hidden />} label="Address">
                 {r.fullAddress}
                 <p className="text-sm font-normal text-muted-foreground">
                   {r.recipientUpazila}, {r.recipientDistrict}
                 </p>
               </Row>
-              <Row icon={<CalendarDays className="size-4" />} label="Donation date">
+              <Row icon={<CalendarDays className="size-4" aria-hidden />} label="Donation date">
                 {formatDate(r.donationDate)}
               </Row>
-              <Row icon={<Clock className="size-4" />} label="Donation time">
+              <Row icon={<Clock className="size-4" aria-hidden />} label="Donation time">
                 {formatTime(r.donationTime)}
               </Row>
+            </dl>
+            <div className="border-l-2 border-primary pl-5">
+              <h2 className="eyebrow">Message from the requester</h2>
+              <p className="mt-2 leading-relaxed whitespace-pre-line">{r.requestMessage}</p>
             </div>
-            <div className="rounded-xl bg-muted/50 p-5">
-              <p className="mb-2 text-sm font-semibold">Message from the requester</p>
-              <p className="whitespace-pre-line text-muted-foreground">{r.requestMessage}</p>
-            </div>
+            <StatusLine status={r.status} />
           </CardContent>
         </Card>
 
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Requested by</CardTitle>
+              <h2 className="heading-card">Requested by</h2>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <Row icon={<UserRound className="size-4" />} label="Name">
-                {r.requesterName}
-              </Row>
-              <Row icon={<Mail className="size-4" />} label="Email">
-                {r.requesterEmail}
-              </Row>
+            <CardContent>
+              <dl className="space-y-5">
+                <Row icon={<UserRound className="size-4" aria-hidden />} label="Name">
+                  {r.requesterName}
+                </Row>
+                <Row icon={<Mail className="size-4" aria-hidden />} label="Email">
+                  {r.requesterEmail}
+                </Row>
+              </dl>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="space-y-4">
               {r.status === "pending" ? (
                 <>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-muted-foreground">
                     {isOwner
                       ? "This is your own request. It stays here until a donor confirms."
                       : viewer.status !== "active"
@@ -152,8 +190,8 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
                   </Button>
                 </>
               ) : (
-                <div className="space-y-2 text-sm">
-                  <p className="font-medium">A donor has already responded</p>
+                <div className="space-y-2">
+                  <p className="heading-card text-lg">A donor has already responded</p>
                   {r.donor && (
                     <p className="text-muted-foreground">
                       {r.donor.name} ({r.donor.email})
