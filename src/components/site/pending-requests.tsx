@@ -1,7 +1,8 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { HeartHandshake } from "lucide-react";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import EmptyState from "@/components/shared/empty-state";
@@ -13,12 +14,28 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { endpoints, errorMessage } from "@/lib/api";
 import { URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import { districts } from "@/lib/geo";
+import { readFilters } from "@/lib/url-filters";
 import RequestCard from "./request-card";
 
+// useSearchParams needs a suspense boundary on a static page
 export default function PendingRequests() {
-  const [bloodGroup, setBloodGroup] = useState("");
-  const [districtId, setDistrictId] = useState("");
-  const [urgency, setUrgency] = useState("");
+  return (
+    <Suspense fallback={<RequestsList initial={{ bloodGroup: "", districtId: "", urgency: "" }} />}>
+      <RequestsFromUrl />
+    </Suspense>
+  );
+}
+
+// "Blood needed now" on the home page links here with ?bloodGroup=O-
+function RequestsFromUrl() {
+  const { bloodGroup, districtId, urgency } = readFilters(useSearchParams());
+  return <RequestsList key={`${bloodGroup}|${districtId}|${urgency}`} initial={{ bloodGroup, districtId, urgency }} />;
+}
+
+function RequestsList({ initial }: { initial: { bloodGroup: string; districtId: string; urgency: string } }) {
+  const [bloodGroup, setBloodGroup] = useState(initial.bloodGroup);
+  const [districtId, setDistrictId] = useState(initial.districtId);
+  const [urgency, setUrgency] = useState(initial.urgency);
   const [page, setPage] = useState(1);
 
   const query = useQuery({

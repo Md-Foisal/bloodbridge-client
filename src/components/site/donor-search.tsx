@@ -2,7 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Download, Loader2, MapPin, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
@@ -17,6 +18,7 @@ import { formatDate, initials } from "@/lib/format";
 import { districtName, upazilaName } from "@/lib/geo";
 import { downloadDonorsPdf } from "@/lib/pdf";
 import type { PublicDonor } from "@/lib/types";
+import { readFilters } from "@/lib/url-filters";
 import { cn } from "@/lib/utils";
 
 function availabilityText(d: PublicDonor) {
@@ -24,10 +26,28 @@ function availabilityText(d: PublicDonor) {
   return d.eligible ? "Available now" : `Available from ${formatDate(d.nextEligibleAt)}`;
 }
 
+// useSearchParams needs a suspense boundary on a static page
 export default function DonorSearch() {
-  const [bloodGroup, setBloodGroup] = useState("");
-  const [loc, setLoc] = useState({ districtId: "", upazilaId: "" });
-  const [searched, setSearched] = useState<{ bloodGroup: string; districtId: string; upazilaId: string } | null>(null);
+  return (
+    <Suspense fallback={<SearchForm initial={{ bloodGroup: "", districtId: "", upazilaId: "" }} />}>
+      <SearchFromUrl />
+    </Suspense>
+  );
+}
+
+// a link from the home page's quick search lands here with the filters filled in
+function SearchFromUrl() {
+  const { bloodGroup, districtId, upazilaId } = readFilters(useSearchParams());
+  return <SearchForm key={`${bloodGroup}|${districtId}|${upazilaId}`} initial={{ bloodGroup, districtId, upazilaId }} />;
+}
+
+type Query = { bloodGroup: string; districtId: string; upazilaId: string };
+
+function SearchForm({ initial }: { initial: Query }) {
+  const hasInitial = Boolean(initial.bloodGroup || initial.districtId);
+  const [bloodGroup, setBloodGroup] = useState(initial.bloodGroup);
+  const [loc, setLoc] = useState({ districtId: initial.districtId, upazilaId: initial.upazilaId });
+  const [searched, setSearched] = useState<Query | null>(hasInitial ? initial : null);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   const search = useMutation({
@@ -36,13 +56,22 @@ export default function DonorSearch() {
   });
   const donors: PublicDonor[] = search.data?.data ?? [];
 
+  // run the search once when the page was opened with filters in the link
+  const ran = useRef(false);
+  const { mutate } = search;
+  useEffect(() => {
+    if (ran.current || !hasInitial) return;
+    ran.current = true;
+    mutate(initial);
+  }, [hasInitial, initial, mutate]);
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!bloodGroup && !loc.districtId) {
       toast.error("Pick a blood group or a district to search");
       return;
     }
-    const q = { bloodGroup, ...loc };
+    const q: Query = { bloodGroup, ...loc };
     setSearched(q);
     search.mutate(q);
   }
