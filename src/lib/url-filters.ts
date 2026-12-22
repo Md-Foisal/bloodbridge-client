@@ -6,8 +6,9 @@ type Params = { get(name: string): string | null };
 // filters from a link like /search?bloodGroup=O-&districtId=47, anything unknown is dropped
 export function readFilters(params: Params) {
   const group = params.get("bloodGroup") ?? "";
-  const district = params.get("districtId") ?? "";
-  const upazila = params.get("upazilaId") ?? "";
+  // short names work too: ?district=47&upazila=12
+  const district = params.get("districtId") ?? params.get("district") ?? "";
+  const upazila = params.get("upazilaId") ?? params.get("upazila") ?? "";
   const urgency = params.get("urgency") ?? "";
   const districtId = districts.some((d) => d.id === district) ? district : "";
   return {
