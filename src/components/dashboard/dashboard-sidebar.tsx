@@ -13,7 +13,8 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import Logo from "@/components/layout/logo";
+import { LogoMark } from "@/components/layout/logo";
+import ThemeToggle from "@/components/layout/theme-toggle";
 import { useLogout } from "@/components/layout/user-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/sidebar";
 import type { Role } from "@/lib/constants";
 import { initials } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site";
 import { useDashboardUser } from "./user-context";
 
 interface Item {
@@ -63,15 +65,21 @@ export default function DashboardSidebar() {
   const logout = useLogout();
   const { setOpenMobile } = useSidebar();
 
-  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href));
+  // the overview and the website link only match their exact path, the rest match their sub pages too
+  const isActive = (href: string) => (href === "/dashboard" || href === "/" ? pathname === href : pathname.startsWith(href));
   const manageItems = manage.filter((i) => !i.roles || i.roles.includes(user.role));
 
   const renderItems = (items: Item[]) =>
     items.map((item) => (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.label}>
-          <Link href={item.href} onClick={() => setOpenMobile(false)}>
-            <item.icon />
+        <SidebarMenuButton
+          asChild
+          isActive={isActive(item.href)}
+          tooltip={item.label}
+          className="h-9 data-[active=true]:font-semibold data-[active=true]:[&>svg]:text-primary"
+        >
+          <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setOpenMobile(false)}>
+            <item.icon aria-hidden />
             <span>{item.label}</span>
           </Link>
         </SidebarMenuButton>
@@ -80,46 +88,55 @@ export default function DashboardSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center px-4">
-        <Logo />
+      <SidebarHeader className="h-[4.25rem] justify-center border-b px-4 group-data-[collapsible=icon]:px-2">
+        {/* same mark and name as the site navbar, only the mark stays when the sidebar is folded */}
+        <Link
+          href="/"
+          aria-label={`${SITE_NAME} home`}
+          className="flex items-center gap-2.5 text-[1.375rem] leading-none font-bold tracking-tight group-data-[collapsible=icon]:justify-center"
+        >
+          <LogoMark />
+          <span className="group-data-[collapsible=icon]:hidden">{SITE_NAME}</span>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Dashboard</SidebarGroupLabel>
+          <SidebarGroupLabel className="eyebrow text-[0.6875rem]">Dashboard</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(main)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         {manageItems.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel>{user.role === "admin" ? "Admin" : "Volunteer"}</SidebarGroupLabel>
+            <SidebarGroupLabel className="eyebrow text-[0.6875rem]">{user.role === "admin" ? "Admin" : "Volunteer"}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{renderItems(manageItems)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
         <SidebarGroup>
-          <SidebarGroupLabel>Website</SidebarGroupLabel>
+          <SidebarGroupLabel className="eyebrow text-[0.6875rem]">Website</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(site)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
-        <div className="flex items-center gap-3 rounded-lg p-2 group-data-[collapsible=icon]:p-0">
-          <Avatar className="size-9">
+      <SidebarFooter className="border-t">
+        <div className="flex items-center gap-3 p-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:p-0">
+          <Avatar className="size-9 group-data-[collapsible=icon]:size-8">
             <AvatarImage src={user.image ?? undefined} alt={user.name} className="object-cover" />
             <AvatarFallback>{initials(user.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-medium">{user.name}</p>
+            <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs capitalize text-muted-foreground">{user.role}</p>
           </div>
+          <ThemeToggle className="size-8 shrink-0" />
         </div>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={logout} tooltip="Logout">
-              <LogOut />
+            <SidebarMenuButton onClick={logout} tooltip="Logout" className="h-9">
+              <LogOut aria-hidden />
               <span>Logout</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

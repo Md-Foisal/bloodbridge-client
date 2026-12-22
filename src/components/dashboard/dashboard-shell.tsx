@@ -13,17 +13,17 @@ export default function DashboardShell({ user, children }: { user: DashboardUser
         <DashboardSidebar />
         <SidebarInset className="min-w-0">
           {/* phones only: a button to open the sidebar, the dashboard has no top navbar */}
-          <div className="flex h-14 items-center gap-3 border-b px-4 md:hidden">
-            <SidebarTrigger />
+          <div className="sticky top-0 z-30 flex h-[4.25rem] items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:hidden">
+            <SidebarTrigger aria-label="Open menu" />
             <Logo />
           </div>
-          <div className="hidden px-6 pt-4 md:block">
-            <SidebarTrigger className="-ml-2" />
+          <div className="hidden h-[4.25rem] items-center border-b px-6 md:flex lg:px-8">
+            <SidebarTrigger className="-ml-2" aria-label="Fold or open the sidebar" />
           </div>
-          <div className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="w-full flex-1 px-4 py-8 sm:px-6 lg:px-8">
             {user.status === "blocked" && (
-              <div className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <div role="alert" className="mb-8 flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4">
+                <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
                 <p>
                   Your account is blocked by an admin. You can still see your data, but you can&apos;t create donation requests until
                   it&apos;s unblocked.
