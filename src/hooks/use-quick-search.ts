@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useHeroDistrict } from "@/hooks/use-hero-district";
 
 export interface QuickSearchValues {
   bloodGroup: string;
@@ -22,13 +23,22 @@ export function searchHref(v: Partial<QuickSearchValues>) {
 // the hero's small search: pick a group and a place, land on /search with the results already there
 export function useQuickSearch(initial: Partial<QuickSearchValues> = {}) {
   const router = useRouter();
-  const [values, setValues] = useState<QuickSearchValues>({ bloodGroup: "", districtId: "", upazilaId: "", ...initial });
+  // inside the hero the district is shared with the map
+  const shared = useHeroDistrict();
+  const [own, setOwn] = useState<QuickSearchValues>({ bloodGroup: "", districtId: "", upazilaId: "", ...initial });
+  // inside the hero the district comes from the shared value; an upazila left over from another district is dropped
+  const values: QuickSearchValues = shared
+    ? { ...own, districtId: shared.districtId, upazilaId: own.districtId === shared.districtId ? own.upazilaId : "" }
+    : own;
 
   function set(patch: Partial<QuickSearchValues>) {
-    setValues((v) => {
+    const districtChanged = patch.districtId !== undefined && patch.districtId !== values.districtId;
+    if (shared && patch.districtId !== undefined) shared.setDistrictId(patch.districtId);
+    setOwn((v) => {
       const next = { ...v, ...patch };
+      if (shared) next.districtId = patch.districtId ?? values.districtId;
       // a new district means the old upazila no longer fits
-      if (patch.districtId !== undefined && patch.districtId !== v.districtId && patch.upazilaId === undefined) next.upazilaId = "";
+      if (districtChanged && patch.upazilaId === undefined) next.upazilaId = "";
       return next;
     });
   }
