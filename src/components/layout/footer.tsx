@@ -23,55 +23,80 @@ const groups = [
   },
 ];
 
+const socials = [
+  { href: "https://x.com", label: "X", Icon: XLogo },
+  { href: "https://facebook.com", label: "Facebook", Icon: FacebookIcon },
+  { href: "https://linkedin.com", label: "LinkedIn", Icon: LinkedinIcon },
+];
+
+const footLink = "underline-offset-4 hover:text-foreground hover:underline";
+
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t bg-muted/40">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
-        <div className="space-y-3 md:col-span-2">
+    <footer className="mt-auto border-t bg-card">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+        <div className="space-y-4">
           <Logo />
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Connecting people who need blood with donors nearby, in every district of Bangladesh.
+          <p className="max-w-xs text-muted-foreground">
+            Blood requests and donors listed by group and area, so the nearest match is found first.
           </p>
-          <div className="flex gap-3 text-muted-foreground">
-            <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X" className="hover:text-foreground">
-              <XLogo className="size-5" />
-            </a>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-foreground">
-              <FacebookIcon className="size-5" />
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="hover:text-foreground">
-              <LinkedinIcon className="size-5" />
-            </a>
-          </div>
+          <ul className="flex gap-2">
+            {socials.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${SITE_NAME} on ${label}`}
+                  className="flex size-10 items-center justify-center rounded-full border text-muted-foreground hover:border-foreground hover:text-foreground"
+                >
+                  <Icon className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         {groups.map((g) => (
-          <div key={g.title} className="space-y-3">
-            <p className="text-sm font-semibold">{g.title}</p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
+          <nav key={g.title} aria-label={g.title} className="space-y-4">
+            <h2 className="eyebrow">{g.title}</h2>
+            <ul className="space-y-2.5 text-muted-foreground">
               {g.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="hover:text-foreground">
+                  <Link href={l.href} className={footLink}>
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         ))}
+        <div className="space-y-4">
+          <h2 className="eyebrow">Contact</h2>
+          <ul className="space-y-2.5 text-muted-foreground">
+            <li>
+              <a href={`tel:${CONTACT_PHONE.replace(/[^+\d]/g, "")}`} className={`flex items-center gap-2 ${footLink}`}>
+                <Phone className="size-4 shrink-0" aria-hidden /> {CONTACT_PHONE}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`} className={`flex items-center gap-2 ${footLink}`}>
+                <Mail className="size-4 shrink-0" aria-hidden /> {CONTACT_EMAIL}
+              </a>
+            </li>
+            <li>
+              <Link href="/#contact" className={footLink}>
+                Send a message
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
       <div className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="wrap flex flex-col gap-1 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
-          <div className="flex gap-4">
-            <a href={`tel:${CONTACT_PHONE.replace(/[^+\d]/g, "")}`} className="flex items-center gap-1.5 hover:text-foreground">
-              <Phone className="size-4" /> {CONTACT_PHONE}
-            </a>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-1.5 hover:text-foreground">
-              <Mail className="size-4" /> {CONTACT_EMAIL}
-            </a>
-          </div>
+          <p>For a medical emergency, call your local emergency number first.</p>
         </div>
       </div>
     </footer>

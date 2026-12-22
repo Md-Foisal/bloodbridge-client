@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import Logo from "./logo";
+import ThemeToggle from "./theme-toggle";
 import UserMenu, { useLogout } from "./user-menu";
+
+const sheetLink = "rounded-md px-3 py-2.5 text-left text-base font-medium hover:bg-muted";
 
 export default function Navbar() {
   const { data: session, isPending } = useSession();
@@ -17,10 +20,10 @@ export default function Navbar() {
   const logout = useLogout();
   const user = session?.user;
 
+  // logged in users get Funding, visitors get Search Donors
   const links = user
     ? [
         { href: "/donation-requests", label: "Donation Requests" },
-        { href: "/search", label: "Search Donors" },
         { href: "/funding", label: "Funding" },
       ]
     : [
@@ -29,70 +32,83 @@ export default function Navbar() {
       ];
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+      <div className="wrap flex h-[4.25rem] items-center gap-4">
         <Logo />
-        <div className="hidden items-center gap-1 md:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground",
-                pathname.startsWith(l.href) && "text-foreground font-medium",
-              )}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-7 md:flex">
+          {links.map((l) => {
+            const active = pathname.startsWith(l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "py-2 text-[0.9375rem] font-medium underline-offset-[6px] hover:underline",
+                  active && "underline decoration-primary decoration-2",
+                )}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="ml-auto flex items-center gap-2 md:ml-3">
+          <ThemeToggle />
           {isPending ? (
-            <Skeleton className="size-9 rounded-full" />
+            <Skeleton className="size-10 rounded-full" />
           ) : user ? (
             <UserMenu name={user.name} email={user.email} image={user.image} />
           ) : (
-            <Button asChild size="sm">
+            <Button asChild variant="outline" className="hidden sm:inline-flex">
               <Link href="/login">Login</Link>
             </Button>
           )}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
-                <Menu />
+                <Menu className="size-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetHeader>
-                <SheetTitle>
-                  <Logo />
+                <SheetTitle asChild>
+                  <div>
+                    <Logo />
+                  </div>
                 </SheetTitle>
               </SheetHeader>
-              <div className="grid gap-1 px-4">
+              <nav aria-label="Mobile" className="grid gap-1 px-3">
                 {links.map((l) => (
-                  <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 hover:bg-muted">
-                    {l.label}
-                  </Link>
+                  <SheetClose asChild key={l.href}>
+                    <Link href={l.href} className={sheetLink}>
+                      {l.label}
+                    </Link>
+                  </SheetClose>
                 ))}
                 {user ? (
                   <>
-                    <Link href="/dashboard" className="rounded-md px-3 py-2 hover:bg-muted">
-                      Dashboard
-                    </Link>
-                    <button onClick={logout} className="rounded-md px-3 py-2 text-left hover:bg-muted">
+                    <SheetClose asChild>
+                      <Link href="/dashboard" className={sheetLink}>
+                        Dashboard
+                      </Link>
+                    </SheetClose>
+                    <button onClick={logout} className={sheetLink}>
                       Logout
                     </button>
                   </>
                 ) : (
-                  <Link href="/login" className="rounded-md px-3 py-2 hover:bg-muted">
-                    Login
-                  </Link>
+                  <SheetClose asChild>
+                    <Link href="/login" className={sheetLink}>
+                      Login
+                    </Link>
+                  </SheetClose>
                 )}
-              </div>
+              </nav>
             </SheetContent>
           </Sheet>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

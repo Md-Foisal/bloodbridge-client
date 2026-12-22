@@ -80,7 +80,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="fixed right-4 bottom-20 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+            className="fixed right-4 bottom-20 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border bg-card shadow-lg"
             aria-label="Blood donation assistant"
           >
             <header className="flex items-center justify-between border-b px-4 py-3">
@@ -103,7 +103,7 @@ export default function ChatWidget() {
                   key={i}
                   className={cn(
                     "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line",
-                    m.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted",
+                    m.role === "user" ? "ml-auto bg-foreground text-background" : "bg-muted",
                   )}
                 >
                   {m.text || <Loader2 className="size-4 animate-spin text-muted-foreground" />}
@@ -150,7 +150,7 @@ export default function ChatWidget() {
       </AnimatePresence>
       <Button
         size="icon-lg"
-        className="fixed right-4 bottom-4 z-50 size-12 rounded-full shadow-lg"
+        className="fixed right-4 bottom-4 z-50 size-12 rounded-full shadow-md"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close blood donation assistant" : "Open blood donation assistant"}
       >
