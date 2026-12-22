@@ -21,8 +21,14 @@ export interface Series {
 }
 
 export interface StatsBand {
-  donors: Series & { byGroup: { bloodGroup: string; count: number }[] };
-  requests: Series & { open: number; byStatus: { pending: number; inprogress: number; done: number; canceled: number } };
+  // availableByGroup: donors who could give today (round 11)
+  donors: Series & { byGroup: { bloodGroup: string; count: number }[]; availableByGroup?: { bloodGroup: string; count: number }[] };
+  // openByGroup: current open requests per group (round 11)
+  requests: Series & {
+    open: number;
+    byStatus: { pending: number; inprogress: number; done: number; canceled: number };
+    openByGroup?: { bloodGroup: string; count: number }[];
+  };
   donations: Series;
   districts: { covered: string[]; total: number };
   updatedAt: string;

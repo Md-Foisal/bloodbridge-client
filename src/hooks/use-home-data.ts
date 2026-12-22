@@ -1,10 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNow } from "@/hooks/use-now";
 import { activityText, shortAgo } from "@/lib/activity";
 import * as band from "@/lib/band";
+import * as insights from "@/lib/band-insights";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { districts } from "@/lib/geo";
 import { endpoints } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/constants";
@@ -102,11 +104,20 @@ export function useStatsBand() {
     target: band.STEP_TARGETS[key],
   });
 
+  // which groups are short; null until the server sends both per-group lists
+  const shortage =
+    s?.donors.availableByGroup && s.requests.openByGroup ? insights.shortages(s.donors.availableByGroup, s.requests.openByGroup) : null;
+
   const view = s && {
     donors: {
       value: s.donors.total,
       ...step("donors", s.donors),
       byGroup: band.donorsByGroup(s.donors.byGroup),
+      // per group: { label "O−", available, open, short, badge "Short", text "2 open · 3 donors ready" }
+      shortage,
+      // "O− is short right now" / "All groups covered"
+      shortageHint: shortage ? insights.shortageHint(shortage) : null,
+      milestone: insights.nextMilestone(s.donors.total, DONORS),
     },
     requests: {
       value: s.requests.total,
@@ -119,6 +130,7 @@ export function useStatsBand() {
       note: band.peopleHelped(s.donations.total),
       ...step("donations", s.donations),
       breakdown: band.donationBreakdown(s.donations),
+      milestone: insights.nextMilestone(s.donations.total, DONATIONS),
     },
     reach: {
       value: s.districts.covered.length,
@@ -130,8 +142,55 @@ export function useStatsBand() {
     updated: band.updatedLabel(s.updatedAt, now),
     // changes from this refresh share one key, so each "+N" floats once
     changeKey: seen?.at ?? 0,
+    // the "Share impact" card: always the six-month donations line, whatever the range switch shows
+    share: insights.shareCard({
+      siteName: SITE_NAME,
+      siteUrl: SITE_URL,
+      donors: s.donors.total,
+      requests: s.requests.total,
+      donations: s.donations.total,
+      covered: s.districts.covered.length,
+      regionSize: districts.length,
+      line: s.donations.monthly.map((m) => ({ label: band.pointLabel(m.month), value: m.count })),
+      lineLabel: "Donations, last 6 months",
+      now: now ?? Date.parse(s.updatedAt),
+    }),
   };
-  return { ...query, view, range, setRange, ranges: band.BAND_RANGES };
+  const celebrate = useMilestoneCelebration(s ? { donors: s.donors.total, donations: s.donations.total } : null);
+  return { ...query, view, range, setRange, ranges: band.BAND_RANGES, celebrate };
+}
+
+const DONORS = { one: "donor", many: "donors" };
+const DONATIONS = { one: "donation", many: "donations" };
+
+// a milestone passed since this browser's last visit: { key: "donors", text: "Milestone reached: 100 donors" }, once.
+// the first visit only remembers where things stand. dismiss() clears it after the pulse
+function useMilestoneCelebration(values: { donors: number; donations: number } | null) {
+  const [shown, setShown] = useState<{ key: "donors" | "donations"; reached: number; text: string } | null>(null);
+  const donors = values?.donors;
+  const donations = values?.donations;
+  useEffect(() => {
+    if (donors === undefined || donations === undefined) return;
+    let seen: insights.SeenMilestones | null = null;
+    try {
+      seen = insights.parseSeen(window.localStorage.getItem(insights.MILESTONE_STORAGE_KEY));
+    } catch {
+      return; // storage blocked: no celebration, nothing breaks
+    }
+    const d = insights.milestoneSinceLastVisit("donors", donors, seen, DONORS);
+    const g = insights.milestoneSinceLastVisit("donations", donations, d.seen, DONATIONS);
+    try {
+      window.localStorage.setItem(insights.MILESTONE_STORAGE_KEY, JSON.stringify(g.seen));
+    } catch {
+      // private mode: fine, it just may show again next time
+    }
+    const hit = d.reached ? { key: "donors" as const, reached: d.reached, text: d.text! } : g.reached ? { key: "donations" as const, reached: g.reached, text: g.text! } : null;
+    if (!hit) return;
+    // after this effect, not inside it
+    const id = window.setTimeout(() => setShown(hit), 0);
+    return () => window.clearTimeout(id);
+  }, [donors, donations]);
+  return { milestone: shown, dismiss: () => setShown(null) };
 }
 
 // a step's click on the home page: scroll to its section and put focus there.
