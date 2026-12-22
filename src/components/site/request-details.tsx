@@ -12,13 +12,13 @@ import StatusBadge from "@/components/shared/status-badge";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
+import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import { cn } from "@/lib/utils";
 
 interface Viewer {
@@ -30,11 +30,13 @@ interface Viewer {
 
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3.5">
-      <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border text-muted-foreground">{icon}</div>
+    <div className="flex gap-3.5 bg-card p-5">
+      <div aria-hidden className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border text-muted-foreground">
+        {icon}
+      </div>
       <div className="min-w-0">
-        <dt className="eyebrow">{label}</dt>
-        <dd className="mt-0.5 font-medium break-words">{children}</dd>
+        <dt className="eyebrow text-[0.75rem]">{label}</dt>
+        <dd className="mt-1 leading-snug font-semibold break-words">{children}</dd>
       </div>
     </div>
   );
@@ -62,7 +64,7 @@ function StatusLine({ status }: { status: string }) {
               i === at && "bg-primary",
             )}
           />
-          <span className={cn("eyebrow", i === at && "text-foreground")}>{step.label}</span>
+          <span className={cn("eyebrow text-[0.75rem]", i === at && "text-foreground")}>{step.label}</span>
         </li>
       ))}
     </ol>
@@ -115,7 +117,7 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
   const canDonate = r.status === "pending" && !isOwner && viewer.status === "active";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href="/donation-requests">
@@ -124,96 +126,101 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
         </Button>
         <ShareRequest request={r} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-start justify-between gap-4">
-            <div className="space-y-3">
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <article className="overflow-hidden rounded-xl border bg-card lg:col-span-2">
+          <header className="flex items-start justify-between gap-5 p-5 sm:p-7">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={r.status} />
                 <UrgencyBadge urgency={r.urgency} />
               </div>
-              <h1 className="heading-section">Blood needed for {r.recipientName}</h1>
+              <h1 className="heading-section mt-4">Blood needed for {r.recipientName}</h1>
             </div>
             <div
               aria-label={`Blood group ${r.bloodGroup}`}
-              className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold tracking-tight text-primary-foreground"
+              className="flex size-[4.5rem] shrink-0 items-center justify-center rounded-full bg-primary text-[1.625rem] font-bold tracking-tight text-primary-foreground"
             >
               {r.bloodGroup.replace("-", "−")}
             </div>
-          </CardHeader>
-          <CardContent className="space-y-8">
-            <dl className="grid gap-6 sm:grid-cols-2">
-              <Row icon={<Building2 className="size-4" aria-hidden />} label="Hospital">
-                {r.hospitalName}
-              </Row>
-              <Row icon={<MapPin className="size-4" aria-hidden />} label="Address">
-                {r.fullAddress}
-                <p className="text-sm font-normal text-muted-foreground">
-                  {r.recipientUpazila}, {r.recipientDistrict}
-                </p>
-              </Row>
-              <Row icon={<CalendarDays className="size-4" aria-hidden />} label="Donation date">
-                {formatDate(r.donationDate)}
-              </Row>
-              <Row icon={<Clock className="size-4" aria-hidden />} label="Donation time">
-                {formatTime(r.donationTime)}
-                {(r.status === "pending" || r.status === "inprogress") && (
-                  <Countdown date={r.donationDate} time={r.donationTime} className="mt-0.5 flex font-normal text-muted-foreground" />
-                )}
-              </Row>
-            </dl>
+          </header>
+          <dl className="grid gap-px border-y bg-border sm:grid-cols-2">
+            <Row icon={<Building2 className="size-4" />} label="Hospital">
+              {r.hospitalName}
+            </Row>
+            <Row icon={<MapPin className="size-4" />} label="Address">
+              {r.fullAddress}
+              <p className="mt-0.5 text-sm font-normal text-muted-foreground">
+                {r.recipientUpazila}, {r.recipientDistrict}
+              </p>
+            </Row>
+            <Row icon={<CalendarDays className="size-4" />} label="Donation date">
+              <span className="tabular-nums">{formatDate(r.donationDate)}</span>
+            </Row>
+            <Row icon={<Clock className="size-4" />} label="Donation time">
+              <span className="tabular-nums">{formatTime(r.donationTime)}</span>
+              {(r.status === "pending" || r.status === "inprogress") && (
+                <Countdown date={r.donationDate} time={r.donationTime} className="mt-0.5 flex font-normal text-muted-foreground" />
+              )}
+            </Row>
+          </dl>
+          <div className="space-y-8 p-5 sm:p-7">
             <div className="border-l-2 border-primary pl-5">
-              <h2 className="eyebrow">Message from the requester</h2>
-              <p className="mt-2 leading-relaxed whitespace-pre-line">{r.requestMessage}</p>
+              <h2 className="eyebrow text-[0.75rem]">Message from the requester</h2>
+              <p className="mt-2 max-w-prose leading-relaxed whitespace-pre-line">{r.requestMessage}</p>
             </div>
             <StatusLine status={r.status} />
-          </CardContent>
-        </Card>
+          </div>
+        </article>
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <h2 className="heading-card">Requested by</h2>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-5">
-                <Row icon={<UserRound className="size-4" aria-hidden />} label="Name">
-                  {r.requesterName}
-                </Row>
-                <Row icon={<Mail className="size-4" aria-hidden />} label="Email">
-                  {r.requesterEmail}
-                </Row>
-              </dl>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="space-y-4">
-              {r.status === "pending" ? (
-                <>
-                  <p className="text-muted-foreground">
-                    {isOwner
-                      ? "This is your own request. It stays here until a donor confirms."
-                      : viewer.status !== "active"
-                        ? "Your account is blocked, so you can't confirm a donation right now."
-                        : "Can you reach the hospital on time? Confirm and the requester will see your name and email."}
+        <aside className="space-y-5">
+          <section aria-labelledby="donate-title" className="rounded-xl border bg-card p-5 sm:p-6">
+            {r.status === "pending" ? (
+              <>
+                <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+                  Can you give?
+                </h2>
+                <p className="mt-1.5 text-[0.9375rem] leading-normal text-muted-foreground">
+                  {isOwner
+                    ? "This is your own request. It stays here until a donor confirms."
+                    : viewer.status !== "active"
+                      ? "Your account is blocked, so you can't confirm a donation right now."
+                      : "Can you reach the hospital on time? Confirm and the requester will see your name and email."}
+                </p>
+                <Button className="mt-5 w-full" size="lg" disabled={!canDonate} onClick={() => setOpen(true)}>
+                  <HeartHandshake /> Donate
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+                  A donor has already responded
+                </h2>
+                {r.donor && (
+                  <p className="mt-1.5 text-[0.9375rem] leading-normal break-words text-muted-foreground">
+                    {r.donor.name} ({r.donor.email})
                   </p>
-                  <Button className="w-full" size="lg" disabled={!canDonate} onClick={() => setOpen(true)}>
-                    <HeartHandshake /> Donate
-                  </Button>
-                </>
-              ) : (
-                <div className="space-y-2">
-                  <p className="heading-card text-lg">A donor has already responded</p>
-                  {r.donor && (
-                    <p className="text-muted-foreground">
-                      {r.donor.name} ({r.donor.email})
-                    </p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                )}
+              </>
+            )}
+          </section>
+          <section aria-labelledby="requester-title" className="rounded-xl border bg-card">
+            <h2 id="requester-title" className="px-5 pt-5 text-[1.0625rem] leading-snug font-semibold tracking-tight sm:px-6 sm:pt-6">
+              Requested by
+            </h2>
+            <dl className="mt-2 px-5 pb-3 sm:px-6">
+              <div className="flex items-center gap-3 border-b py-3">
+                <UserRound className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <dt className="sr-only">Name</dt>
+                <dd className="min-w-0 font-semibold break-words">{r.requesterName}</dd>
+              </div>
+              <div className="flex items-center gap-3 py-3">
+                <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <dt className="sr-only">Email</dt>
+                <dd className="min-w-0 break-all text-muted-foreground">{r.requesterEmail}</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -231,13 +238,17 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
               donate.mutate();
             }}
           >
-            <div className="grid gap-2">
-              <Label htmlFor="donorName">Donor name</Label>
-              <Input id="donorName" value={viewer.name} readOnly className="bg-muted" />
+            <div className="grid gap-0.5 border-b pb-2">
+              <Label htmlFor="donorName" className={fieldLabel}>
+                Donor name
+              </Label>
+              <Input id="donorName" value={viewer.name} readOnly className={cn(readOnlyField, "h-8")} />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="donorEmail">Donor email</Label>
-              <Input id="donorEmail" value={viewer.email} readOnly className="bg-muted" />
+            <div className="grid gap-0.5">
+              <Label htmlFor="donorEmail" className={fieldLabel}>
+                Donor email
+              </Label>
+              <Input id="donorEmail" value={viewer.email} readOnly className={cn(readOnlyField, "h-8 truncate")} />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={donate.isPending}>
