@@ -19,4 +19,4 @@ export async function connectMongo() {
   }
 }
 
-export const db = mongoClient.db(process.env.DB_NAME || "blood-donation");
+export const db = mongoClient.db(process.env.DB_NAME || "blood_donation");
