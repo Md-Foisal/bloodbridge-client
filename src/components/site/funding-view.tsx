@@ -10,7 +10,6 @@ import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
 import TableSkeleton from "@/components/shared/table-skeleton";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -77,7 +76,7 @@ export default function FundingView() {
   const percent = month !== undefined ? Math.min(100, Math.round((month / MONTHLY_FUNDING_GOAL) * 100)) : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {result && (
         <div role="status" className={cn("flex items-start gap-3 rounded-xl border p-4", result.tone)}>
           <result.icon className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -91,74 +90,83 @@ export default function FundingView() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <Card className="lg:min-w-72">
-          <CardContent className="flex items-center gap-4">
-            <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <HandCoins className="size-5" aria-hidden />
-            </div>
-            <div>
-              <p className="eyebrow">Total raised</p>
-              <p className="mt-0.5 text-3xl leading-none font-semibold tracking-tight">{total !== undefined ? formatTaka(total) : "…"}</p>
-            </div>
-          </CardContent>
-        </Card>
-        {month !== undefined && (
-          <Card className="flex-1">
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="eyebrow">{monthName} goal</p>
+      {/* the total, this month's goal and the one action, in one frame split by hairlines */}
+      <section aria-label="Funding so far" className="overflow-hidden rounded-xl border bg-border">
+        <div className="grid gap-px md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]">
+          <div className="bg-card p-5 sm:p-6">
+            <p className="eyebrow text-[0.75rem]">Total raised</p>
+            <p className="mt-3 text-[2.125rem] leading-none font-semibold tracking-tight tabular-nums">{total !== undefined ? formatTaka(total) : "…"}</p>
+            <p className="mt-2.5 text-sm text-muted-foreground tabular-nums">
+              {query.data ? `From ${query.data.meta.total.toLocaleString()} ${query.data.meta.total === 1 ? "gift" : "gifts"}` : "All time"}
+            </p>
+          </div>
+          <div className="bg-card p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="eyebrow text-[0.75rem]">{monthName} goal</p>
+              {month !== undefined && (
                 <p className="text-sm text-muted-foreground tabular-nums">
-                  <span className="font-semibold text-foreground">{formatTaka(month)}</span> of {formatTaka(MONTHLY_FUNDING_GOAL)}
+                  <span className="font-semibold text-foreground">{formatTaka(month)}</span> of {formatTaka(MONTHLY_FUNDING_GOAL)} this month
                 </p>
-              </div>
-              <Progress
-                value={percent}
-                aria-label={`${percent}% of this month's goal`}
-                className="h-2 [&>[data-slot=progress-indicator]]:bg-foreground"
-              />
-              <p className="text-sm text-muted-foreground">
-                {percent >= 100 ? "This month's costs are covered. Thank you." : `${percent}% of this month's hosting and upkeep is covered.`}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-        <Button size="lg" onClick={() => setOpen(true)}>
-          <HandCoins /> Give fund
-        </Button>
-      </div>
-
-      {query.isPending ? (
-        <TableSkeleton rows={6} cols={4} />
-      ) : query.isError ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyState icon={<HandCoins className="size-5" />} title="No funds yet" description="Be the first one to support the platform." />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-12">#</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Funding date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((f, i) => (
-                <TableRow key={f._id}>
-                  <TableCell className="text-muted-foreground">{(page - 1) * 10 + i + 1}</TableCell>
-                  <TableCell className="font-semibold">{f.name}</TableCell>
-                  <TableCell className="tabular-nums">{formatTaka(f.amount)}</TableCell>
-                  <TableCell>{formatDate(f.paidAt ?? f.createdAt)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              )}
+            </div>
+            <Progress value={percent} aria-label={`${percent}% of this month's goal`} className="mt-4 h-2" />
+            <p className="mt-3 text-sm text-muted-foreground">
+              {month === undefined
+                ? "Loading this month's total."
+                : percent >= 100
+                  ? "This month's costs are covered. Thank you."
+                  : `${percent}% of this month's hosting and upkeep is covered.`}
+            </p>
+          </div>
+          <div className="flex items-center bg-card p-5 sm:p-6">
+            <Button size="lg" onClick={() => setOpen(true)} className="w-full md:w-auto">
+              <HandCoins /> Give fund
+            </Button>
+          </div>
         </div>
-      )}
-      <PaginationBar meta={query.data?.meta} onPage={setPage} />
+      </section>
+
+      <section aria-labelledby="gifts-title" className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex items-baseline justify-between gap-4 border-b px-5 py-4">
+          <h2 id="gifts-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+            Every gift
+          </h2>
+          <p className="text-sm text-muted-foreground">Newest first</p>
+        </div>
+        {query.isPending ? (
+          <TableSkeleton rows={6} cols={4} className="rounded-none border-0" />
+        ) : query.isError ? (
+          <div className="p-4">
+            <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+          </div>
+        ) : rows.length === 0 ? (
+          <EmptyState className="rounded-none border-0" icon={<HandCoins />} title="No funds yet" description="Be the first one to support the platform." />
+        ) : (
+          <div className={cn("overflow-x-auto", query.isPlaceholderData && "opacity-60 transition-opacity")}>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="w-14">#</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Funding date</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((f, i) => (
+                  <TableRow key={f._id}>
+                    <TableCell className="text-muted-foreground tabular-nums">{(page - 1) * 10 + i + 1}</TableCell>
+                    <TableCell className="font-semibold">{f.name}</TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">{formatDate(f.paidAt ?? f.createdAt)}</TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">{formatTaka(f.amount)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
+      </section>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -169,8 +177,15 @@ export default function FundingView() {
           <form onSubmit={pay} className="grid gap-4">
             <div className="grid grid-cols-4 gap-2">
               {PRESETS.map((p) => (
-                <Button key={p} type="button" variant={Number(amount) === p ? "default" : "outline"} onClick={() => setAmount(String(p))}>
-                  ৳{p}
+                <Button
+                  key={p}
+                  type="button"
+                  variant="outline"
+                  aria-pressed={Number(amount) === p}
+                  onClick={() => setAmount(String(p))}
+                  className={cn("px-0 tabular-nums", Number(amount) === p ? "bg-foreground text-background" : "border-input")}
+                >
+                  {formatTaka(p)}
                 </Button>
               ))}
             </div>
