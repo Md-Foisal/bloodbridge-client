@@ -17,11 +17,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/use-current-user";
+import { EligibilityCard } from "./eligibility-card";
 import { endpoints, errorMessage } from "@/lib/api";
 import { initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
 
-type Values = { name: string; image: string; bloodGroup: string; districtId: string; upazilaId: string };
+type Values = { name: string; image: string; bloodGroup: string; districtId: string; upazilaId: string; lastDonatedAt: string };
 
 const toValues = (me: Me): Values => ({
   name: me.name,
@@ -29,13 +30,21 @@ const toValues = (me: Me): Values => ({
   bloodGroup: me.bloodGroup ?? "",
   districtId: me.districtId ?? "",
   upazilaId: me.upazilaId ?? "",
+  lastDonatedAt: me.lastDonatedAt ?? "",
 });
+
+const today = () => new Date().toLocaleDateString("en-CA");
 
 export default function ProfileForm() {
   const me = useMe();
   if (me.isPending) return <Skeleton className="h-[520px] max-w-3xl rounded-xl" />;
   if (me.isError) return <ErrorState message={errorMessage(me.error)} onRetry={() => me.refetch()} />;
-  return <ProfileCard me={me.data} />;
+  return (
+    <div className="grid max-w-3xl gap-6">
+      <EligibilityCard me={me.data} />
+      <ProfileCard me={me.data} />
+    </div>
+  );
 }
 
 function ProfileCard({ me }: { me: Me }) {
@@ -57,6 +66,7 @@ function ProfileCard({ me }: { me: Me }) {
     if (values.name.trim().length < 2) return toast.error("Please enter your name");
     if (!values.bloodGroup) return toast.error("Please pick your blood group");
     if (!values.districtId || !values.upazilaId) return toast.error("Please pick your district and upazila");
+    if (values.lastDonatedAt && values.lastDonatedAt > today()) return toast.error("The last donation date can't be in the future");
     setSaving(true);
     try {
       const res = await endpoints.updateMe({
@@ -65,6 +75,7 @@ function ProfileCard({ me }: { me: Me }) {
         bloodGroup: values.bloodGroup as Me["bloodGroup"],
         districtId: values.districtId,
         upazilaId: values.upazilaId,
+        lastDonatedAt: values.lastDonatedAt || null,
       });
       qc.setQueryData(["me"], res.data);
       setValues(toValues(res.data));
@@ -80,7 +91,7 @@ function ProfileCard({ me }: { me: Me }) {
   }
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardHeader>
         <div className="flex items-center gap-4">
           <Avatar className="size-16">
@@ -138,6 +149,21 @@ function ProfileCard({ me }: { me: Me }) {
               disabled={!editing}
               onChange={(v) => set(v)}
             />
+            <div className="grid gap-2">
+              <Label htmlFor="lastDonatedAt">Last donation date (optional)</Label>
+              <Input
+                id="lastDonatedAt"
+                type="date"
+                max={today()}
+                value={values.lastDonatedAt}
+                onChange={(e) => set({ lastDonatedAt: e.target.value })}
+              />
+              {editing && values.lastDonatedAt && (
+                <button type="button" className="justify-self-start text-sm text-muted-foreground underline underline-offset-4" onClick={() => set({ lastDonatedAt: "" })}>
+                  Clear the date
+                </button>
+              )}
+            </div>
           </fieldset>
           {editing && (
             <div>
