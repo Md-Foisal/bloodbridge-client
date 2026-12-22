@@ -20,6 +20,9 @@ interface Props {
 
 const RINGS = [50, 100];
 
+// room above and below the map, in map units, where cut-off rings fade out
+const EDGE = 24;
+
 // timing of the three lines, in seconds. the panel next to the map uses the same numbers
 export const LINE_START = 0.15;
 export const LINE_GAP = 0.32;
@@ -81,9 +84,20 @@ export default function DotMap({ region, focusId, openIds = [], openCounts, dono
   const notedOpen = noted ? (openCounts?.[noted.id] ?? (openIds.includes(noted.id) ? 1 : 0)) : 0;
   const notedDonors = noted ? donorCounts?.[noted.id] : undefined;
 
+  // rings around a place near the edge stop inside the map and fade out there,
+  // so they never run over the panel under the map or the text above it
+  const fade = (EDGE / (view.height + 2 * EDGE)) * 100;
+  const edgeFade = `linear-gradient(to bottom, transparent 0, #000 ${fade}%, #000 ${100 - fade}%, transparent 100%)`;
+
   return (
     <div className="relative">
-    <svg viewBox={`0 0 ${view.width} ${view.height}`} role="img" aria-label={label} className="block h-auto w-full overflow-visible">
+    <svg
+      viewBox={`0 ${-EDGE} ${view.width} ${view.height + 2 * EDGE}`}
+      role="img"
+      aria-label={label}
+      className="block h-auto w-full overflow-hidden"
+      style={{ maskImage: edgeFade, WebkitMaskImage: edgeFade }}
+    >
       <g aria-hidden>
         {lats.map((lat) => {
           const y = view.project(lat, bounds.minLon).y;
@@ -274,7 +288,7 @@ export default function DotMap({ region, focusId, openIds = [], openCounts, dono
           className="pointer-events-none absolute z-10 -translate-y-full rounded-lg border bg-popover px-2.5 py-1.5 text-[0.8125rem] leading-tight font-medium whitespace-nowrap text-popover-foreground shadow-md"
           style={{
             // a little higher over the picked place, so its own name stays readable
-            top: `calc(${(notedAt.y / view.height) * 100}% - ${noted.id === focus.id ? 30 : 14}px)`,
+            top: `calc(${((notedAt.y + EDGE) / (view.height + 2 * EDGE)) * 100}% - ${noted.id === focus.id ? 30 : 14}px)`,
             ...(notedAt.x > view.width / 2
               ? { right: `calc(${(1 - notedAt.x / view.width) * 100}% - 14px)` }
               : { left: `calc(${(notedAt.x / view.width) * 100}% - 14px)` }),
