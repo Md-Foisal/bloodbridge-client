@@ -1,6 +1,7 @@
 import type { StatsBand } from "./band";
 import type {
   ActivityEvent,
+  VolunteerOverview,
   AppNotification,
   DistrictCoverage,
   DashboardStats,
@@ -182,6 +183,7 @@ export const endpoints = {
   // admin + volunteer
   allRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number; search?: string }) =>
     api<Paged<DonationRequest>>("/requests", { query: q, auth: true }),
+  volunteerStats: () => api<One<VolunteerOverview>>("/stats/volunteer", { auth: true }),
   dashboardStats: () => api<One<DashboardStats> | DashboardStats>("/stats/dashboard", { auth: true }),
 
   // admin

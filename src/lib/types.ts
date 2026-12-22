@@ -108,6 +108,19 @@ export interface DashboardStats {
   weekly: { week: string; count: number }[];
   monthly: { month: string; count: number }[];
   bloodGroups: { bloodGroup: BloodGroup; count: number }[];
+  // busiest of the last 14 days and the average per day (round 12)
+  peakDay?: { date: string; count: number };
+  averagePerDay?: number;
+}
+
+// GET /stats/volunteer: what a volunteer can act on today
+export interface VolunteerOverview {
+  // open now and critical, or due today or tomorrow; critical first, then soonest (up to 5)
+  needsToday: { total: number; requests: DonationRequest[] };
+  // requests this volunteer moved to in progress, done or canceled (newest first, up to 5)
+  handled: { total: number; done: number; thisMonth: number; recent: DonationRequest[] };
+  // every open request, soonest first (up to 6)
+  queue: { total: number; requests: DonationRequest[] };
 }
 
 export interface PublicStats {
