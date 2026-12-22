@@ -83,7 +83,7 @@ function loadImage(src: string) {
     img.onload = () => resolve(img.naturalWidth > 0 && img.naturalHeight > 0 ? img : null);
     img.onerror = () => resolve(null);
     // photos from other hosts send no cors header, so they go through the app's own image route
-    img.src = /^https?:\/\//.test(src) ? `/_next/image?url=${encodeURIComponent(src)}&w=256&q=80` : src;
+    img.src = /^https?:\/\//.test(src) ? `/_next/image?url=${encodeURIComponent(src)}&w=256&q=75` : src;
   });
 }
 
