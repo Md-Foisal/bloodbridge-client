@@ -21,6 +21,8 @@ export interface ActivityItem extends ActivityEvent {
   id: string;
   text: string;
   ago: string;
+  // arrived on a refresh after the first load, so it can slide in once
+  isNew: boolean;
 }
 
 // "Blood needed now": all 8 groups, always in the same order, even if the server skips one
@@ -37,6 +39,8 @@ export function useBloodNeed() {
         const row = rows.find((r) => r.bloodGroup === g);
         return {
           bloodGroup: g,
+          readyCount: row?.readyCount,
+          openAgo: row?.openAgo,
           openCount: row?.openCount ?? 0,
           criticalCount: row?.criticalCount ?? 0,
           urgentCount: row?.urgentCount ?? 0,
@@ -57,13 +61,25 @@ export function useActivity(limit = 6) {
     refetchInterval: 60_000,
     staleTime: 30_000,
   });
-  const items: ActivityItem[] | undefined = query.data?.map((e, i) => ({
-    ...e,
-    id: `${e.at}-${e.type}-${i}`,
-    text: activityText(e),
-    ago: now === null ? "" : shortAgo(e.at, now),
-  }));
-  return { ...query, data: items };
+  // an id that stays the same when the list shifts down, so only real arrivals count as new
+  const idOf = (e: ActivityEvent) => `${e.at}-${e.type}-${activityText(e)}`;
+  const ids = query.data?.map(idOf).join("|");
+  // the ids from the load before this one; the first load marks nothing as new
+  const [seen, setSeen] = useState<{ ids: string | undefined; before: Set<string> | null }>({ ids: undefined, before: null });
+  if (ids !== undefined && ids !== seen.ids) {
+    setSeen({ ids, before: seen.ids === undefined ? null : new Set(seen.ids.split("|")) });
+  }
+  const items: ActivityItem[] | undefined = query.data?.map((e) => {
+    const id = idOf(e);
+    return {
+      ...e,
+      id,
+      text: activityText(e),
+      ago: now === null ? "" : shortAgo(e.at, now),
+      isNew: Boolean(seen.before && seen.ids === ids && !seen.before.has(id)),
+    };
+  });
+  return { ...query, data: items, seeAllHref: "/donation-requests" };
 }
 
 // the stats band under the hero: the four numbers plus every sentence around them, ready to print.

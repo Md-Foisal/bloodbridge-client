@@ -177,6 +177,9 @@ export interface GroupNeedRow {
   // critical 3, urgent 2, normal 1
   score: number;
   level: NeedLevel;
+  // round 13: donors ready to give today (same count as the band) and the open count 24 hours ago
+  readyCount?: number;
+  openAgo?: number;
 }
 
 export type ActivityType = "request_posted" | "donation_done" | "donor_joined";
