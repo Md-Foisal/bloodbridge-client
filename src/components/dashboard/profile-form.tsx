@@ -2,25 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, X } from "lucide-react";
+import { Loader2, Lock, Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import AvatarUpload from "@/components/forms/avatar-upload";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import LocationSelect from "@/components/forms/location-select";
-import ErrorState from "@/components/shared/error-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardDescription, CardAction } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useMe } from "@/hooks/use-current-user";
-import { EligibilityCard } from "./eligibility-card";
 import { endpoints, errorMessage } from "@/lib/api";
-import { initials } from "@/lib/format";
+import { formatDate, initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
+import { fieldLabel as label, fieldTransition as field, readOnlyField as asText } from "@/components/shared/field-look";
+import { cn } from "@/lib/utils";
 
 type Values = { name: string; image: string; bloodGroup: string; districtId: string; upazilaId: string; lastDonatedAt: string };
 
@@ -35,19 +31,11 @@ const toValues = (me: Me): Values => ({
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
-export default function ProfileForm() {
-  const me = useMe();
-  if (me.isPending) return <Skeleton className="h-[520px] max-w-3xl rounded-xl" />;
-  if (me.isError) return <ErrorState message={errorMessage(me.error)} onRetry={() => me.refetch()} />;
-  return (
-    <div className="grid max-w-3xl gap-6">
-      <EligibilityCard me={me.data} />
-      <ProfileCard me={me.data} />
-    </div>
-  );
-}
-
-function ProfileCard({ me }: { me: Me }) {
+// one field per hairline row: the label on the left, the value on the right. the inputs are the same
+// in both states: read only they read as text, in edit mode the border and the fill come back
+const row = "grid gap-0.5 border-b px-5 py-2.5 sm:py-2 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center sm:gap-6 sm:px-6";
+// the doc's profile form: read only at first, Edit on top, Save while editing, the email never changes
+export default function ProfileForm({ me, className }: { me: Me; className?: string }) {
   const qc = useQueryClient();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -90,90 +78,117 @@ function ProfileCard({ me }: { me: Me }) {
     }
   }
 
+  const look = cn(field, !editing && asText);
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-4">
-          <Avatar className="size-16">
-            <AvatarImage src={values.image || undefined} alt={me.name} className="object-cover" />
-            <AvatarFallback>{initials(me.name)}</AvatarFallback>
-          </Avatar>
-          <div className="space-y-1">
-            <h2 className="heading-card">{me.name}</h2>
-            <CardDescription className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="capitalize">
-                {me.role}
-              </Badge>
-              <Badge variant={me.status === "active" ? "outline" : "destructive"} className="capitalize">
-                {me.status}
-              </Badge>
-            </CardDescription>
-          </div>
+    <section aria-labelledby="details-title" className={cn("overflow-hidden rounded-xl border bg-card", className)}>
+      <header className="flex items-center gap-4 border-b px-5 py-4 sm:px-6">
+        <Avatar className="size-11">
+          <AvatarImage src={values.image || undefined} alt={me.name} className="object-cover" />
+          <AvatarFallback>{initials(me.name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <h2 id="details-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+            Personal details
+          </h2>
+          <p className="mt-0.5 text-sm leading-normal text-muted-foreground" aria-live="polite">
+            {editing ? "Change what you need, then save." : "Read only. Press Edit to change them."}
+          </p>
         </div>
-        <CardAction>
-          {editing ? (
-            <Button variant="ghost" size="sm" onClick={cancel} disabled={saving}>
-              <X /> Cancel
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-              <Pencil /> Edit
-            </Button>
-          )}
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={save} className="grid gap-5">
-          {editing && (
-            <div className="grid gap-2">
-              <Label>Profile photo</Label>
-              <AvatarUpload value={values.image} onChange={(image) => set({ image })} onUploadingChange={setUploading} />
+        {editing ? (
+          <Button variant="ghost" size="sm" onClick={cancel} disabled={saving}>
+            <X /> Cancel
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+            <Pencil /> Edit
+          </Button>
+        )}
+      </header>
+      <form id="profile-form" onSubmit={save} className="scroll-mt-24" data-editing={editing || undefined}>
+        {editing && (
+          <div className={cn(row, "animate-in fade-in duration-200 motion-reduce:animate-none")}>
+            <Label className={label}>Profile photo</Label>
+            <AvatarUpload value={values.image} onChange={(image) => set({ image })} onUploadingChange={setUploading} />
+          </div>
+        )}
+        <fieldset disabled={!editing} className="min-w-0">
+          <div className={row}>
+            <Label htmlFor="name" className={label}>
+              Name
+            </Label>
+            <Input id="name" autoComplete="name" value={values.name} onChange={(e) => set({ name: e.target.value })} className={look} />
+          </div>
+          <div className={row}>
+            <Label htmlFor="email" className={label}>
+              Email
+            </Label>
+            {/* email is never editable */}
+            <div className="min-w-0">
+              <Input id="email" value={me.email} readOnly disabled className={cn(asText, "truncate", editing && "text-muted-foreground")} />
+              {editing && (
+                <p className="-mt-1 mb-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground animate-in fade-in duration-200 motion-reduce:animate-none">
+                  <Lock className="size-3" aria-hidden /> Your email can&apos;t be changed
+                </p>
+              )}
             </div>
-          )}
-          <fieldset disabled={!editing} className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" value={values.name} onChange={(e) => set({ name: e.target.value })} />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              {/* email is never editable */}
-              <Input id="email" value={me.email} readOnly disabled className="bg-muted" />
-            </div>
-            <BloodGroupSelect value={values.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} disabled={!editing} />
-            <div className="hidden sm:block" />
-            <LocationSelect
-              idPrefix="profile"
-              districtId={values.districtId}
-              upazilaId={values.upazilaId}
-              disabled={!editing}
-              onChange={(v) => set(v)}
-            />
-            <div className="grid gap-2">
-              <Label htmlFor="lastDonatedAt">Last donation date (optional)</Label>
-              <Input
-                id="lastDonatedAt"
-                type="date"
-                max={today()}
-                value={values.lastDonatedAt}
-                onChange={(e) => set({ lastDonatedAt: e.target.value })}
-              />
+          </div>
+          <BloodGroupSelect
+            value={values.bloodGroup}
+            onChange={(bloodGroup) => set({ bloodGroup })}
+            disabled={!editing}
+            className={row}
+            labelClassName={label}
+            triggerClassName={look}
+          />
+          <LocationSelect
+            idPrefix="profile"
+            districtId={values.districtId}
+            upazilaId={values.upazilaId}
+            disabled={!editing}
+            onChange={(v) => set(v)}
+            className={row}
+            labelClassName={label}
+            triggerClassName={look}
+          />
+          <div className={cn(row, "border-b-0")}>
+            <Label htmlFor="lastDonatedAt" className={label}>
+              Last donation
+            </Label>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="relative min-w-0 flex-1">
+                <Input
+                  id="lastDonatedAt"
+                  type="date"
+                  max={today()}
+                  value={values.lastDonatedAt}
+                  onChange={(e) => set({ lastDonatedAt: e.target.value })}
+                  // read only, the browser's own date format gives way to the one the rest of the site uses
+                  className={cn(look, "scroll-mt-24", !editing && "text-transparent disabled:[-webkit-text-fill-color:transparent] [&::-webkit-calendar-picker-indicator]:hidden")}
+                />
+                {!editing && (
+                  <span aria-hidden className={cn("pointer-events-none absolute inset-0 flex items-center font-medium", !values.lastDonatedAt && "font-normal text-muted-foreground")}>
+                    {values.lastDonatedAt ? formatDate(values.lastDonatedAt) : "Not set"}
+                  </span>
+                )}
+              </div>
               {editing && values.lastDonatedAt && (
-                <button type="button" className="justify-self-start text-sm text-muted-foreground underline underline-offset-4" onClick={() => set({ lastDonatedAt: "" })}>
+                <button type="button" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => set({ lastDonatedAt: "" })}>
                   Clear the date
                 </button>
               )}
             </div>
-          </fieldset>
-          {editing && (
-            <div>
-              <Button type="submit" disabled={saving || uploading}>
-                {saving && <Loader2 className="animate-spin" />} Save
-              </Button>
-            </div>
-          )}
-        </form>
-      </CardContent>
-    </Card>
+          </div>
+        </fieldset>
+        {editing && (
+          <div className="flex items-center gap-3 border-t bg-muted/40 px-5 py-4 animate-in fade-in duration-200 motion-reduce:animate-none sm:px-6">
+            <Button type="submit" disabled={saving || uploading}>
+              {saving && <Loader2 className="animate-spin" />} Save
+            </Button>
+            <p className="text-sm text-muted-foreground">{uploading ? "Wait for the photo to finish uploading." : "The form goes back to read only after saving."}</p>
+          </div>
+        )}
+      </form>
+    </section>
   );
 }

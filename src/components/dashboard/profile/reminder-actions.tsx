@@ -13,14 +13,14 @@ export default function ReminderActions({ me, className }: { me: Me; className?:
   if (e.eligible || !me.nextEligibleAt) return null;
   const date = me.nextEligibleAt;
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-1 gap-y-2", className)} role="group" aria-label="Add a reminder for that day">
       <Button asChild variant="outline" size="sm">
-        <a href={googleCalendarUrl(date)} target="_blank" rel="noopener noreferrer">
-          <CalendarPlus /> Add to Google Calendar
+        <a href={googleCalendarUrl(date)} target="_blank" rel="noopener noreferrer" aria-label="Add to Google Calendar">
+          <CalendarPlus /> Add reminder
         </a>
       </Button>
-      <Button variant="outline" size="sm" onClick={() => downloadIcs(date)}>
-        <Download /> Download .ics
+      <Button variant="ghost" size="sm" onClick={() => downloadIcs(date)} aria-label="Download .ics file">
+        <Download /> .ics file
       </Button>
     </div>
   );

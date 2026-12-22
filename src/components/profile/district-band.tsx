@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { region } from "@/components/home/map/current";
+import MiniMap from "@/components/home/map/mini-map";
+import { cn } from "@/lib/utils";
+
+// the region as dots with the user's own district ringed
+export default function DistrictBand({
+  districtId,
+  district,
+  upazila,
+  className,
+}: {
+  districtId: string | null;
+  district: string | null;
+  upazila: string | null;
+  className?: string;
+}) {
+  return (
+    <section aria-labelledby="district-title" className={cn("flex items-center gap-5 rounded-xl border bg-card p-5 sm:p-6", className)}>
+      <MiniMap region={region} hit={districtId ?? undefined} dot={9} className="w-24 shrink-0" />
+      <div className="min-w-0">
+        <p className="eyebrow text-[0.75rem]">Your area</p>
+        <h2 id="district-title" className="mt-1.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
+          {district ? [upazila, district].filter(Boolean).join(", ") : "No district set"}
+        </h2>
+        <p className="mt-1 text-sm leading-normal text-muted-foreground">
+          {district
+            ? `Each dot is one ${region.unit.one}. Requesters who search in ${district} see you first.`
+            : "Set your district so requesters nearby can find you."}
+        </p>
+        <Link href="/donation-requests" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
+          Open requests <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+    </section>
+  );
+}
