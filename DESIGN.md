@@ -163,3 +163,34 @@ The profile has no page title. It opens with the person, in `profile/profile-hea
 - Avatar: 8rem (6rem on phones), half over the cover edge, a 4px ring in the card colour, the blood group as a red badge on its lower right.
 - Then the name as the page `h1`, one muted line (role, place, member since), the availability chip, and the stat line with the numbers in ink.
 - Actions: "Edit profile" (outline) and "Download card" (primary), right of the avatar on wide screens, full width under the stats on phones. "Edit profile" opens the details form in edit mode and scrolls to it; the form keeps its own "Edit" and "Save".
+
+## Home round 5
+
+Order: hero with the quick search and the map, numbers, blood needed now with the feed, how a request moves, open requests,
+the quiz, compatibility, stories, questions, contact. Sections still alternate page and card colour; questions and contact
+share the page colour because one leads into the other.
+
+- **Wiring**: `home/live-sections.tsx` is the only file that calls the data hooks (`use-home-data`, `use-quick-search`,
+  `use-donate-quiz`). `NeedBand`, `ActivityFeed`, `QuizCard` and `QuickSearch` take plain props. The quiz, stories and
+  questions are loaded with `next/dynamic` from there: the html comes with the page, the script in its own file.
+- **Quick search** (`quick-search.tsx`): a card under the two hero buttons, the same `BloodGroupSelect` and
+  `LocationSelect` as the forms, 12px eyebrow labels, an outline Search button. Red stays on "Join as a donor".
+- **Numbers** (`count-up.tsx`): count up once in 1.1s when first seen. The server, screen readers and reduced motion get
+  the final number.
+- **Map**: a place with an open request breathes one thin red ring (`need-ring` in `globals.css`, 2.8s, starts at 55%
+  opacity, css only). The ring around the picked place glides to the next one in 0.5s, the old lines fade while the new ones
+  draw (0.6s each). Pointing at a dot, or tapping it, shows one small note: name, open requests, and donors only when the
+  page has that number. The note is for pointers; the select and the panel under the map say the same for keyboards and
+  screen readers. The tour (6s a stop) waits while the pointer or focus is on the map, while the tab is hidden and while the
+  map is off screen. "Stop moving the map" turns into "Move the map again". No new colours and no new labels.
+- **Need tile** (`need-band.tsx`): eight equal tiles, 2 columns on phones, 4 from `sm`. The group at 28px, the level as a
+  word plus one to three bars. Critical is the only red one (border, word, bars); high and normal are ink. Each tile is a
+  link to the requests of that group.
+- **Feed** (`activity-feed.tsx`): hairline rows, a red dot for a new request and an ink ring for a donor, the time on the
+  right in muted ink. Never a name.
+- **Quiz** (`quiz-card.tsx`): one question at a time on a page-colour panel, two equal outline buttons, progress dots (done
+  in ink, current a short red bar). Focus moves to the next question or the result. The result gets the one red button only
+  when the answer is yes.
+- **Stories** (`stories.tsx`): one story at a time on a scroll-snap track, so a swipe works without a library. Arrows, dots
+  and the arrow keys; it never moves by itself. Portraits are placeholders.
+- **Questions** (`faq.tsx`): the radix accordion, hairline rows, a plus in a 32px ring that fills with ink and turns when open.
