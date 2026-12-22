@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Eye, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Eye, ListChecks, Pencil, Trash2, X } from "lucide-react";
 import ConfirmDialog from "@/components/shared/confirm-dialog";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import StatusBadge, { BloodBadge } from "@/components/shared/status-badge";
@@ -22,16 +22,17 @@ import { useRequestActions } from "@/hooks/use-request-actions";
 import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/constants";
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 // owner: done / cancel while in progress, edit, delete. admin: same on every request and any status.
 // volunteer: can only change the status
 export type TableMode = "owner" | "admin" | "volunteer";
 
-function IconAction({ label, children, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+function IconAction({ label, children, className, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} {...props}>
+        <Button variant="ghost" size="icon-sm" aria-label={label} className={cn("text-muted-foreground hover:text-foreground", className)} {...props}>
           {children}
         </Button>
       </TooltipTrigger>
@@ -40,17 +41,18 @@ function IconAction({ label, children, ...props }: React.ComponentProps<typeof B
   );
 }
 
-export default function RequestTable({ requests, mode }: { requests: DonationRequest[]; mode: TableMode }) {
+// framed: the table draws its own card. the list pages turn it off and put the toolbar and the pages in the same frame
+export default function RequestTable({ requests, mode, framed = true }: { requests: DonationRequest[]; mode: TableMode; framed?: boolean }) {
   const { setStatus, remove } = useRequestActions();
   const [toDelete, setToDelete] = useState<DonationRequest | null>(null);
   const showRequester = mode !== "owner";
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border">
+      <div className={framed ? "overflow-x-auto rounded-xl border bg-card" : "overflow-x-auto"}>
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50">
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead>Recipient</TableHead>
               <TableHead>Location</TableHead>
               <TableHead>Date &amp; time</TableHead>
@@ -62,44 +64,48 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
           </TableHeader>
           <TableBody>
             {requests.map((r) => {
+              const open = r.status === "pending" || r.status === "inprogress";
               const busy = (setStatus.isPending && setStatus.variables?.id === r._id) || (remove.isPending && remove.variables === r._id);
               return (
                 <TableRow key={r._id}>
                   <TableCell>
-                    <p className="max-w-32 truncate font-medium">{r.recipientName}</p>
+                    <p className="max-w-36 truncate font-semibold">{r.recipientName}</p>
                     {showRequester && (
-                      <p className="max-w-32 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
+                      <p className="max-w-36 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
                         by {r.requesterName}
                       </p>
-                    )}
-                    {(r.status === "pending" || r.status === "inprogress") && (
-                      <UrgencyBadge urgency={r.urgency} hideNormal className="mt-1 h-5 px-2 text-xs" />
                     )}
                   </TableCell>
                   <TableCell>
                     <p className="whitespace-nowrap">{r.recipientUpazila}</p>
                     <p className="text-sm whitespace-nowrap text-muted-foreground">{r.recipientDistrict}</p>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="tabular-nums">
                     <p className="whitespace-nowrap">{formatDate(r.donationDate)}</p>
                     <p className="text-sm whitespace-nowrap text-muted-foreground">{formatTime(r.donationTime)}</p>
                   </TableCell>
                   <TableCell>
-                    <BloodBadge group={r.bloodGroup} />
+                    <BloodBadge group={r.bloodGroup} variant="quiet" />
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={r.status} />
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge status={r.status} />
+                      {/* how soon it is needed only matters while the request is open */}
+                      {open && <UrgencyBadge urgency={r.urgency} hideNormal className="h-5 px-2 text-[0.6875rem]" />}
+                    </div>
                   </TableCell>
                   <TableCell>
                     {r.donor && r.status !== "pending" ? (
                       <>
-                        <p className="max-w-32 truncate">{r.donor.name}</p>
-                        <p className="max-w-32 truncate text-sm text-muted-foreground" title={r.donor.email}>
+                        <p className="max-w-36 truncate">{r.donor.name}</p>
+                        <p className="max-w-36 truncate text-sm text-muted-foreground" title={r.donor.email}>
                           {r.donor.email}
                         </p>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">-</span>
+                      <span className="text-muted-foreground" aria-label="No donor yet">
+                        –
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -107,29 +113,31 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                       {mode === "owner" && r.status === "inprogress" && (
                         <>
                           <Button
-                            size="sm"
+                            size="icon-sm"
                             variant="outline"
                             disabled={busy}
                             aria-label="Done"
                             title="Mark as done"
                             onClick={() => setStatus.mutate({ id: r._id, status: "done" })}
                           >
-                            <Check /> <span className="hidden 2xl:inline">Done</span>
+                            <Check />
                           </Button>
                           <Button
-                            size="sm"
+                            size="icon-sm"
                             variant="outline"
                             disabled={busy}
                             aria-label="Cancel"
+                            className="mr-1"
                             title="Cancel this request"
                             onClick={() => setStatus.mutate({ id: r._id, status: "canceled" })}
                           >
-                            <X /> <span className="hidden 2xl:inline">Cancel</span>
+                            <X />
                           </Button>
                         </>
                       )}
                       {mode !== "owner" && (
                         <StatusMenu
+                          compact={mode === "admin"}
                           value={r.status}
                           disabled={busy}
                           onChange={(status) => setStatus.mutate({ id: r._id, status })}
@@ -142,7 +150,7 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                               <Pencil />
                             </Link>
                           </IconAction>
-                          <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="text-destructive">
+                          <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20">
                             <Trash2 />
                           </IconAction>
                         </>
@@ -174,15 +182,22 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
   );
 }
 
-function StatusMenu({ value, onChange, disabled }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean }) {
+// the volunteer's only action gets its word, the admin's row has four actions so it is an icon there
+function StatusMenu({ value, onChange, disabled, compact }: { value: RequestStatus; onChange: (s: RequestStatus) => void; disabled?: boolean; compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled} aria-label="Update status" title="Update status">
-          <span className="hidden 2xl:inline">Status</span> <MoreHorizontal />
-        </Button>
+        {compact ? (
+          <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Update status" title="Update status" className="text-muted-foreground hover:text-foreground">
+            <ListChecks />
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" disabled={disabled} aria-label="Update status" title="Update status" className="mr-1">
+            Status <ChevronDown />
+          </Button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-44">
         <DropdownMenuLabel>Set status</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => v !== value && onChange(v as RequestStatus)}>

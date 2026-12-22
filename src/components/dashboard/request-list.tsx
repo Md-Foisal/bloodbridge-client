@@ -38,19 +38,22 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
 
   const rows = query.data?.data ?? [];
 
+  const filtered = Boolean(status || urgency || term);
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    // the table toolbar, the table and the pages share one frame
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex flex-col gap-2.5 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
         {scope === "all" && (
           <form
-            className="relative w-full sm:max-w-xs"
+            className="relative w-full sm:w-72"
             onSubmit={(e) => {
               e.preventDefault();
               setTerm(search.trim());
               setPage(1);
             }}
           >
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -78,24 +81,38 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
             setPage(1);
           }}
         />
-        {query.data && <p className="text-sm text-muted-foreground sm:ml-auto">{query.data.meta.total} requests</p>}
+        {query.data && (
+          <p className="px-1 text-sm text-muted-foreground tabular-nums sm:ml-auto" aria-live="polite">
+            <span className="font-semibold text-foreground">{query.data.meta.total.toLocaleString()}</span>{" "}
+            {query.data.meta.total === 1 ? "request" : "requests"}
+          </p>
+        )}
       </div>
       {query.isPending ? (
-        <TableSkeleton rows={6} cols={7} />
+        <TableSkeleton rows={6} cols={7} className="rounded-none border-0" />
       ) : query.isError ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+        <div className="p-4">
+          <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+        </div>
       ) : rows.length === 0 ? (
         <EmptyState
+          className="rounded-none border-0"
           title={
-            status && !urgency
+            status && !urgency && !term
               ? `No ${STATUS_LABEL[status as keyof typeof STATUS_LABEL].toLowerCase()} requests`
-              : status || urgency
+              : filtered
                 ? "No requests match these filters"
                 : "No donation requests yet"
           }
-          description={scope === "mine" ? "Requests you create will show up here." : "When someone posts a request it will show up here."}
+          description={
+            filtered
+              ? "Try another status, urgency or search."
+              : scope === "mine"
+                ? "Requests you create will show up here."
+                : "When someone posts a request it will show up here."
+          }
           action={
-            scope === "mine" && !status && !urgency ? (
+            scope === "mine" && !filtered ? (
               <Button asChild size="sm">
                 <Link href="/dashboard/create-donation-request">
                   <PlusCircle /> Create request
@@ -106,10 +123,10 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
         />
       ) : (
         <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-          <RequestTable requests={rows} mode={mode} />
+          <RequestTable requests={rows} mode={mode} framed={false} />
         </div>
       )}
-      <PaginationBar meta={query.data?.meta} onPage={setPage} />
+      <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
     </div>
   );
 }
