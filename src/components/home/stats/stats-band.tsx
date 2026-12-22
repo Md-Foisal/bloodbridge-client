@@ -11,6 +11,7 @@ import BandPopover from "./band-popover";
 import CoverageMap from "./coverage-map";
 import LiveNumber from "./live-number";
 import RangeSwitch from "./range-switch";
+import ShareImpact from "./share-impact";
 import Sparkline, { type SparkPoint } from "./sparkline";
 import type { BandData, BandStepKey, BandView } from "./use-band-data";
 
@@ -28,6 +29,8 @@ const TRAVEL_DELAY = [0, 3.5, 7.8];
 const TURN_DELAY = 7;
 // the turn at the end of the first row on phones: the hairline runs on and bends down to the next row
 const TURN = "M0 14H4a6 6 0 0 1 6 6V28";
+// how long "Milestone reached" stays before the bar goes back to the next one
+const CHEER_MS = 7200;
 
 // where a step's link points: along to a page, down to a section, or back up to the map
 const STEP_ARROW: Record<BandStepKey, LucideIcon> = { donors: ArrowRight, requests: ArrowRight, donations: ArrowDown, reach: ArrowUp };
@@ -59,19 +62,25 @@ interface StepProps {
   popover?: React.ReactNode;
   // false when only the four totals are known: the lines under them take no room then
   roomy: boolean;
+  // the hairline under the step: how far along to the next round number
+  milestone?: { label: string; pct: number } | null;
+  // "Milestone reached: 100 donors", while it is being celebrated
+  cheer?: string | null;
 }
 
 // one step of the flow: its icon on the rail, the number, the trend and one sentence.
 // all four are built here, so they are the same size and line up.
 // the whole step is one link, laid over it; the name (the breakdown) and the sparkline sit above the link
-function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, change, changeKey, target, goTo, trend, note, aside, popover, roomy }: StepProps) {
+function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, change, changeKey, target, goTo, trend, note, aside, popover, roomy, milestone, cheer }: StepProps) {
   const last = index === 3;
   const Arrow = STEP_ARROW[step];
 
   return (
-    <li className="group/step flex min-w-0 flex-col">
+    // four rows shared by the whole line of steps (subgrid): rail, numbers, sentence, milestone. so each kind of
+    // line sits level across the band, however the words wrap
+    <li className="group/step isolate row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid">
       {/* the rail: this step's icon, then a hairline that runs to the next one */}
-      <div aria-hidden className="flex h-9 items-center">
+      <div aria-hidden className={cn("flex h-9 items-center", index > 1 && "max-lg:mt-10")}>
         <span className="grid size-9 shrink-0 place-items-center rounded-full border border-foreground/30 bg-card text-foreground transition-colors duration-200 group-has-[[data-step-link]:hover]/step:border-foreground motion-reduce:transition-none">
           <Icon className="size-4" strokeWidth={1.75} />
         </span>
@@ -95,19 +104,21 @@ function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, chan
         )}
       </div>
 
-      <div className="relative isolate mt-4 flex flex-1 flex-col pr-4 sm:pr-6">
-        <Link
-          href={target.href}
-          aria-label={target.label}
-          data-step-link
-          onClick={(e) => goTo(step, e)}
-          className="peer absolute -inset-y-2 right-3 -left-2 z-[1] rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:-left-3"
-        />
-        {/* the tint under a step the pointer is on */}
-        <span
-          aria-hidden
-          className="absolute -inset-y-2 right-3 -left-2 -z-10 rounded-xl bg-accent opacity-0 transition-opacity duration-200 peer-hover:opacity-60 motion-reduce:transition-none sm:right-4 sm:-left-3"
-        />
+      {/* the link and its tint lie over the three rows under the rail */}
+      <Link
+        href={target.href}
+        aria-label={target.label}
+        data-step-link
+        onClick={(e) => goTo(step, e)}
+        className="peer relative z-[1] col-start-1 row-start-2 row-end-5 mt-2 -mb-2 mr-3 -ml-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-4 sm:-ml-3"
+      />
+      {/* the tint under a step the pointer is on */}
+      <span
+        aria-hidden
+        className="-z-10 col-start-1 row-start-2 row-end-5 mt-2 -mb-2 mr-3 -ml-2 rounded-xl bg-accent opacity-0 transition-opacity duration-200 peer-hover:opacity-60 motion-reduce:transition-none sm:mr-4 sm:-ml-3"
+      />
+
+      <div className="col-start-1 row-start-2 mt-4 flex min-w-0 flex-col pr-4 sm:pr-6">
         <div className="flex items-end justify-between gap-3 py-1.5 sm:justify-start sm:gap-6">
           <div className="flex min-w-0 flex-col">
             {popover ? (
@@ -128,7 +139,7 @@ function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, chan
             ) : (
               <span className="eyebrow">{name}</span>
             )}
-            <span className="mt-2 flex items-baseline gap-1 text-4xl leading-none font-semibold tracking-tight text-foreground">
+            <span className={cn("mt-2 flex w-fit items-baseline gap-1 text-4xl leading-none font-semibold tracking-tight text-foreground", cheer && "band-cheer")}>
               {loading ? (
                 <Skeleton className="h-9 w-20" />
               ) : typeof value === "number" ? (
@@ -170,8 +181,25 @@ function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, chan
         {(roomy || trend) && (
           <div className="mt-3 flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">{trend}</div>
         )}
-        {(roomy || note) && <p className="mt-auto min-h-6 pt-2 text-sm text-foreground">{note}</p>}
       </div>
+      {(roomy || note) && <p className="col-start-1 row-start-3 min-h-8 min-w-0 pt-2 pr-4 text-sm text-foreground sm:pr-6">{note}</p>}
+      {milestone && (
+        <div data-band-milestone className="col-start-1 row-start-4 flex min-w-0 flex-col gap-1.5 pt-3 pr-4 sm:pr-6">
+          <span aria-hidden className="block h-0.5 max-w-44 overflow-hidden rounded-full bg-border">
+            <span
+              className="block h-full rounded-full bg-success transition-[width] duration-700 ease-out motion-reduce:transition-none"
+              style={{ width: `${cheer ? 100 : Math.round(milestone.pct * 100)}%` }}
+            />
+          </span>
+          {cheer ? (
+            <span key="cheer" className="band-swap text-[0.8125rem] leading-snug font-medium text-success">
+              {cheer}
+            </span>
+          ) : (
+            <span className="text-[0.8125rem] leading-snug text-balance text-muted-foreground">{milestone.label}</span>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -212,9 +240,25 @@ function Trend({ points, growth, compare, label, series, delay }: TrendProps) {
 // the band under the hero. it reads as one flow: donors, the requests they answer, the donations that
 // came of them, and how far across the country it reaches. plain props in, so any data can be shown
 export default function StatsBand({ data, regionSize, unit }: { data: BandData; regionSize: number; unit: string }) {
-  const { view, basics, loading, range, ranges, setRange, goTo } = data;
+  const { view, basics, loading, range, ranges, setRange, goTo, celebrate } = data;
   const rangeLabel = ranges.find((r) => r.value === range)?.label ?? "";
-  const [bandRef, onScreen] = useOnScreen();
+  const [bandRef, onScreen, seen] = useOnScreen();
+  const story = `From donor to ${unit.replace(/s$/, "")}`;
+  // a milestone waits until the band has been on screen, plays once, and is then put away
+  const cheer = seen ? celebrate.milestone : null;
+  const cheerKey = cheer ? `${cheer.key}-${cheer.reached}` : null;
+  const dismiss = useRef(celebrate.dismiss);
+  useEffect(() => {
+    dismiss.current = celebrate.dismiss;
+  });
+  useEffect(() => {
+    if (!cheerKey) return;
+    const id = window.setTimeout(() => dismiss.current(), CHEER_MS);
+    return () => window.clearTimeout(id);
+  }, [cheerKey]);
+  const shortage = view?.donors.shortage;
+  const hint = view?.donors.shortageHint;
+  const most = Math.max(1, ...(shortage ?? []).flatMap((g) => [g.available, g.open]));
   const key = view?.changeKey;
   const missing = view?.reach.missing ?? [];
   const covered = view ? regionSize - missing.length : basics?.covered;
@@ -228,16 +272,23 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
       <div className="wrap py-8 md:py-10">
         {/* on phones the switch takes its own row under the title */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="eyebrow mr-auto">From donor to {unit.replace(/s$/, "")}</p>
+          <p className="eyebrow mr-auto">{story}</p>
           <p className="order-2 min-h-5 text-right text-[0.8125rem] text-muted-foreground sm:order-3">{view?.updated}</p>
           {view && (
-            <div className="order-3 w-full sm:order-2 sm:w-auto">
-              <RangeSwitch value={range} options={ranges} onChange={setRange} label="Time range of the trend lines" />
+            // phones: the switch and the share button share the second row
+            <div className="order-3 flex w-full items-center justify-between gap-3 sm:contents">
+              <div className="sm:order-2">
+                <RangeSwitch value={range} options={ranges} onChange={setRange} label="Time range of the trend lines" />
+              </div>
+              {view.share && <ShareImpact share={view.share} story={story} className="sm:order-4" />}
             </div>
           )}
         </div>
+        <span role="status" className="sr-only">
+          {cheer?.text}
+        </span>
 
-        <ol className="mt-7 grid grid-cols-2 gap-y-10 lg:grid-cols-4">
+        <ol className="mt-7 grid grid-cols-2 lg:grid-cols-4">
           <Step
             index={0}
             step="donors"
@@ -252,30 +303,82 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
             loading={loading}
             roomy={roomy}
             trend={view && <Trend points={view.donors.points} growth={view.donors.growth} compare={view.donors.compare} label={`New donors, ${rangeLabel.toLowerCase()}`} series={range} delay={0} />}
-            note={view && groups > 0 && (groups === 8 ? "Across all 8 blood groups" : `Across ${groups} of 8 blood groups`)}
+            milestone={view?.donors.milestone}
+            cheer={cheer?.key === "donors" ? cheer.text : null}
+            note={
+              hint ? (
+                // red ink only when a group is short: red means blood is needed
+                <span data-band-short={hint.short} className={cn("inline-flex items-baseline gap-2", hint.short ? "text-primary" : "text-muted-foreground")}>
+                  {hint.short && <span aria-hidden className="size-1.5 shrink-0 -translate-y-0.5 rounded-full bg-primary" />}
+                  {hint.text}
+                </span>
+              ) : (
+                view && groups > 0 && (groups === 8 ? "Across all 8 blood groups" : `Across ${groups} of 8 blood groups`)
+              )
+            }
             popover={
               view && (
                 <>
                   <PopoverTitle className="heading-card text-base">Donors by blood group</PopoverTitle>
-                  <ul className="grid grid-cols-8 gap-1.5">
-                    {view.donors.byGroup.map((g) => (
-                      <li key={g.bloodGroup} className="flex flex-col items-center gap-1">
-                        <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
-                          {formatCount(g.count)}
+                  {shortage ? (
+                    <>
+                      <p aria-hidden className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-1 w-3 rounded-full bg-foreground/80" />
+                          Donors ready
                         </span>
-                        <span aria-hidden className="flex h-14 w-full items-end rounded-sm bg-muted">
-                          <span
-                            className="w-full rounded-sm bg-foreground/80"
-                            style={{ height: g.count ? `${Math.max(6, g.share * 100)}%` : 0 }}
-                          />
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-1 w-3 rounded-full bg-muted-foreground/45" />
+                          Open requests
                         </span>
-                        <span aria-hidden className="text-xs font-semibold">
-                          {g.bloodGroup.replace("-", "−")}
-                        </span>
-                        <span className="sr-only">{g.text}</span>
-                      </li>
-                    ))}
-                  </ul>
+                      </p>
+                      <ul className="flex flex-col gap-2">
+                        {shortage.map((g) => (
+                          <li key={g.bloodGroup} data-band-group={g.short ? "short" : "covered"} className="grid grid-cols-[1.75rem_1fr_auto_2.25rem] items-center gap-x-2.5">
+                            <span aria-hidden className="text-xs font-semibold">
+                              {g.label}
+                            </span>
+                            {/* two thin bars on one scale: donors ready above, open requests below */}
+                            <span aria-hidden className="flex flex-col gap-0.5">
+                              <span className="h-1 rounded-full bg-foreground/80" style={{ width: g.available ? `${Math.max(3, (g.available / most) * 100)}%` : 0 }} />
+                              <span className="h-1 rounded-full bg-muted-foreground/45" style={{ width: g.open ? `${Math.max(3, (g.open / most) * 100)}%` : 0 }} />
+                            </span>
+                            <span aria-hidden className="text-right text-xs tabular-nums">
+                              <span className="font-semibold">{formatCount(g.available)}</span>
+                              <span className="text-muted-foreground"> · {formatCount(g.open)}</span>
+                            </span>
+                            <span aria-hidden className="text-right text-[0.6875rem] leading-none font-semibold text-primary">
+                              {g.badge}
+                            </span>
+                            <span className="sr-only">
+                              {g.label}: {g.text}
+                              {g.badge && `, ${g.badge.toLowerCase()}`}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <ul className="grid grid-cols-8 gap-1.5">
+                      {view.donors.byGroup.map((g) => (
+                        <li key={g.bloodGroup} className="flex flex-col items-center gap-1">
+                          <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+                            {formatCount(g.count)}
+                          </span>
+                          <span aria-hidden className="flex h-14 w-full items-end rounded-sm bg-muted">
+                            <span
+                              className="w-full rounded-sm bg-foreground/80"
+                              style={{ height: g.count ? `${Math.max(6, g.share * 100)}%` : 0 }}
+                            />
+                          </span>
+                          <span aria-hidden className="text-xs font-semibold">
+                            {g.bloodGroup.replace("-", "−")}
+                          </span>
+                          <span className="sr-only">{g.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </>
               )
             }
@@ -354,6 +457,8 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
                 <Trend points={view.donations.points} growth={view.donations.growth} compare={view.donations.compare} label={`Donations completed, ${rangeLabel.toLowerCase()}`} series={range} delay={0.16} />
               )
             }
+            milestone={view?.donations.milestone}
+            cheer={cheer?.key === "donations" ? cheer.text : null}
             note={view?.donations.note}
             popover={
               view && (
@@ -436,12 +541,17 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
 function useOnScreen() {
   const ref = useRef<HTMLElement>(null);
   const [on, setOn] = useState(false);
+  // stays true once the band has been seen
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const seen = new IntersectionObserver(([entry]) => setOn(entry.isIntersecting));
-    seen.observe(el);
-    return () => seen.disconnect();
+    const watch = new IntersectionObserver(([entry]) => {
+      setOn(entry.isIntersecting);
+      if (entry.isIntersecting) setSeen(true);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
   }, []);
-  return [ref, on] as const;
+  return [ref, on, seen] as const;
 }

@@ -528,3 +528,32 @@
     animation: none;
   }
 }
+
+/* stats band round 11 */
+/* a milestone reached: one soft green ring opens around the number and fades, once */
+.band-cheer {
+  position: relative;
+}
+.band-cheer::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.75rem;
+  border-radius: 0.875rem;
+  pointer-events: none;
+  animation: band-cheer 1.2s ease-out 1.2s forwards;
+}
+@keyframes band-cheer {
+  0% {
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-cheer::after {
+    animation: none;
+  }
+}
