@@ -48,9 +48,9 @@ function FieldError({ msg }: { msg?: string }) {
   return msg ? <p className="text-sm text-destructive">{msg}</p> : null;
 }
 
-export default function RegisterForm() {
+export default function RegisterForm({ initialBloodGroup = "" }: { initialBloodGroup?: string }) {
   const router = useRouter();
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState({ ...empty, bloodGroup: initialBloodGroup });
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
