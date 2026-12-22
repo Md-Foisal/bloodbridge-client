@@ -2,14 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useDonateQuiz } from "@/hooks/use-donate-quiz";
-import { useActivity, useBloodNeed } from "@/hooks/use-home-data";
 import { useHeroLive } from "@/hooks/use-hero-live";
 import { useQuickSearch } from "@/hooks/use-quick-search";
 import { QUIZ_NOTE } from "@/lib/quiz";
-import ActivityFeed from "./activity-feed";
 import { useHeroGroup } from "./hero-group";
 import { DonorFaces, LiveLine } from "./hero-live";
-import NeedBand from "./need-band";
+import NeedNowSection from "./need/need-now";
 import QuickSearch from "./quick-search";
 import Reveal from "./reveal";
 import { SITE_NAME } from "@/lib/site";
@@ -47,33 +45,9 @@ export function HeroDonors() {
   return <DonorFaces donors={live.donors} faces={live.faces} />;
 }
 
+// round 13: the cards, the "who can give" panel and the feed live in ./need
 export function NeedNow() {
-  const need = useBloodNeed();
-  const activity = useActivity();
-  const critical = need.data?.filter((g) => g.level === "critical").length ?? 0;
-
-  return (
-    <Section labelledBy="need-title">
-      <SectionHeading id="need-title" title="Blood needed now">
-        The level for each group comes from the requests that are open at this moment, with urgent ones counted
-        heavier. Pick a group to see its requests.
-      </SectionHeading>
-      <div className="mt-10 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
-        <Reveal className="flex flex-col">
-          <NeedBand groups={need.data} loading={need.isPending} failed={need.isError} />
-          <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
-            {need.data &&
-              (critical
-                ? `${critical} of 8 groups ${critical === 1 ? "is" : "are"} at a critical level. More bars mean more need.`
-                : "No group is at a critical level right now. More bars mean more need.")}
-          </p>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <ActivityFeed events={activity.data} loading={activity.isPending} failed={activity.isError} />
-        </Reveal>
-      </div>
-    </Section>
-  );
+  return <NeedNowSection />;
 }
 
 export function DonateQuiz() {

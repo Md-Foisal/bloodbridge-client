@@ -573,3 +573,10 @@
   stroke-linejoin: round;
 }
 /* end site round 12 · public */
+
+/* round 13 · need */
+/* the "Just now" list on wide screens: while there is more below, its last lines fade out */
+.need-feed[data-more="true"] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.75rem), transparent);
+}
+/* end round 13 · need */
