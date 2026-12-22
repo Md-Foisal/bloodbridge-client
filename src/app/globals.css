@@ -218,8 +218,29 @@
   }
 }
 
+/* home map: the slow ring on a place with an open request */
+@keyframes need-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%, 100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.need-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  animation: need-ring 2.8s ease-out infinite;
+}
+
 /* things that fade in on scroll must be visible when motion is turned off */
 @media (prefers-reduced-motion: reduce) {
+  .need-ring {
+    display: none;
+  }
   .reveal {
     opacity: 1 !important;
     transform: none !important;

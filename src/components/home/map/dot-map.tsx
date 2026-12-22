@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { findPoint, makeProjection, nearestTo, type Region } from "./region";
 
 interface Props {
@@ -9,6 +9,12 @@ interface Props {
   focusId: string;
   // ids of the places that have an open request right now
   openIds?: string[];
+  // open requests per place id, for the small note that shows on hover or tap
+  openCounts?: Record<string, number>;
+  // donors per place id. left out of the note when the page does not have it
+  donorCounts?: Record<string, number>;
+  // false stops the looping rings, for example while the map is off screen
+  moving?: boolean;
   onPick?: (id: string) => void;
 }
 
@@ -17,7 +23,13 @@ const RINGS = [50, 100];
 // timing of the three lines, in seconds. the panel next to the map uses the same numbers
 export const LINE_START = 0.15;
 export const LINE_GAP = 0.32;
-export const LINE_DRAW = 0.5;
+export const LINE_DRAW = 0.6;
+
+// the note stays this long after a tap, where there is no pointer to leave the dot
+const NOTE_MS = 2600;
+const DRAW_EASE = [0.45, 0, 0.2, 1] as const;
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const noop = () => () => {};
 
@@ -34,10 +46,19 @@ function degreeLabel(value: number, positive: string, negative: string) {
 
 // the region drawn only from its places: one dot each, no borders.
 // the picked place gets distance rings and lines to its three nearest places
-export default function DotMap({ region, focusId, openIds = [], onPick }: Props) {
+export default function DotMap({ region, focusId, openIds = [], openCounts, donorCounts, moving = true, onPick }: Props) {
   const reduce = useReducedMotion();
   const hydrated = useHydrated();
   const live = hydrated && !reduce;
+  const [note, setNote] = useState<{ id: string; byTap: boolean } | null>(null);
+
+  // a note opened by a tap closes by itself
+  useEffect(() => {
+    if (!note?.byTap) return;
+    const timer = window.setTimeout(() => setNote(null), NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [note]);
+
   const view = makeProjection(region.points);
   const { bounds } = view;
   const focus = findPoint(region, focusId) ?? region.points[0];
@@ -55,7 +76,13 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
     near.map((n) => `${n.point.name} ${Math.round(n.km)} km away`).join(", ") +
     ".";
 
+  const noted = note ? findPoint(region, note.id) : undefined;
+  const notedAt = noted ? view.project(noted.lat, noted.lon) : null;
+  const notedOpen = noted ? (openCounts?.[noted.id] ?? (openIds.includes(noted.id) ? 1 : 0)) : 0;
+  const notedDonors = noted ? donorCounts?.[noted.id] : undefined;
+
   return (
+    <div className="relative">
     <svg viewBox={`0 0 ${view.width} ${view.height}`} role="img" aria-label={label} className="block h-auto w-full overflow-visible">
       <g aria-hidden>
         {lats.map((lat) => {
@@ -83,11 +110,13 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
 
         {/* rings and lines are redrawn when another place is picked:
             the rings fade in, then the three lines draw out one after another */}
+        <AnimatePresence initial={false}>
         <motion.g
           key={live ? focus.id : "still"}
           className="reveal"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.35, ease: "easeOut" }}
         >
           {RINGS.map((km) => {
@@ -112,12 +141,13 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
                   x2={to.x}
                   y2={to.y}
                   strokeWidth={1.2}
+                  strokeLinecap="round"
                   className="stroke-foreground"
                   initial={live ? { pathLength: 0, opacity: 0 } : false}
                   animate={{ pathLength: 1, opacity: 1 }}
                   transition={{
-                    pathLength: { duration: LINE_DRAW, delay, ease: [0.22, 0.61, 0.36, 1] },
-                    opacity: { duration: 0.01, delay },
+                    pathLength: { duration: LINE_DRAW, delay, ease: DRAW_EASE },
+                    opacity: { duration: 0.12, delay },
                   }}
                 />
                 {/* a thin ring lands on each near place as its line arrives */}
@@ -136,6 +166,27 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
             );
           })}
         </motion.g>
+        </AnimatePresence>
+
+        {/* need: a soft ring breathes out from every place with an open request.
+            css only, so it costs nothing, and it is off with reduced motion */}
+        {live &&
+          region.points.map((p, i) => {
+            if (p.id === focus.id || !openIds.includes(p.id)) return null;
+            const { x, y } = view.project(p.lat, p.lon);
+            return (
+              <circle
+                key={`need-${p.id}`}
+                cx={x}
+                cy={y}
+                r={5.5}
+                fill="none"
+                strokeWidth={1.4}
+                className="need-ring pointer-events-none stroke-primary"
+                style={{ animationDelay: `${(i % 5) * -0.56}s`, animationPlayState: moving ? "running" : "paused" }}
+              />
+            );
+          })}
 
         {region.points.map((p, i) => {
           const { x, y } = view.project(p.lat, p.lon);
@@ -143,7 +194,16 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
           const open = openIds.includes(p.id);
           const offset = region.labels[p.id];
           return (
-            <g key={p.id} onClick={onPick ? () => onPick(p.id) : undefined} className={onPick ? "cursor-pointer" : undefined}>
+            <g
+              key={p.id}
+              onClick={() => {
+                onPick?.(p.id);
+                setNote((n) => (n && !n.byTap ? n : { id: p.id, byTap: true }));
+              }}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setNote({ id: p.id, byTap: false })}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setNote(null)}
+              className={onPick ? "cursor-pointer" : undefined}
+            >
               <motion.circle
                 cx={x}
                 cy={y}
@@ -169,9 +229,21 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
           );
         })}
 
-        <circle cx={here.x} cy={here.y} r={11} fill="none" strokeWidth={1.5} className="pointer-events-none stroke-primary" />
+        {/* the ring around the picked place glides to the next one */}
+        <motion.circle
+          r={11}
+          fill="none"
+          strokeWidth={1.5}
+          className="pointer-events-none stroke-primary"
+          initial={false}
+          animate={{ cx: here.x, cy: here.y }}
+          transition={{ duration: live ? 0.5 : 0, ease: DRAW_EASE }}
+        />
+        {notedAt && noted && noted.id !== focus.id && (
+          <circle cx={notedAt.x} cy={notedAt.y} r={8.5} fill="none" strokeWidth={1.2} className="pointer-events-none stroke-foreground" />
+        )}
         {/* the slow pulse: one soft ring grows out to the 50 km line and fades */}
-        {live && (
+        {live && moving && (
           <motion.circle
             key={`pulse-${focus.id}`}
             cx={here.x}
@@ -195,5 +267,32 @@ export default function DotMap({ region, focusId, openIds = [], onPick }: Props)
         </text>
       </g>
     </svg>
+      {/* pointer only. the same facts are in the panel under the map for keyboard and screen reader users */}
+      {noted && notedAt && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute z-10 -translate-y-full rounded-lg border bg-popover px-2.5 py-1.5 text-[0.8125rem] leading-tight font-medium whitespace-nowrap text-popover-foreground shadow-md"
+          style={{
+            // a little higher over the picked place, so its own name stays readable
+            top: `calc(${(notedAt.y / view.height) * 100}% - ${noted.id === focus.id ? 30 : 14}px)`,
+            ...(notedAt.x > view.width / 2
+              ? { right: `calc(${(1 - notedAt.x / view.width) * 100}% - 14px)` }
+              : { left: `calc(${(notedAt.x / view.width) * 100}% - 14px)` }),
+          }}
+        >
+          <span className="font-semibold">{noted.name}</span>
+          <span className="text-muted-foreground"> · </span>
+          <span className={notedOpen ? "text-primary" : "text-muted-foreground"}>
+            {notedOpen ? plural(notedOpen, "open request") : "no open requests"}
+          </span>
+          {notedDonors !== undefined && (
+            <>
+              <span className="text-muted-foreground"> · </span>
+              {plural(notedDonors, "donor")}
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
