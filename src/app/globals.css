@@ -557,3 +557,19 @@
     animation: none;
   }
 }
+
+/* site round 12 · public */
+/* requests page: the small map of open districts. red means need, the rest is quiet land */
+.open-map-land {
+  fill: var(--muted);
+  stroke: var(--border);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+}
+.open-map-need {
+  fill: var(--primary);
+  stroke: var(--card);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+}
+/* end site round 12 · public */

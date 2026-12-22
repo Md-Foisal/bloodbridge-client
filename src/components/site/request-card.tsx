@@ -7,7 +7,9 @@ import Countdown from "@/components/shared/countdown";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
+import type { Urgency } from "@/lib/constants";
 import type { DonationRequest } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   request: DonationRequest;
@@ -17,11 +19,26 @@ interface Props {
   headingLevel?: "h2" | "h3";
 }
 
+// the left edge says how urgent it is before anything is read: critical is a wide red edge, urgent a thinner amber one,
+// normal has none. the word is always on the card too, so the colour is never the only sign
+const EDGE: Partial<Record<Urgency, string>> = {
+  critical: "before:w-1.5 before:bg-primary",
+  urgent: "before:w-1 before:bg-warn",
+};
+
 // one pending request. the same card is used on the home page and on the requests page
 export default function RequestCard({ request: r, index = 0, region = siteRegion, headingLevel: Heading = "h2" }: Props) {
+  const edge = r.urgency ? EDGE[r.urgency] : undefined;
   return (
     <Reveal delay={(index % 4) * 0.06} className="h-full min-w-0">
-      <article className="flex h-full min-h-[19rem] flex-col rounded-xl border bg-card p-6">
+      <article
+        data-urgency={r.urgency ?? "normal"}
+        className={cn(
+          "relative flex h-full min-h-[19rem] flex-col overflow-hidden rounded-xl border bg-card p-6",
+          edge && "before:absolute before:inset-y-0 before:left-0 before:content-['']",
+          edge,
+        )}
+      >
         <div className="flex items-start gap-4">
           <div
             aria-label={`Blood group ${r.bloodGroup}`}

@@ -1,34 +1,51 @@
 "use client";
 
-import { Suspense } from "react";
 import Link from "next/link";
+import { Suspense, useRef } from "react";
 import { HeartHandshake, X } from "lucide-react";
-import BloodGroupSelect from "@/components/forms/blood-group-select";
-import EmptyState from "@/components/shared/empty-state";
+import { region } from "@/components/home/map/current";
+import { distanceKm, findPoint } from "@/components/home/map/region";
 import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { useRequestsPage } from "@/hooks/use-requests-page";
 import { errorMessage } from "@/lib/api";
-import { URGENCIES, URGENCY_LABEL } from "@/lib/constants";
+import { BLOOD_GROUPS, URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import { districts } from "@/lib/geo";
+import type { DonationRequest } from "@/lib/types";
+import Chip from "./chip";
 import RequestCard from "./request-card";
+import RequestsHeader from "./requests-header";
+// the one line to change when the real hook lands: from "@/hooks/use-requests-page"
+import { useRequestsPage, type RequestsPage } from "./requests-page-adapter";
 
-// useSearchParams needs a suspense boundary on a static page
+const pill = "h-9 rounded-full pr-3 pl-3.5 font-medium data-[size=default]:h-9";
+const picked = "border-foreground bg-foreground text-background dark:bg-foreground dark:hover:bg-foreground [&_svg]:text-background";
+const row = "grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-center sm:gap-4";
+const grid = "grid gap-5 md:grid-cols-2 lg:grid-cols-3";
+
+// the whole requests page under the site header. the hook reads the link, so it needs a suspense boundary on a static page
 export default function PendingRequests() {
   return (
-    <Suspense fallback={<ListSkeleton />}>
-      <RequestsList />
+    <Suspense
+      fallback={
+        <>
+          <RequestsHeader loading />
+          <div className="wrap py-10 md:py-14">
+            <LoadingGrid />
+          </div>
+        </>
+      }
+    >
+      <RequestsFromUrl />
     </Suspense>
   );
 }
 
-function ListSkeleton() {
+function LoadingGrid() {
   return (
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading requests">
+    <div className={grid} aria-busy="true" aria-label="Loading requests">
       {Array.from({ length: 6 }).map((_, i) => (
         <Skeleton key={i} className="h-[19rem] rounded-xl" />
       ))}
@@ -36,128 +53,233 @@ function ListSkeleton() {
   );
 }
 
-// filters, sort and page come from the address, so "Blood needed now" can link here with ?bloodGroup=O-
-function RequestsList() {
-  const { query, rows, filters, setFilter, clear, sort, setSort, sorts, setPage, strip, chips, empty } = useRequestsPage();
-  const { bloodGroup, districtId, urgency } = filters;
+function RequestsFromUrl() {
+  const page = useRequestsPage();
+  const { filters, setFilter, clear, sort, setSort, sorts, query, rows, meta, chips, lanes } = page;
+  const top = useRef<HTMLDivElement>(null);
+  const laned = lanes.critical.length > 0 && lanes.rest.length > 0;
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 sm:items-end lg:grid-cols-4">
-        <BloodGroupSelect
-          allowAny
-          value={bloodGroup}
-          onChange={(v) => setFilter("bloodGroup", v)}
-        />
-        <div className="grid gap-2">
-          <Label htmlFor="filter-district">District</Label>
-          <Select
-            value={districtId || "all"}
-            onValueChange={(v) => setFilter("districtId", v === "all" ? "" : v)}
-          >
-            <SelectTrigger id="filter-district" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-              <SelectItem value="all">Any district</SelectItem>
-              {districts.map((d) => (
-                <SelectItem key={d.id} value={d.id}>
-                  {d.name}
-                </SelectItem>
+    <>
+      <RequestsHeader strip={page.strip} openDistricts={page.openDistricts} loading={query.isPending} />
+      <div className="wrap space-y-8 py-10 md:py-14">
+        <div ref={top} className="scroll-mt-24 space-y-4">
+          <div role="group" aria-labelledby="filter-group" className={row}>
+            <p id="filter-group" className="eyebrow">
+              Blood group
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Chip on={!filters.bloodGroup} onClick={() => setFilter("bloodGroup", "")}>
+                Any
+              </Chip>
+              {BLOOD_GROUPS.map((g) => (
+                <Chip key={g} on={filters.bloodGroup === g} onClick={() => setFilter("bloodGroup", filters.bloodGroup === g ? "" : g)}>
+                  {g.replace("-", "−")}
+                </Chip>
               ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="filter-urgency">Urgency</Label>
-          <Select
-            value={urgency || "all"}
-            onValueChange={(v) => setFilter("urgency", v === "all" ? "" : v)}
-          >
-            <SelectTrigger id="filter-urgency" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Any urgency</SelectItem>
+            </div>
+          </div>
+
+          <div role="group" aria-labelledby="filter-urgency" className={row}>
+            <p id="filter-urgency" className="eyebrow">
+              Urgency
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Chip on={!filters.urgency} onClick={() => setFilter("urgency", "")}>
+                Any
+              </Chip>
               {URGENCIES.map((u) => (
-                <SelectItem key={u} value={u}>
+                <Chip key={u} on={filters.urgency === u} onClick={() => setFilter("urgency", filters.urgency === u ? "" : u)}>
+                  {u !== "normal" && (
+                    <span aria-hidden className={`size-1.5 rounded-full ${filters.urgency === u ? "bg-current" : u === "critical" ? "bg-primary" : "bg-warn"}`} />
+                  )}
                   {URGENCY_LABEL[u]}
-                </SelectItem>
+                </Chip>
               ))}
-            </SelectContent>
-          </Select>
+            </div>
+          </div>
+
+          <div className={row}>
+            <p className="eyebrow" aria-hidden>
+              Place, order
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={filters.districtId || "all"} onValueChange={(v) => setFilter("districtId", v === "all" ? "" : v)}>
+                <SelectTrigger aria-label="District" className={`${pill} ${filters.districtId ? picked : ""}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  <SelectItem value="all">Any district</SelectItem>
+                  {districts.map((d) => (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
+                <SelectTrigger aria-label="Sort by" className={pill}>
+                  <span className="font-normal text-muted-foreground">Sort</span>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {sorts.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4">
+            <p role="status" className="text-muted-foreground">
+              {meta && (
+                <>
+                  <span className="font-semibold text-foreground">{meta.total}</span> waiting for a donor
+                </>
+              )}
+            </p>
+            {chips.length > 0 && (
+              <ul aria-label="Filters in use" className="flex flex-wrap items-center gap-2">
+                {chips.map((c) => (
+                  <li key={c.key}>
+                    <button
+                      type="button"
+                      onClick={c.remove}
+                      aria-label={`Remove filter ${c.label}`}
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-muted pr-2 pl-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      {c.label}
+                      <X className="size-3.5 text-muted-foreground" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <Button variant="ghost" size="sm" onClick={clear}>
+                    Clear all
+                  </Button>
+                </li>
+              </ul>
+            )}
+          </div>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="sort-requests">Sort by</Label>
-          <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
-            <SelectTrigger id="sort-requests" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sorts.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {query.data && (
-          <p className="text-muted-foreground">
-            <span className="font-semibold text-foreground">{query.data.meta.total}</span> waiting for a donor
-            {strip && <span className="sr-only">. {strip.text}</span>}
-          </p>
+
+        {query.isPending ? (
+          <LoadingGrid />
+        ) : query.isError ? (
+          <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+        ) : rows.length === 0 ? (
+          <NoRequests page={page} />
+        ) : laned ? (
+          <div className={`space-y-10 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
+            <Lane id="lane-critical" title="Critical" note="Needed first" rows={lanes.critical} critical />
+            <Lane id="lane-rest" title="Other open requests" rows={lanes.rest} />
+          </div>
+        ) : (
+          <div className={`${grid} ${query.isPlaceholderData ? "opacity-60" : ""}`}>
+            {rows.map((r, i) => (
+              <RequestCard key={r._id} request={r} index={i} />
+            ))}
+          </div>
         )}
-        {chips.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Active filters">
-            {chips.map((c) => (
-              <li key={c.key}>
-                <button
-                  type="button"
-                  onClick={c.remove}
-                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:border-foreground"
-                  aria-label={`Remove filter ${c.label}`}
+        <PaginationBar
+          meta={meta}
+          onPage={(p) => {
+            page.setPage(p);
+            top.current?.scrollIntoView({ block: "start" });
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
+// one group of cards under a small title. the critical lane comes first when the list is in "most urgent" order
+function Lane({ id, title, note, rows, critical }: { id: string; title: string; note?: string; rows: DonationRequest[]; critical?: boolean }) {
+  return (
+    <section aria-labelledby={id}>
+      <div className="mb-5 flex items-center gap-3">
+        {critical && <span aria-hidden className="size-2.5 rounded-full bg-primary" />}
+        <h2 id={id} className="heading-card">
+          {title}
+        </h2>
+        <p className="text-muted-foreground">
+          {rows.length}
+          {note ? ` · ${note}` : ""}
+        </p>
+        <span aria-hidden className="h-px flex-1 bg-border" />
+      </div>
+      <div className={grid}>
+        {rows.map((r, i) => (
+          <RequestCard key={r._id} request={r} index={i} headingLevel="h3" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// nothing on the list: say why, show where the nearest open requests are, and offer to post one
+function NoRequests({ page }: { page: RequestsPage }) {
+  const { empty, filters, chips, clear, openDistricts } = page;
+  const here = findPoint(region, filters.districtId);
+  // the closest districts that do have an open request, when a district was picked
+  const near = here
+    ? (openDistricts ?? [])
+        .flatMap((id) => {
+          const point = findPoint(region, id);
+          return point && id !== here.id
+            ? [
+                {
+                  id,
+                  name: point.name,
+                  km: Math.round(distanceKm(here, point)),
+                },
+              ]
+            : [];
+        })
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 3)
+    : [];
+
+  return (
+    <div className="rounded-xl border border-dashed bg-card px-6 py-12 text-center sm:py-14">
+      <div aria-hidden className="mx-auto flex size-10 items-center justify-center rounded-lg border text-muted-foreground">
+        <HeartHandshake className="size-[1.125rem]" />
+      </div>
+      <h2 className="heading-card mt-4">{empty.title}</h2>
+      <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted-foreground">{empty.description}</p>
+
+      {near.length > 0 && (
+        <div className="mx-auto mt-6 max-w-md border-t pt-5">
+          <p className="eyebrow">Open requests nearby</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2">
+            {near.map((n) => (
+              <li key={n.id}>
+                <Link
+                  href={`/donation-requests?districtId=${n.id}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-sm font-medium hover:bg-muted dark:bg-input/15 dark:hover:bg-input/25"
                 >
-                  {c.label} <X className="size-3.5" aria-hidden />
-                </button>
+                  {n.name} <span className="font-normal text-muted-foreground">{n.km} km</span>
+                </Link>
               </li>
             ))}
-            {chips.length > 1 && (
-              <li>
-                <button type="button" onClick={clear} className="px-1 py-1 text-sm underline underline-offset-4">
-                  Clear all
-                </button>
-              </li>
-            )}
           </ul>
-        )}
-      </div>
-
-      {query.isPending ? (
-        <ListSkeleton />
-      ) : query.isError ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          icon={<HeartHandshake className="size-5" />}
-          title={empty.title}
-          description={empty.description}
-          action={
-            <Button asChild variant="outline" size="sm">
-              <Link href={empty.action.href}>{empty.action.label}</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <div className={`grid gap-5 md:grid-cols-2 lg:grid-cols-3 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
-          {rows.map((r, i) => (
-            <RequestCard key={r._id} request={r} index={i} />
-          ))}
         </div>
       )}
-      <PaginationBar meta={query.data?.meta} onPage={setPage} />
+
+      <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Button asChild size="lg" className="w-full sm:w-auto">
+          <Link href={empty.action.href}>{empty.action.label}</Link>
+        </Button>
+        {chips.length > 0 && (
+          <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={clear}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">Posting needs an account. You are asked to log in first.</p>
     </div>
   );
 }
