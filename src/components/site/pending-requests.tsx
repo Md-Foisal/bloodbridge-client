@@ -102,7 +102,7 @@ export default function PendingRequests() {
         <EmptyState
           icon={<HeartHandshake className="size-5" />}
           title="No pending requests right now"
-          description={bloodGroup || districtId ? "Try another blood group or district." : "Every request has found a donor. Check back later."}
+          description={bloodGroup || districtId || urgency ? "Try another blood group, district or urgency." : "Every request has found a donor. Check back later."}
         />
       ) : (
         <div className={`grid gap-5 md:grid-cols-2 lg:grid-cols-3 ${query.isPlaceholderData ? "opacity-60" : ""}`}>

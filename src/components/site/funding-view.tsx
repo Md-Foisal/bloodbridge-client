@@ -26,7 +26,7 @@ const MIN = 10;
 const MAX = 500000;
 
 const results = {
-  success: { icon: CircleCheck, title: "Payment successful", text: "Thank you! Your fund is now in the list below.", tone: "border-success/40 bg-success/10 text-success" },
+  success: { icon: CircleCheck, title: "Payment successful", text: "Thank you. Your fund is now in the list below.", tone: "border-success/40 bg-success/10 text-success" },
   failed: { icon: CircleX, title: "Payment failed", text: "Nothing was charged. Please try again or use another method.", tone: "border-destructive/40 bg-destructive/10 text-destructive" },
   cancelled: { icon: Undo2, title: "Payment cancelled", text: "You cancelled the payment, nothing was charged.", tone: "border-warn/40 bg-warn/10 text-warn" },
 } as const;
@@ -118,7 +118,7 @@ export default function FundingView() {
                 className="h-2 [&>[data-slot=progress-indicator]]:bg-foreground"
               />
               <p className="text-sm text-muted-foreground">
-                {percent >= 100 ? "This month's costs are covered. Thank you!" : `${percent}% of this month's hosting and upkeep is covered.`}
+                {percent >= 100 ? "This month's costs are covered. Thank you." : `${percent}% of this month's hosting and upkeep is covered.`}
               </p>
             </CardContent>
           </Card>
