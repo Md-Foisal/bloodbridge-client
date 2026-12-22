@@ -169,7 +169,7 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
             <Label htmlFor="hospitalName">Hospital name</Label>
             <Input
               id="hospitalName"
-              placeholder="Dhaka Medical College Hospital"
+              placeholder="e.g. Dhaka Medical College Hospital"
               value={values.hospitalName}
               onChange={(e) => set({ hospitalName: e.target.value })}
               aria-invalid={Boolean(errors.hospitalName) || undefined}
@@ -180,7 +180,7 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
             <Label htmlFor="fullAddress">Full address</Label>
             <Input
               id="fullAddress"
-              placeholder="Zahir Raihan Rd, Dhaka"
+              placeholder="e.g. Zahir Raihan Rd, Dhaka"
               value={values.fullAddress}
               onChange={(e) => set({ fullAddress: e.target.value })}
               aria-invalid={Boolean(errors.fullAddress) || undefined}
