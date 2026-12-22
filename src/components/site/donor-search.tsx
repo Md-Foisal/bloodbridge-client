@@ -19,6 +19,11 @@ import { downloadDonorsPdf } from "@/lib/pdf";
 import type { PublicDonor } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+function availabilityText(d: PublicDonor) {
+  if (d.available === false) return "Not available right now";
+  return d.eligible ? "Available now" : `Available from ${formatDate(d.nextEligibleAt)}`;
+}
+
 export default function DonorSearch() {
   const [bloodGroup, setBloodGroup] = useState("");
   const [loc, setLoc] = useState({ districtId: "", upazilaId: "" });
@@ -108,10 +113,15 @@ export default function DonorSearch() {
                         <p className="mt-0.5 flex items-center gap-1.5 truncate text-muted-foreground">
                           <MapPin className="size-4 shrink-0" aria-hidden /> {d.upazila}, {d.district}
                         </p>
-                        {d.eligible !== undefined && (
-                          <p className={cn("mt-1 flex items-center gap-1.5 text-sm", d.eligible ? "font-medium text-success" : "text-muted-foreground")}>
+                        {(d.eligible !== undefined || d.available === false) && (
+                          <p
+                            className={cn(
+                              "mt-1 flex items-center gap-1.5 text-sm",
+                              d.available !== false && d.eligible ? "font-medium text-success" : "text-muted-foreground",
+                            )}
+                          >
                             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                            {d.eligible ? "Available now" : `Available from ${formatDate(d.nextEligibleAt)}`}
+                            {availabilityText(d)}
                           </p>
                         )}
                       </div>

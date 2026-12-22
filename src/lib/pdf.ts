@@ -25,7 +25,7 @@ export async function downloadDonorsPdf(donors: PublicDonor[], filters: { bloodG
       d.bloodGroup,
       d.upazila,
       d.district,
-      d.eligible === false ? `From ${formatDate(d.nextEligibleAt)}` : "Now",
+      d.available === false ? "Not right now" : d.eligible === false ? `From ${formatDate(d.nextEligibleAt)}` : "Now",
     ]),
     headStyles: { fillColor: [185, 28, 28] },
     styles: { fontSize: 10 },
