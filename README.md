@@ -75,6 +75,7 @@ There are three demo accounts, one each for admin, volunteer and donor. The logi
 - Country outline and rivers: Natural Earth, 1:10m (public domain). Made with Natural Earth.
 - District boundaries: Bangladesh Bureau of Statistics (BBS) and OCHA ROAP, via geoBoundaries (CC BY 3.0 IGO). Simplified.
   Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866
+- Upazila points (where a request glows inside its district): centroids worked out from the upazila boundaries of the same source, geoBoundaries gbOpen BGD ADM3, Bangladesh Bureau of Statistics (BBS) and OCHA ROAP (CC BY 3.0 IGO). Only one point per upazila is stored, in `src/components/home/map/bd-upazilas.ts`, loaded with the district shapes.
 - The shapes are simplified and stored in `src/components/home/map/bd-geo.ts`. The home page map draws them as one soft raised shape. District shapes for hover, zoom and the donor colours are in `src/components/home/map/bd-districts.ts`, loaded after the page is idle.
 
 ## Packages
