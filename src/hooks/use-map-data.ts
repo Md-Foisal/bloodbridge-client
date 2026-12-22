@@ -119,6 +119,9 @@ export interface RequestPin {
   id: string;
   districtId: string;
   district: string;
+  // the request's upazila, for placing its glow; null on old requests without one
+  upazilaId: string | null;
+  upazila: string | null;
   bloodGroup: BloodGroup;
   hospitalName: string;
   urgency: Urgency;
@@ -141,6 +144,8 @@ export function useRequestPins(limit = 50) {
         id: r._id,
         districtId: r.recipientDistrictId,
         district: r.recipientDistrict,
+        upazilaId: r.recipientUpazilaId || null,
+        upazila: r.recipientUpazila || null,
         bloodGroup: r.bloodGroup,
         hospitalName: r.hospitalName,
         urgency: r.urgency ?? "normal",
