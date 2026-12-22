@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Camera, Download, Loader2, Pencil, Trash2 } from "lucide-react";
 import { region } from "@/components/home/map/current";
 import { makeProjection } from "@/components/home/map/region";
@@ -137,21 +138,11 @@ export default function ProfileHeader({ me, chip, onDownload, downloading, class
         </div>
 
         <h1 className="mt-4 text-[1.75rem] leading-tight font-semibold tracking-tight text-balance @3xl:text-[2.125rem]">{me.name}</h1>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted-foreground">
+        <DotLine className="mt-1.5 text-muted-foreground">
           <span className="font-medium text-foreground capitalize">{me.role}</span>
-          {place && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{place}</span>
-            </>
-          )}
-          {since && (
-            <>
-              <span aria-hidden>·</span>
-              <span>Member since {since}</span>
-            </>
-          )}
-        </p>
+          {place && <span>{place}</span>}
+          {since && <span>Member since {since}</span>}
+        </DotLine>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
           <span className={cn("inline-flex h-7 items-center gap-2 rounded-full px-3 text-[0.8125rem] font-semibold", chipTone[chip.tone])}>
@@ -164,19 +155,17 @@ export default function ProfileHeader({ me, chip, onDownload, downloading, class
               Blocked account
             </span>
           )}
-          <p className="flex flex-wrap items-center gap-x-2 text-[0.9375rem] text-muted-foreground tabular-nums">
+          <DotLine className="text-[0.9375rem] text-muted-foreground tabular-nums">
             <span>
               <span className="font-semibold text-foreground">{count}</span> {count === 1 ? "donation" : "donations"}
             </span>
-            <span aria-hidden>·</span>
             <span>
               up to <span className="font-semibold text-foreground">{count * LIVES_PER_DONATION}</span> people helped
             </span>
-            <span aria-hidden>·</span>
             <span>
               <span className="font-semibold text-foreground">{requests}</span> {requests === 1 ? "request" : "requests"}
             </span>
-          </p>
+          </DotLine>
         </div>
 
         <div className="mt-5 grid gap-2 *:w-full @md:flex @md:*:w-auto @3xl:hidden">
@@ -197,5 +186,17 @@ function Actions({ onDownload, downloading }: { onDownload: () => void; download
         {downloading ? <Loader2 className="animate-spin" /> : <Download />} Download card
       </Button>
     </>
+  );
+}
+
+// each item carries its own leading dot; the row is shifted left by one dot slot and clipped,
+// so the dot that starts any line (first or wrapped) is hidden and no line ends with a stray "·"
+function DotLine({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("min-w-0 overflow-hidden", className)}>
+      <p className="-ml-5 flex flex-wrap items-center gap-y-0.5 *:before:inline-block *:before:w-5 *:before:text-center *:before:content-['·'_/_'']">
+        {children}
+      </p>
+    </div>
   );
 }
