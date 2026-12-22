@@ -11,7 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, fieldErrors } from "@/lib/api";
 import { URGENCIES, URGENCY_LABEL, type Urgency } from "@/lib/constants";
 import { districtName, upazilaName } from "@/lib/geo";
+import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import type { DonationRequest, RequestInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import BloodGroupSelect from "./blood-group-select";
 import LocationSelect from "./location-select";
 
@@ -57,7 +59,22 @@ function validate(v: Values, isNew: boolean): Errors {
 }
 
 function Err({ msg }: { msg?: string }) {
-  return msg ? <p className="text-xs text-destructive">{msg}</p> : null;
+  return msg ? <p className="text-sm text-destructive">{msg}</p> : null;
+}
+
+// one part of the form: what it is about on the left, its fields on the right
+function Part({ id, title, text, children }: { id: string; title: string; text: string; children: React.ReactNode }) {
+  return (
+    <div role="group" aria-labelledby={id} className="grid gap-x-8 gap-y-4 border-b px-5 py-6 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 id={id} className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm leading-normal text-muted-foreground">{text}</p>
+      </div>
+      <div className="grid content-start gap-x-4 gap-y-5 sm:grid-cols-2">{children}</div>
+    </div>
+  );
 }
 
 interface Props {
@@ -106,112 +123,138 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6" noValidate>
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-sm font-semibold">Requester</legend>
-        <div className="grid gap-2">
-          <Label htmlFor="requesterName">Requester name</Label>
-          <Input id="requesterName" value={requester.name} readOnly className="bg-muted" />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="requesterEmail">Requester email</Label>
-          <Input id="requesterEmail" value={requester.email} readOnly className="bg-muted" />
-        </div>
-      </fieldset>
-
-      <fieldset className="grid gap-4 sm:grid-cols-2" disabled={disabled}>
-        <legend className="mb-3 text-sm font-semibold">Recipient</legend>
-        <div className="grid gap-2">
-          <Label htmlFor="recipientName">Recipient name</Label>
-          <Input id="recipientName" value={values.recipientName} onChange={(e) => set({ recipientName: e.target.value })} />
-          <Err msg={errors.recipientName} />
+    <form onSubmit={submit} noValidate>
+      <Part id="part-requester" title="Requester" text="Filled in from your account. It can't be changed here.">
+        <div className="grid gap-1">
+          <Label htmlFor="requesterName" className={fieldLabel}>
+            Requester name
+          </Label>
+          <Input id="requesterName" value={requester.name} readOnly className={readOnlyField} />
         </div>
         <div className="grid gap-1">
-          <BloodGroupSelect value={values.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} disabled={disabled} />
-          <Err msg={errors.bloodGroup} />
+          <Label htmlFor="requesterEmail" className={fieldLabel}>
+            Requester email
+          </Label>
+          <Input id="requesterEmail" value={requester.email} readOnly className={cn(readOnlyField, "truncate")} />
         </div>
-        <LocationSelect
-          idPrefix="recipient"
-          districtLabel="Recipient district"
-          upazilaLabel="Recipient upazila"
-          districtId={values.recipientDistrictId}
-          upazilaId={values.recipientUpazilaId}
-          disabled={disabled}
-          onChange={(v) => set({ recipientDistrictId: v.districtId, recipientUpazilaId: v.upazilaId })}
-        />
-        {(errors.recipientDistrictId || errors.recipientUpazilaId) && (
-          <p className="text-xs text-destructive sm:col-span-2">{errors.recipientDistrictId || errors.recipientUpazilaId}</p>
-        )}
-        <div className="grid gap-2">
-          <Label htmlFor="hospitalName">Hospital name</Label>
-          <Input
-            id="hospitalName"
-            placeholder="Dhaka Medical College Hospital"
-            value={values.hospitalName}
-            onChange={(e) => set({ hospitalName: e.target.value })}
+      </Part>
+
+      <fieldset disabled={disabled} className="min-w-0">
+        <Part id="part-recipient" title="Recipient" text="Who the blood is for and which group they need.">
+          <div className="grid content-start gap-2">
+            <Label htmlFor="recipientName">Recipient name</Label>
+            <Input id="recipientName" value={values.recipientName} onChange={(e) => set({ recipientName: e.target.value })} aria-invalid={Boolean(errors.recipientName) || undefined} />
+            <Err msg={errors.recipientName} />
+          </div>
+          <div className="grid content-start gap-2">
+            <BloodGroupSelect value={values.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} disabled={disabled} />
+            <Err msg={errors.bloodGroup} />
+          </div>
+        </Part>
+
+        <Part id="part-place" title="Hospital" text="Where the donor should go. Only the district and upazila show in lists.">
+          <LocationSelect
+            idPrefix="recipient"
+            districtLabel="Recipient district"
+            upazilaLabel="Recipient upazila"
+            districtId={values.recipientDistrictId}
+            upazilaId={values.recipientUpazilaId}
+            disabled={disabled}
+            onChange={(v) => set({ recipientDistrictId: v.districtId, recipientUpazilaId: v.upazilaId })}
           />
-          <Err msg={errors.hospitalName} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="fullAddress">Full address</Label>
-          <Input
-            id="fullAddress"
-            placeholder="Zahir Raihan Rd, Dhaka"
-            value={values.fullAddress}
-            onChange={(e) => set({ fullAddress: e.target.value })}
-          />
-          <Err msg={errors.fullAddress} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="donationDate">Donation date</Label>
-          <Input
-            id="donationDate"
-            type="date"
-            min={initial ? undefined : today()}
-            value={values.donationDate}
-            onChange={(e) => set({ donationDate: e.target.value })}
-          />
-          <Err msg={errors.donationDate} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="donationTime">Donation time</Label>
-          <Input id="donationTime" type="time" value={values.donationTime} onChange={(e) => set({ donationTime: e.target.value })} />
-          <Err msg={errors.donationTime} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="urgency">Urgency</Label>
-          <Select value={values.urgency ?? "normal"} onValueChange={(v) => set({ urgency: v as Urgency })} disabled={disabled}>
-            <SelectTrigger id="urgency" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {URGENCIES.map((u) => (
-                <SelectItem key={u} value={u}>
-                  {URGENCY_LABEL[u]}
-                  <span className="text-muted-foreground">{URGENCY_HINT[u]}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Err msg={errors.urgency} />
-        </div>
-        <div className="grid gap-2 sm:col-span-2">
-          <Label htmlFor="requestMessage">Request message</Label>
-          <Textarea
-            id="requestMessage"
-            rows={5}
-            placeholder="Why is the blood needed? Mention the patient's condition and anything a donor should know."
-            value={values.requestMessage}
-            onChange={(e) => set({ requestMessage: e.target.value })}
-          />
-          <Err msg={errors.requestMessage} />
-        </div>
+          {(errors.recipientDistrictId || errors.recipientUpazilaId) && (
+            <p className="-mt-3 text-sm text-destructive sm:col-span-2">{errors.recipientDistrictId || errors.recipientUpazilaId}</p>
+          )}
+          <div className="grid content-start gap-2">
+            <Label htmlFor="hospitalName">Hospital name</Label>
+            <Input
+              id="hospitalName"
+              placeholder="Dhaka Medical College Hospital"
+              value={values.hospitalName}
+              onChange={(e) => set({ hospitalName: e.target.value })}
+              aria-invalid={Boolean(errors.hospitalName) || undefined}
+            />
+            <Err msg={errors.hospitalName} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="fullAddress">Full address</Label>
+            <Input
+              id="fullAddress"
+              placeholder="Zahir Raihan Rd, Dhaka"
+              value={values.fullAddress}
+              onChange={(e) => set({ fullAddress: e.target.value })}
+              aria-invalid={Boolean(errors.fullAddress) || undefined}
+            />
+            <Err msg={errors.fullAddress} />
+          </div>
+        </Part>
+
+        <Part id="part-time" title="Date and urgency" text="When the blood is needed. Critical and urgent requests are shown first.">
+          <div className="grid content-start gap-2">
+            <Label htmlFor="donationDate">Donation date</Label>
+            <Input
+              id="donationDate"
+              type="date"
+              min={initial ? undefined : today()}
+              value={values.donationDate}
+              onChange={(e) => set({ donationDate: e.target.value })}
+              aria-invalid={Boolean(errors.donationDate) || undefined}
+            />
+            <Err msg={errors.donationDate} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="donationTime">Donation time</Label>
+            <Input
+              id="donationTime"
+              type="time"
+              value={values.donationTime}
+              onChange={(e) => set({ donationTime: e.target.value })}
+              aria-invalid={Boolean(errors.donationTime) || undefined}
+            />
+            <Err msg={errors.donationTime} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="urgency">Urgency</Label>
+            <Select value={values.urgency ?? "normal"} onValueChange={(v) => set({ urgency: v as Urgency })} disabled={disabled}>
+              <SelectTrigger id="urgency" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {URGENCIES.map((u) => (
+                  <SelectItem key={u} value={u}>
+                    {URGENCY_LABEL[u]}
+                    <span className="text-muted-foreground">{URGENCY_HINT[u]}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Err msg={errors.urgency} />
+          </div>
+        </Part>
+
+        <Part id="part-message" title="Message" text="Tell donors why the blood is needed and anything they should know.">
+          <div className="grid gap-2 sm:col-span-2">
+            <Label htmlFor="requestMessage">Request message</Label>
+            <Textarea
+              id="requestMessage"
+              rows={5}
+              placeholder="Why is the blood needed? Mention the patient's condition and anything a donor should know."
+              value={values.requestMessage}
+              onChange={(e) => set({ requestMessage: e.target.value })}
+              aria-invalid={Boolean(errors.requestMessage) || undefined}
+            />
+            <Err msg={errors.requestMessage} />
+          </div>
+        </Part>
       </fieldset>
 
-      <div>
+      <div className="flex flex-col gap-3 bg-muted/40 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
         <Button type="submit" disabled={saving || disabled} className="w-full sm:w-auto">
           {saving && <Loader2 className="animate-spin" />} {submitLabel}
         </Button>
+        <p className="text-sm text-muted-foreground">
+          {initial ? "Donors see the new details right away." : "It is posted as pending and stays open until a donor takes it."}
+        </p>
       </div>
     </form>
   );

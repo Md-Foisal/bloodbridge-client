@@ -8,7 +8,6 @@ import RequestForm from "@/components/forms/request-form";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { useDashboardUser } from "./user-context";
@@ -19,7 +18,7 @@ export default function EditRequest({ id }: { id: string }) {
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ["requests", "one", id], queryFn: async () => (await endpoints.request(id)).data });
 
-  if (query.isPending) return <Skeleton className="h-[560px] rounded-xl" />;
+  if (query.isPending) return <Skeleton className="h-[40rem] rounded-xl" />;
   if (query.isError) {
     if (query.error instanceof ApiError && query.error.status === 404) {
       return <EmptyState title="Request not found" description="It may have been deleted." />;
@@ -44,8 +43,7 @@ export default function EditRequest({ id }: { id: string }) {
   }
 
   return (
-    <Card>
-      <CardContent>
+    <div className="overflow-hidden rounded-xl border bg-card">
         <RequestForm
           requester={{ name: r.requesterName, email: r.requesterEmail }}
           initial={r}
@@ -57,7 +55,6 @@ export default function EditRequest({ id }: { id: string }) {
             router.back();
           }}
         />
-      </CardContent>
-    </Card>
+    </div>
   );
 }

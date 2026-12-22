@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import RequestForm from "@/components/forms/request-form";
 import EmptyState from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { endpoints } from "@/lib/api";
 import { useDashboardUser } from "./user-context";
 
@@ -34,8 +33,7 @@ export default function CreateRequest() {
   }
 
   return (
-    <Card>
-      <CardContent>
+    <div className="overflow-hidden rounded-xl border bg-card">
         <RequestForm
           requester={user}
           submitLabel="Request"
@@ -46,7 +44,6 @@ export default function CreateRequest() {
             router.push("/dashboard/my-donation-requests");
           }}
         />
-      </CardContent>
-    </Card>
+    </div>
   );
 }
