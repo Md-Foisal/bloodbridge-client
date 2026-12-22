@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useHydrated } from "./map/dot-map";
+import { useHydrated } from "./map/motion";
 
 // the small facts of the hero. both parts keep their height while the numbers are on the way,
 // so nothing below them moves when they arrive, and a part with no data is simply left out

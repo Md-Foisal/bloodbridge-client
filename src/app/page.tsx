@@ -9,13 +9,10 @@ import StatsStrip from "@/components/home/stats-strip";
 import SiteShell from "@/components/layout/site-shell";
 
 // the sections alternate between the page colour and the card colour
-// ?map=dots shows the dot grid map in the hero; anything else is the soft land
-export default async function Home({ searchParams }: { searchParams: Promise<{ map?: string | string[] }> }) {
-  const { map } = await searchParams;
-  const look = map === "dots" ? "dots" : "softland";
+export default function Home() {
   return (
     <SiteShell>
-      <Hero region={region} look={look} />
+      <Hero region={region} />
       <StatsStrip regionSize={region.points.length} unit={region.unit.many} />
       <NeedNow />
       <RequestSteps />

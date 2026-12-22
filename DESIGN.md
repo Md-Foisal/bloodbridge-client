@@ -79,7 +79,7 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
 - **Logo**: `Logo` / `LogoMark` from `components/layout/logo.tsx`. Never type the name by hand.
 - **Theme toggle**: `components/layout/theme-toggle.tsx`, can be dropped into the dashboard sidebar.
 - **Map**: `components/home/map`. `region.ts` is the adapter (points with id, name, lat, lon and a
-  projection made from their bounds). `bangladesh.ts` is the data. `DotMap` is the big map,
+  projection made from their bounds). `bangladesh.ts` is the data. `HeroMap` is the big map,
   `MiniMap` the small one for cards and coverage views. `current.ts` names the one region the
   site shows. Place names appear only as data.
 
@@ -209,13 +209,12 @@ share the page colour because one leads into the other.
 - **Third link**: "Need blood now?" is a small red text link after the two buttons.
 - **Headline underline** (`hero-underline` in `globals.css`): a 3px red line draws once under the last words, 0.9s.
   With reduced motion it is simply there.
-- **Map** (`map/hero-map.tsx`): the real outline, two looks chosen with `?map=` on the home page.
-  `softland` (default) is one raised paper shape: two soft shadows, faint district borders and rivers, a small dot per
-  district, a red glow on open requests. It leans up to 3.5 degrees toward a mouse pointer. In the dark theme it is a
-  night map: deep land, warm cream district lights, coral glows. `dots` is a halftone grid of about 5,500 dots painted
-  on a canvas (`map/halftone.tsx`), smaller toward the coast, rivers as channels, dots near an open request in red.
-  Both print eight quiet city names, and neither has the degree grid or the km rings. Map colours are the `--map-*` tokens.
+- **Map** (`map/hero-map.tsx`): the real outline as one raised paper shape ("soft land"): two soft shadows, faint
+  district borders and rivers, a small dot per district, a red glow on open requests, eight quiet city names, no degree
+  grid or km rings. It leans up to 3.5 degrees toward a mouse pointer. In the dark theme it is a night map: deep land,
+  warm cream district lights, coral glows. Map colours are the `--map-*` tokens; line timings and `useHydrated` live in
+  `map/motion.ts`.
 - **Drop journey**: after the first line is drawn, one small red drop travels from the nearest place to the picked one
   in 2s and leaves a soft flash. Once per pick or tour stop. With reduced motion there is no drop, only the lines.
-- **Credit**: the soft land shows "Boundaries: BBS, OCHA ROAP via geoBoundaries (CC BY 3.0 IGO)" under the map.
+- **Credit**: the map shows "Boundaries: BBS, OCHA ROAP via geoBoundaries (CC BY 3.0 IGO)" under the map.
   Data sources are in the README under "Map data". `map/bd-geo.ts` is generated; do not edit it by hand.

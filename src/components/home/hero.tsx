@@ -4,12 +4,11 @@ import { HeroDistrictProvider } from "@/hooks/use-hero-district";
 import { NEED_BLOOD_HREF } from "@/lib/constants";
 import { SITE_NAME } from "@/lib/site";
 import { HeroDonors, HeroLive, HeroSearch } from "./live-sections";
-import type { MapLook } from "./map/hero-map";
 import type { Region } from "./map/region";
 import NearestMap from "./nearest-map";
 
 // the search and the map share one picked place, kept by the provider around them
-export default function Hero({ region, look = "softland" }: { region: Region; look?: MapLook }) {
+export default function Hero({ region }: { region: Region }) {
   return (
     <section aria-labelledby="hero-title">
       <HeroDistrictProvider initial={region.defaultFocus}>
@@ -40,7 +39,7 @@ export default function Hero({ region, look = "softland" }: { region: Region; lo
             <HeroSearch unit={region.unit.one} />
             <HeroDonors />
           </div>
-          <NearestMap region={region} look={look} />
+          <NearestMap region={region} />
         </div>
       </HeroDistrictProvider>
     </section>

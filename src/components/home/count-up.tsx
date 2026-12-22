@@ -2,7 +2,7 @@
 
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useHydrated } from "./map/dot-map";
+import { useHydrated } from "./map/motion";
 
 interface Props {
   value: number;

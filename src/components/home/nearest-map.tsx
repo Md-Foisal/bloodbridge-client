@@ -5,8 +5,8 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useHeroDistrict } from "@/hooks/use-hero-district";
 import { usePendingRequests } from "./live-data";
-import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/dot-map";
-import HeroMap, { type MapLook } from "./map/hero-map";
+import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/motion";
+import HeroMap from "./map/hero-map";
 import { findPoint, nearestTo, type Region } from "./map/region";
 
 // how long the map stays on one place while it is showing them in turn
@@ -17,7 +17,7 @@ const TOUR_MS = 6000;
 // until the visitor picks one, the map moves through the places with an open request.
 // the tour waits while the pointer or the keyboard is on the map, while the tab
 // is in the background and while the map is scrolled out of view
-export default function NearestMap({ region, look }: { region: Region; look: MapLook }) {
+export default function NearestMap({ region }: { region: Region }) {
   const reduce = useReducedMotion();
   const hydrated = useHydrated();
   const live = hydrated && !reduce;
@@ -80,7 +80,7 @@ export default function NearestMap({ region, look }: { region: Region; look: Map
     >
       <div className="relative">
         <div className="mx-auto max-w-[26rem] overflow-x-clip xl:mr-0 xl:max-w-[30rem]">
-          <HeroMap region={region} look={look} focusId={focus?.id} openIds={openIds} openCounts={openCounts} moving={inView} onPick={pick} />
+          <HeroMap region={region} focusId={focus?.id} openIds={openIds} openCounts={openCounts} moving={inView} onPick={pick} />
         </div>
         {/* quiet for screen readers while it moves by itself, polite once the visitor is choosing */}
         <aside
@@ -125,7 +125,7 @@ export default function NearestMap({ region, look }: { region: Region; look: Map
             <span aria-hidden className="size-2.5 rounded-full bg-primary" /> Open request
           </li>
           <li className="flex items-center gap-2">
-            <span aria-hidden className={`size-2.5 rounded-full ${look === "softland" ? "bg-[var(--map-centre)]" : "bg-[var(--map-dot)]"}`} />{" "}
+            <span aria-hidden className={"size-2.5 rounded-full bg-[var(--map-centre)]"} />{" "}
             {region.unit.one[0].toUpperCase() + region.unit.one.slice(1)} centre
           </li>
           {canTour && (
@@ -143,7 +143,7 @@ export default function NearestMap({ region, look }: { region: Region; look: Map
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Straight-line distance between {region.unit.one} centres.
-        {look === "softland" && " Boundaries: BBS, OCHA ROAP via geoBoundaries (CC BY 3.0 IGO)."}
+        {" Boundaries: BBS, OCHA ROAP via geoBoundaries (CC BY 3.0 IGO)."}
       </p>
     </div>
   );

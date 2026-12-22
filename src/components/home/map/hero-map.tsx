@@ -3,16 +3,13 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useId, useState } from "react";
 import { BORDERS, LAND, RIVERS } from "./bd-geo";
-import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./dot-map";
-import Halftone from "./halftone";
+import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./motion";
 import { findPoint, makeProjection, nearestTo, type Region } from "./region";
 
-// the two looks of the hero map: one soft raised shape, or a fine grid of dots
-export type MapLook = "softland" | "dots";
+// the hero map: one soft raised shape of the country, a night map in the dark theme
 
 interface Props {
   region: Region;
-  look: MapLook;
   // the picked place, or nothing while the search says "any"
   focusId?: string;
   // ids of the places that have an open request right now
@@ -52,12 +49,11 @@ function nameBox(x: number, y: number, name: string, charW: number, end: boolean
 // the country as a real shape, with one dot for each place.
 // the picked place gets lines to its three nearest places, and a drop of blood
 // travels in from the nearest one
-export default function HeroMap({ region, look, focusId, openIds = [], openCounts, donorCounts, moving = true, onPick }: Props) {
+export default function HeroMap({ region, focusId, openIds = [], openCounts, donorCounts, moving = true, onPick }: Props) {
   const uid = useId();
   const reduce = useReducedMotion();
   const hydrated = useHydrated();
   const live = hydrated && !reduce;
-  const soft = look === "softland";
   const [note, setNote] = useState<{ id: string; byTap: boolean } | null>(null);
 
   // a note opened by a tap closes by itself
@@ -70,7 +66,7 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
   // the soft land leans a little toward the pointer. mouse only, and never with reduced motion
   const tiltX = useSpring(useMotionValue(0), { stiffness: 110, damping: 24 });
   const tiltY = useSpring(useMotionValue(0), { stiffness: 110, damping: 24 });
-  const canTilt = soft && live;
+  const canTilt = live;
 
   const view = makeProjection(region.points);
   const at = (id: string) => {
@@ -110,7 +106,7 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
   const shade = `${uid}shade`;
   const lift = `${uid}lift`;
   const light = `${uid}light`;
-  const halo = { paintOrder: "stroke", stroke: soft ? "var(--map-land-a)" : "var(--background)", strokeWidth: 3.2, strokeLinejoin: "round" } as const;
+  const halo = { paintOrder: "stroke", stroke: "var(--map-land-a)", strokeWidth: 3.2, strokeLinejoin: "round" } as const;
 
   return (
     <div
@@ -128,7 +124,6 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
       }}
     >
       <motion.div className="relative" style={canTilt ? { rotateX: tiltX, rotateY: tiltY } : undefined}>
-        {!soft && <Halftone box={BOX} hot={openIds.map(at).filter((p) => p !== null)} />}
         <svg
           viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`}
           role="img"
@@ -145,43 +140,27 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
             <clipPath id={clip}>
               <path d={LAND} />
             </clipPath>
-            {soft && (
-              <>
-                <linearGradient id={shade} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="var(--map-land-a)" />
-                  <stop offset="1" stopColor="var(--map-land-b)" />
-                </linearGradient>
-                {/* two shadows: a tight one that lifts the edge, a wide soft one under the whole shape */}
-                <filter id={lift} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-                  <feDropShadow dx="0" dy="1.2" stdDeviation=".5" style={{ floodColor: "var(--map-shadow)", floodOpacity: "var(--map-shadow-near)" }} />
-                  <feDropShadow dx="0" dy="12" stdDeviation="11" style={{ floodColor: "var(--map-shadow)", floodOpacity: "var(--map-shadow-far)" }} />
-                </filter>
-                <filter id={light} x="-50%" y="-50%" width="200%" height="200%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="1.6" style={{ floodColor: "var(--map-centre)", floodOpacity: "var(--map-centre-glow)" }} />
-                </filter>
-              </>
-            )}
+            <linearGradient id={shade} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="var(--map-land-a)" />
+              <stop offset="1" stopColor="var(--map-land-b)" />
+            </linearGradient>
+            {/* two shadows: a tight one that lifts the edge, a wide soft one under the whole shape */}
+            <filter id={lift} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+              <feDropShadow dx="0" dy="1.2" stdDeviation=".5" style={{ floodColor: "var(--map-shadow)", floodOpacity: "var(--map-shadow-near)" }} />
+              <feDropShadow dx="0" dy="12" stdDeviation="11" style={{ floodColor: "var(--map-shadow)", floodOpacity: "var(--map-shadow-far)" }} />
+            </filter>
+            <filter id={light} x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="0" stdDeviation="1.6" style={{ floodColor: "var(--map-centre)", floodOpacity: "var(--map-centre-glow)" }} />
+            </filter>
           </defs>
 
           <g aria-hidden>
-            {soft ? (
-              <>
-                <path d={LAND} fill={`url(#${shade})`} filter={`url(#${lift})`} />
-                <g clipPath={`url(#${clip})`} fill="none" strokeLinejoin="round">
-                  <path d={BORDERS} strokeWidth={0.6} style={{ stroke: "var(--map-border)" }} />
-                  <path d={RIVERS} strokeWidth={1.6} strokeLinecap="round" style={{ stroke: "var(--map-river)" }} />
-                </g>
-                <path d={LAND} fill="none" strokeWidth={0.8} strokeLinejoin="round" style={{ stroke: "var(--map-rim)" }} />
-              </>
-            ) : (
-              <>
-                {/* a breath of the shape under the dots, so the country is there before the canvas paints */}
-                <path d={LAND} style={{ fill: "var(--map-half)" }} opacity={0.07} />
-                <g clipPath={`url(#${clip})`}>
-                  <path d={RIVERS} fill="none" strokeWidth={4.8} strokeLinecap="round" strokeLinejoin="round" className="stroke-background" />
-                </g>
-              </>
-            )}
+            <path d={LAND} fill={`url(#${shade})`} filter={`url(#${lift})`} />
+            <g clipPath={`url(#${clip})`} fill="none" strokeLinejoin="round">
+              <path d={BORDERS} strokeWidth={0.6} style={{ stroke: "var(--map-border)" }} />
+              <path d={RIVERS} strokeWidth={1.6} strokeLinecap="round" style={{ stroke: "var(--map-river)" }} />
+            </g>
+            <path d={LAND} fill="none" strokeWidth={0.8} strokeLinejoin="round" style={{ stroke: "var(--map-rim)" }} />
 
             {/* a few city names, quiet. a name gives way when the picked place's name needs the room */}
             {region.points.map((p) => {
@@ -209,7 +188,7 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
             {openIds.map((id) => {
               const p = at(id);
               if (!p) return null;
-              const r = (soft ? 24 : 21) * (id === focus?.id ? 1.25 : 1);
+              const r = 24 * (id === focus?.id ? 1.25 : 1);
               return <circle key={`glow-${id}`} cx={p.x} cy={p.y} r={r} fill={`url(#${glow})`} className="pointer-events-none" />;
             })}
 
@@ -280,7 +259,7 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
               })}
 
             {/* one dot for each place: red with an open request, ink next to the picked one, quiet otherwise */}
-            <g filter={soft ? `url(#${light})` : undefined}>
+            <g filter={`url(#${light})`}>
               {region.points.map((p, i) => {
                 const { x, y } = view.project(p.lat, p.lon);
                 const isFocus = p.id === focus?.id;
@@ -301,9 +280,9 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
                     <motion.circle
                       cx={x}
                       cy={y}
-                      r={isFocus ? 4.4 : open ? 3.3 : isNear ? 3.1 : soft ? 2.1 : 2.5}
+                      r={isFocus ? 4.4 : open ? 3.3 : isNear ? 3.1 : 2.1}
                       className={`reveal ${isFocus || open ? "fill-primary" : isNear ? "fill-foreground" : ""}`}
-                      style={strong ? undefined : { fill: soft ? "var(--map-centre)" : "var(--map-dot)" }}
+                      style={strong ? undefined : { fill: "var(--map-centre)" }}
                       initial={{ opacity: 0, scale: 0.4 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : 0.15 + i * 0.012, ease: "easeOut" }}
@@ -366,7 +345,7 @@ export default function HeroMap({ region, look, focusId, openIds = [], openCount
                       d="M0 -7.2C2.7 -3 4.2 -0.9 4.2 1.6A4.2 4.2 0 0 1 -4.2 1.6C-4.2 -0.9 -2.7 -3 0 -7.2Z"
                       strokeWidth={1.1}
                       className="fill-primary"
-                      style={{ stroke: soft ? "var(--map-land-a)" : "var(--background)" }}
+                      style={{ stroke: "var(--map-land-a)" }}
                     />
                   </g>
                 </motion.g>

@@ -114,8 +114,6 @@
   --map-shadow-far: 0.13;
   --map-centre: #7e948b;
   --map-centre-glow: 0;
-  --map-half: #7e948b;
-  --map-dot: #13221e;
   --map-glow: 0.34;
 }
 
@@ -170,8 +168,6 @@
   --map-shadow-far: 0.45;
   --map-centre: #f0dcae;
   --map-centre-glow: 0.85;
-  --map-half: #4d655d;
-  --map-dot: #c9d4ce;
   --map-glow: 0.5;
 }
 
