@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
@@ -20,13 +21,15 @@ const statusOptions = REQUEST_STATUSES.map((s) => ({ value: s, label: STATUS_LAB
 export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mode: TableMode }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [term, setTerm] = useState("");
 
   const query = useQuery({
-    queryKey: ["requests", scope, status, page],
+    queryKey: ["requests", scope, status, term, page],
     queryFn: () =>
       scope === "mine"
         ? endpoints.myRequests({ status, page, limit: PAGE_SIZE })
-        : endpoints.allRequests({ status, page, limit: PAGE_SIZE }),
+        : endpoints.allRequests({ status, search: term, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   });
 
@@ -34,7 +37,26 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {scope === "all" && (
+          <form
+            className="relative w-full sm:max-w-xs"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTerm(search.trim());
+              setPage(1);
+            }}
+          >
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search recipient, requester or hospital"
+              className="pl-9"
+              aria-label="Search requests"
+            />
+          </form>
+        )}
         <StatusFilter
           value={status}
           options={statusOptions}
@@ -43,7 +65,7 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
             setPage(1);
           }}
         />
-        {query.data && <p className="text-sm text-muted-foreground">{query.data.meta.total} requests</p>}
+        {query.data && <p className="text-sm text-muted-foreground sm:ml-auto">{query.data.meta.total} requests</p>}
       </div>
       {query.isPending ? (
         <TableSkeleton rows={6} cols={7} />
