@@ -27,7 +27,7 @@ export default function PendingRequests() {
   const rows = query.data?.data ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-[repeat(2,minmax(0,14rem))_1fr] sm:items-end">
         <BloodGroupSelect
           allowAny
@@ -59,13 +59,17 @@ export default function PendingRequests() {
             </SelectContent>
           </Select>
         </div>
-        {query.data && <p className="text-sm text-muted-foreground sm:text-right">{query.data.meta.total} people waiting for a donor</p>}
+        {query.data && (
+          <p className="text-muted-foreground sm:text-right">
+            <span className="font-semibold text-foreground">{query.data.meta.total}</span> waiting for a donor
+          </p>
+        )}
       </div>
 
       {query.isPending ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-64 rounded-xl" />
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading requests">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-[19rem] rounded-xl" />
           ))}
         </div>
       ) : query.isError ? (
@@ -77,7 +81,7 @@ export default function PendingRequests() {
           description={bloodGroup || districtId ? "Try another blood group or district." : "Every request has found a donor. Check back later."}
         />
       ) : (
-        <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
+        <div className={`grid gap-5 md:grid-cols-2 lg:grid-cols-3 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
           {rows.map((r, i) => (
             <RequestCard key={r._id} request={r} index={i} />
           ))}

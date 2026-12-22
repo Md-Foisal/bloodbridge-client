@@ -1,53 +1,63 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "motion/react";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
-import { BloodBadge } from "@/components/shared/status-badge";
+import MiniMap from "@/components/home/map/mini-map";
+import { region as siteRegion } from "@/components/home/map/current";
+import type { Region } from "@/components/home/map/region";
+import Reveal from "@/components/home/reveal";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 
-export default function RequestCard({ request: r, index = 0 }: { request: DonationRequest; index?: number }) {
+interface Props {
+  request: DonationRequest;
+  index?: number;
+  region?: Region;
+  // h2 on a page where the cards come right after the page title, h3 inside a section
+  headingLevel?: "h2" | "h3";
+}
+
+// one pending request. the same card is used on the home page and on the requests page
+export default function RequestCard({ request: r, index = 0, region = siteRegion, headingLevel: Heading = "h2" }: Props) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: (index % 4) * 0.05, duration: 0.35 }}
-      className="h-full"
-    >
-      <Card className="h-full">
-        <CardContent className="flex-1 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Recipient</p>
-              <p className="truncate text-lg font-semibold">{r.recipientName}</p>
-            </div>
-            <BloodBadge group={r.bloodGroup} className="h-9 min-w-12 text-base" />
+    <Reveal delay={(index % 4) * 0.06} className="h-full">
+      <article className="flex h-full min-h-[19rem] flex-col rounded-xl border bg-card p-6">
+        <div className="flex items-start gap-4">
+          <div
+            aria-label={`Blood group ${r.bloodGroup}`}
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold tracking-tight text-primary-foreground"
+          >
+            {r.bloodGroup.replace("-", "−")}
           </div>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <MapPin className="size-4 shrink-0" />
-              <span className="truncate">
-                {r.recipientUpazila}, {r.recipientDistrict}
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CalendarDays className="size-4 shrink-0" /> {formatDate(r.donationDate)}
-            </li>
-            <li className="flex items-center gap-2">
-              <Clock className="size-4 shrink-0" /> {formatTime(r.donationTime)}
-            </li>
-          </ul>
-        </CardContent>
-        <CardFooter>
-          <Button asChild variant="outline" className="w-full">
-            <Link href={`/donation-requests/${r._id}`}>View details</Link>
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Recipient</p>
+            <Heading className="heading-card mt-0.5 truncate">{r.recipientName}</Heading>
+            <p className="mt-0.5 truncate text-muted-foreground">
+              {r.recipientUpazila}, {r.recipientDistrict}
+            </p>
+          </div>
+          <MiniMap region={region} hit={r.recipientDistrictId} className="w-11" />
+        </div>
+        <dl className="mt-5 grid grid-cols-2 border-y">
+          <div className="py-3 pr-3">
+            <dt className="eyebrow">Date</dt>
+            <dd className="mt-0.5 font-medium">{formatDate(r.donationDate)}</dd>
+          </div>
+          <div className="border-l py-3 pl-4">
+            <dt className="eyebrow">Time</dt>
+            <dd className="mt-0.5 font-medium">{formatTime(r.donationTime)}</dd>
+          </div>
+        </dl>
+        {r.hospitalName && <p className="mt-3 truncate text-sm text-muted-foreground">{r.hospitalName}</p>}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <span aria-hidden className="size-2 rounded-full bg-primary" /> Pending
+          </span>
+          <Button asChild size="sm">
+            <Link href={`/donation-requests/${r._id}`} aria-label={`View request for ${r.recipientName}`}>
+              View
+            </Link>
           </Button>
-        </CardFooter>
-      </Card>
-    </motion.div>
+        </div>
+      </article>
+    </Reveal>
   );
 }

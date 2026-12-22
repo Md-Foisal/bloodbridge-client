@@ -3,61 +3,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatTime } from "@/lib/format";
-import type { DonationRequest } from "@/lib/types";
+import RequestCard from "@/components/site/request-card";
 import { usePendingRequests } from "./live-data";
-import MiniMap from "./map/mini-map";
 import type { Region } from "./map/region";
-import Reveal from "./reveal";
 import { Section, SectionHeading } from "./section";
 
 const card = "flex h-full min-h-[19rem] flex-col rounded-xl border bg-card p-6";
-
-function RequestCard({ request: r, region }: { request: DonationRequest; region: Region }) {
-  return (
-    <article className={card}>
-      <div className="flex items-start gap-4">
-        <div
-          aria-label={`Blood group ${r.bloodGroup}`}
-          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold tracking-tight text-primary-foreground"
-        >
-          {r.bloodGroup.replace("-", "−")}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow">Recipient</p>
-          <h3 className="heading-card mt-0.5 truncate">{r.recipientName}</h3>
-          <p className="mt-0.5 truncate text-muted-foreground">
-            {r.recipientUpazila}, {r.recipientDistrict}
-          </p>
-        </div>
-        <MiniMap region={region} hit={r.recipientDistrictId} className="w-11" />
-      </div>
-      <dl className="mt-5 grid grid-cols-2 border-y">
-        <div className="py-3 pr-3">
-          <dt className="eyebrow">Date</dt>
-          <dd className="mt-0.5 font-medium">{formatDate(r.donationDate)}</dd>
-        </div>
-        <div className="border-l py-3 pl-4">
-          <dt className="eyebrow">Time</dt>
-          <dd className="mt-0.5 font-medium">{formatTime(r.donationTime)}</dd>
-        </div>
-      </dl>
-      {r.hospitalName && (
-        <p className="mt-3 truncate text-sm text-muted-foreground">{r.hospitalName}</p>
-      )}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <span aria-hidden className="size-2 rounded-full bg-primary" /> Pending
-        </span>
-        <Button asChild size="sm">
-          <Link href={`/donation-requests/${r._id}`} aria-label={`View request for ${r.recipientName}`}>
-            View
-          </Link>
-        </Button>
-      </div>
-    </article>
-  );
-}
 
 // the newest pending requests. while loading it shows three grey cards,
 // and if the api can't be reached it shows a short note instead
@@ -96,9 +47,7 @@ export default function OpenRequests({ region }: { region: Region }) {
         <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((r, i) => (
             <li key={r._id} className={i === 2 ? "md:hidden lg:block" : undefined}>
-              <Reveal delay={i * 0.06} className="h-full">
-                <RequestCard request={r} region={region} />
-              </Reveal>
+              <RequestCard request={r} region={region} index={i} headingLevel="h3" />
             </li>
           ))}
         </ul>

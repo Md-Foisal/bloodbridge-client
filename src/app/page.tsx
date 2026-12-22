@@ -1,14 +1,11 @@
 import Compatibility from "@/components/home/compatibility";
 import Contact from "@/components/home/contact";
 import Hero from "@/components/home/hero";
-import { bangladesh } from "@/components/home/map/bangladesh";
+import { region } from "@/components/home/map/current";
 import OpenRequests from "@/components/home/open-requests";
 import RequestSteps from "@/components/home/request-steps";
 import StatsStrip from "@/components/home/stats-strip";
 import SiteShell from "@/components/layout/site-shell";
-
-// the region the home page shows. swap this for another region file to change the map
-const region = bangladesh;
 
 export default function Home() {
   return (
