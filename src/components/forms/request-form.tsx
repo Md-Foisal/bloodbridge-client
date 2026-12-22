@@ -1,0 +1,186 @@
+"use client";
+
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { districtName, upazilaName } from "@/lib/geo";
+import type { DonationRequest, RequestInput } from "@/lib/types";
+import BloodGroupSelect from "./blood-group-select";
+import LocationSelect from "./location-select";
+
+type Values = Omit<RequestInput, "bloodGroup"> & { bloodGroup: string };
+type Errors = Partial<Record<keyof Values, string>>;
+
+const today = () => new Date().toLocaleDateString("en-CA");
+
+function fromRequest(r?: DonationRequest): Values {
+  return {
+    recipientName: r?.recipientName ?? "",
+    recipientDistrictId: r?.recipientDistrictId ?? "",
+    recipientUpazilaId: r?.recipientUpazilaId ?? "",
+    hospitalName: r?.hospitalName ?? "",
+    fullAddress: r?.fullAddress ?? "",
+    bloodGroup: r?.bloodGroup ?? "",
+    donationDate: r?.donationDate ?? "",
+    donationTime: r?.donationTime ?? "",
+    requestMessage: r?.requestMessage ?? "",
+  };
+}
+
+function validate(v: Values, isNew: boolean): Errors {
+  const e: Errors = {};
+  if (v.recipientName.trim().length < 2) e.recipientName = "Enter the recipient's name";
+  if (!v.recipientDistrictId) e.recipientDistrictId = "Pick a district";
+  if (!v.recipientUpazilaId) e.recipientUpazilaId = "Pick an upazila";
+  if (v.hospitalName.trim().length < 3) e.hospitalName = "Enter the hospital name";
+  if (v.fullAddress.trim().length < 5) e.fullAddress = "Enter the full address";
+  if (!v.bloodGroup) e.bloodGroup = "Pick a blood group";
+  if (!v.donationDate) e.donationDate = "Pick a date";
+  else if (isNew && v.donationDate < today()) e.donationDate = "The date can't be in the past";
+  if (!v.donationTime) e.donationTime = "Pick a time";
+  if (v.requestMessage.trim().length < 10) e.requestMessage = "Tell donors why the blood is needed (at least 10 characters)";
+  return e;
+}
+
+function Err({ msg }: { msg?: string }) {
+  return msg ? <p className="text-xs text-destructive">{msg}</p> : null;
+}
+
+interface Props {
+  requester: { name: string; email: string };
+  initial?: DonationRequest;
+  submitLabel: string;
+  disabled?: boolean;
+  onSubmit: (values: RequestInput) => Promise<unknown>;
+}
+
+// used by both create and edit, requester name and email are read only
+export default function RequestForm({ requester, initial, submitLabel, disabled, onSubmit }: Props) {
+  const [values, setValues] = useState<Values>(() => fromRequest(initial));
+  const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
+  const set = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const found = validate(values, !initial);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      toast.error(Object.values(found)[0]);
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSubmit({
+        ...values,
+        recipientName: values.recipientName.trim(),
+        hospitalName: values.hospitalName.trim(),
+        fullAddress: values.fullAddress.trim(),
+        requestMessage: values.requestMessage.trim(),
+        bloodGroup: values.bloodGroup as RequestInput["bloodGroup"],
+        recipientDistrict: districtName(values.recipientDistrictId),
+        recipientUpazila: upazilaName(values.recipientUpazilaId),
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-6" noValidate>
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-3 text-sm font-semibold">Requester</legend>
+        <div className="grid gap-2">
+          <Label htmlFor="requesterName">Requester name</Label>
+          <Input id="requesterName" value={requester.name} readOnly className="bg-muted" />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="requesterEmail">Requester email</Label>
+          <Input id="requesterEmail" value={requester.email} readOnly className="bg-muted" />
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-2" disabled={disabled}>
+        <legend className="mb-3 text-sm font-semibold">Recipient</legend>
+        <div className="grid gap-2">
+          <Label htmlFor="recipientName">Recipient name</Label>
+          <Input id="recipientName" value={values.recipientName} onChange={(e) => set({ recipientName: e.target.value })} />
+          <Err msg={errors.recipientName} />
+        </div>
+        <div className="grid gap-1">
+          <BloodGroupSelect value={values.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} disabled={disabled} />
+          <Err msg={errors.bloodGroup} />
+        </div>
+        <LocationSelect
+          idPrefix="recipient"
+          districtLabel="Recipient district"
+          upazilaLabel="Recipient upazila"
+          districtId={values.recipientDistrictId}
+          upazilaId={values.recipientUpazilaId}
+          disabled={disabled}
+          onChange={(v) => set({ recipientDistrictId: v.districtId, recipientUpazilaId: v.upazilaId })}
+        />
+        {(errors.recipientDistrictId || errors.recipientUpazilaId) && (
+          <p className="text-xs text-destructive sm:col-span-2">{errors.recipientDistrictId || errors.recipientUpazilaId}</p>
+        )}
+        <div className="grid gap-2">
+          <Label htmlFor="hospitalName">Hospital name</Label>
+          <Input
+            id="hospitalName"
+            placeholder="Dhaka Medical College Hospital"
+            value={values.hospitalName}
+            onChange={(e) => set({ hospitalName: e.target.value })}
+          />
+          <Err msg={errors.hospitalName} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="fullAddress">Full address</Label>
+          <Input
+            id="fullAddress"
+            placeholder="Zahir Raihan Rd, Dhaka"
+            value={values.fullAddress}
+            onChange={(e) => set({ fullAddress: e.target.value })}
+          />
+          <Err msg={errors.fullAddress} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="donationDate">Donation date</Label>
+          <Input
+            id="donationDate"
+            type="date"
+            min={initial ? undefined : today()}
+            value={values.donationDate}
+            onChange={(e) => set({ donationDate: e.target.value })}
+          />
+          <Err msg={errors.donationDate} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="donationTime">Donation time</Label>
+          <Input id="donationTime" type="time" value={values.donationTime} onChange={(e) => set({ donationTime: e.target.value })} />
+          <Err msg={errors.donationTime} />
+        </div>
+        <div className="grid gap-2 sm:col-span-2">
+          <Label htmlFor="requestMessage">Request message</Label>
+          <Textarea
+            id="requestMessage"
+            rows={5}
+            placeholder="Why is the blood needed? Mention the patient's condition and anything a donor should know."
+            value={values.requestMessage}
+            onChange={(e) => set({ requestMessage: e.target.value })}
+          />
+          <Err msg={errors.requestMessage} />
+        </div>
+      </fieldset>
+
+      <div>
+        <Button type="submit" disabled={saving || disabled} className="w-full sm:w-auto">
+          {saving && <Loader2 className="animate-spin" />} {submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}
