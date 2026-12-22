@@ -51,7 +51,7 @@ function StatusLine({ status }: { status: string }) {
   if (status === "canceled") return null;
   const at = STEPS.findIndex((s) => s.status === status);
   return (
-    <ol aria-label="Request progress" className="grid grid-cols-3 border-t">
+    <ol aria-label="Request progress" className="grid grid-cols-[1fr_1.3fr_auto] border-t sm:grid-cols-3">
       {STEPS.map((step, i) => (
         <li key={step.status} aria-current={i === at ? "step" : undefined} className="relative pt-4">
           <span
@@ -79,7 +79,7 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
     onSuccess: (res) => {
       qc.setQueryData(["requests", "one", id], res.data);
       qc.invalidateQueries({ queryKey: ["requests"] });
-      toast.success("Thank you! The requester can now see you are coming.");
+      toast.success("Thank you. The requester can now see you are coming.");
       setOpen(false);
     },
     onError: (err) => toast.error(errorMessage(err)),
