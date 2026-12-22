@@ -19,6 +19,13 @@ export const auth = betterAuth({
   baseURL: appUrl,
   secret: process.env.BETTER_AUTH_SECRET || "local-dev-secret-change-me",
   database: mongodbAdapter(db, { client: mongoClient }),
+  // every logged in page load asks for one api token (the bell is on every page),
+  // so that path gets more room than the default 100 per 10 s. sign in keeps its strict limit
+  rateLimit: {
+    customRules: {
+      "/token": { window: 10, max: 300 },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
