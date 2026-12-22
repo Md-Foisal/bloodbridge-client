@@ -10,15 +10,22 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <section className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
-      <p className="mt-2 text-muted-foreground">An unexpected error stopped this page. Try again, or head back home.</p>
-      <div className="mt-8 flex gap-3">
-        <Button onClick={reset}>Try again</Button>
-        <Button asChild variant="outline">
+    <main className="wrap flex flex-1 flex-col justify-center py-20 md:py-28">
+      <p className="eyebrow">
+        Error <span className="text-primary">/</span> something broke
+      </p>
+      <h1 className="heading-display mt-5">This page stopped working.</h1>
+      <p className="mt-6 max-w-xl text-lg leading-[1.55] text-muted-foreground">
+        It is a problem on our side, not something you did. Try again, or go back to the home page.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button size="lg" onClick={reset}>
+          Try again
+        </Button>
+        <Button asChild size="lg" variant="outline">
           <Link href="/">Go home</Link>
         </Button>
       </div>
-    </section>
+    </main>
   );
 }
