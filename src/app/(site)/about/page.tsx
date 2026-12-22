@@ -1,70 +1,85 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Article, { type ArticleSection } from "@/components/site/article";
-import PageIntro from "@/components/site/page-intro";
+import DocPage, { DocList, DocNote, DocSection, docLink } from "@/components/site/doc-page";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `Why ${SITE_NAME} exists and how it connects people who need blood with donors nearby.`,
+  description: `What ${SITE_NAME} is, who it is for and how a blood request moves from posted to done. A demonstration project, not a medical service.`,
 };
-
-const sections: ArticleSection[] = [
-  {
-    id: "why",
-    title: "Why we built it",
-    body: (
-      <p>
-        When someone needs blood, families often spend hours calling friends and posting in groups. {SITE_NAME} puts that search in one place: a
-        request goes up with the hospital, the blood group and the time, and donors nearby can see it and say yes.
-      </p>
-    ),
-  },
-  {
-    id: "how",
-    title: "How it works",
-    body: (
-      <ul>
-        <li>Anyone who needs blood posts a request with the hospital, the date and the blood group.</li>
-        <li>Donors find open requests near them, or families search donors by group and area.</li>
-        <li>A donor confirms, and the request moves to in progress until the donation is done.</li>
-        <li>Volunteers keep an eye on every request so urgent ones are not missed.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "free",
-    title: "Free to use",
-    body: (
-      <p>
-        Asking for blood and giving blood never cost anything here. Running costs are covered by people who choose to{" "}
-        <Link href="/funding" className="font-medium text-foreground underline underline-offset-4">
-          fund the platform
-        </Link>
-        .
-      </p>
-    ),
-  },
-  {
-    id: "safety",
-    title: "Your safety first",
-    body: (
-      <p>
-        {SITE_NAME} connects people. The donation itself always happens at a hospital or blood bank, where trained staff check every donor. Read{" "}
-        <Link href="/eligibility" className="font-medium text-foreground underline underline-offset-4">
-          who can give blood
-        </Link>{" "}
-        before your first donation.
-      </p>
-    ),
-  },
-];
 
 export default function AboutPage() {
   return (
-    <>
-      <PageIntro eyebrow="About" title={`About ${SITE_NAME}`} description="One place to ask for blood and to give it, close to where it is needed." />
-      <Article sections={sections} />
-    </>
+    <DocPage
+      eyebrow="About"
+      title={`About ${SITE_NAME}`}
+      lead={`${SITE_NAME} is a place to ask for blood for a patient and to find people nearby who are willing to give it.`}
+    >
+      <DocNote>
+        {SITE_NAME} is a demonstration project made for a developer portfolio. It is not a medical service, a blood bank or an emergency line. In an
+        emergency, call your local emergency number or go to the nearest hospital.
+      </DocNote>
+
+      <DocSection title="What it does">
+        <p>
+          When a patient needs blood, the family usually starts by calling everyone they know. {SITE_NAME} puts that search in one place. Requests and
+          donors are listed by blood group and area, so the people closest to the hospital are found first.
+        </p>
+      </DocSection>
+
+      <DocSection title="Who it is for">
+        <DocList>
+          <li>Anyone who needs blood for a patient and wants to reach donors near the hospital.</li>
+          <li>Anyone willing to give blood who wants to be found when their group is needed close to home.</li>
+          <li>Volunteers who keep an eye on open requests and help them reach a donor.</li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="How it works">
+        <DocList ordered>
+          <li>
+            <strong className="font-semibold">Post a request.</strong> Say which blood group is needed, at which hospital, and on what date and time.
+          </li>
+          <li>
+            <strong className="font-semibold">A donor takes it.</strong> Donors see the open requests, and anyone can{" "}
+            <Link href="/search" className={docLink}>
+              search donors
+            </Link>{" "}
+            by group and area. When a donor agrees to help, the request moves to in progress.
+          </li>
+          <li>
+            <strong className="font-semibold">Close it.</strong> After the donation the requester marks the request done, or cancels it if plans change.
+          </li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="About the data">
+        <p>
+          The site runs on sample data. Many of the accounts, requests and numbers you see were created to show how the product works. The places come
+          from Bangladesh, the dataset this demonstration uses. Nothing in the product depends on that country.
+        </p>
+        <p>
+          How personal details are handled is described on the{" "}
+          <Link href="/privacy" className={docLink}>
+            privacy page
+          </Link>
+          , and the rules for using the site are in the{" "}
+          <Link href="/terms" className={docLink}>
+            terms
+          </Link>
+          .
+        </p>
+      </DocSection>
+
+      <DocSection title="Contact">
+        <p>
+          Questions and corrections are welcome through the{" "}
+          <Link href="/#contact" className={docLink}>
+            contact form
+          </Link>
+          .
+        </p>
+      </DocSection>
+    </DocPage>
   );
 }

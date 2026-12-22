@@ -11,7 +11,6 @@ const groups = [
       { href: "/donation-requests", label: "Donation requests" },
       { href: "/search", label: "Search donors" },
       { href: "/register", label: "Join as a donor" },
-      { href: "/eligibility", label: "Who can give blood?" },
     ],
   },
   {
@@ -22,12 +21,15 @@ const groups = [
       { href: "/funding", label: "Funding" },
     ],
   },
-];
-
-const legal = [
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
+  {
+    title: "About",
+    links: [
+      { href: "/about", label: `About ${SITE_NAME}` },
+      { href: "/eligibility", label: "Who can give blood?" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
 ];
 
 const socials = [
@@ -41,8 +43,8 @@ const footLink = "underline-offset-4 hover:text-foreground hover:underline";
 export default function Footer() {
   return (
     <footer className="mt-auto border-t bg-card">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
-        <div className="space-y-4">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1.25fr] xl:gap-8">
+        <div className="space-y-4 sm:col-span-2 lg:col-span-4 xl:col-span-1">
           <Logo />
           <p className="max-w-xs text-muted-foreground">
             Blood requests and donors listed by group and area, so the nearest match is found first.
@@ -101,19 +103,9 @@ export default function Footer() {
       <div className="border-t">
         <div className="wrap flex flex-col gap-1 pt-5 pb-24 text-sm sm:pb-5 sm:pr-24 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {SITE_NAME}. For a medical emergency, call your local emergency number first.
+            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
-          <nav aria-label="About and legal">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1">
-              {legal.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={footLink}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <p>For a medical emergency, call your local emergency number first.</p>
         </div>
       </div>
     </footer>

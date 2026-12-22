@@ -1,71 +1,76 @@
 import type { Metadata } from "next";
-import Article, { OnThisPage, type ArticleSection } from "@/components/site/article";
-import PageIntro from "@/components/site/page-intro";
-import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import Link from "next/link";
+import DocPage, { DocList, DocSection, docLink } from "@/components/site/doc-page";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: `The few rules that keep ${SITE_NAME} useful and safe for everyone.`,
+  description: `The short, plain rules for using ${SITE_NAME}, a demonstration project for finding blood donors.`,
 };
-
-const sections: ArticleSection[] = [
-  {
-    id: "what-it-is",
-    title: "What this service is",
-    body: (
-      <p>
-        {SITE_NAME} helps people who need blood find donors, and helps donors find requests. It is not a hospital or a blood bank and does not give
-        medical advice. Every donation happens at a hospital or blood bank, under their rules.
-      </p>
-    ),
-  },
-  {
-    id: "your-part",
-    title: "Your part",
-    body: (
-      <ul>
-        <li>Post only real requests, with correct hospital, time and blood group details.</li>
-        <li>Confirm a request only if you mean to go, and update it if your plans change.</li>
-        <li>Never ask for or offer money for blood.</li>
-        <li>Treat other people with respect. Accounts that break these rules can be blocked.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "no-guarantee",
-    title: "No guarantee",
-    body: (
-      <p>
-        We do our best to keep the service running and the information right, but we can&apos;t promise that a donor will be found in time. In an
-        emergency, always contact the hospital or your local emergency number first.
-      </p>
-    ),
-  },
-  {
-    id: "funds",
-    title: "Funds",
-    body: <p>Funds are a voluntary gift to keep the platform running. They are not a payment for blood and are not refunded once paid.</p>,
-  },
-  {
-    id: "contact",
-    title: "Questions",
-    body: (
-      <p>
-        Write to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground underline underline-offset-4">
-          {CONTACT_EMAIL}
-        </a>
-        . If these terms change, we update the date below.
-      </p>
-    ),
-  },
-];
 
 export default function TermsPage() {
   return (
-    <>
-      <PageIntro eyebrow="Terms" title="Terms of use" description="A few simple rules that keep the platform useful and safe." />
-      <Article sections={sections} updated="23 December 2026" aside={<OnThisPage sections={sections} />} />
-    </>
+    <DocPage eyebrow="Terms" title="Terms of use" lead={`The plain rules for using ${SITE_NAME}. By creating an account or posting a request you agree to them.`}>
+      <DocSection title="A demonstration service">
+        <p>
+          {SITE_NAME} is a demonstration project made for a developer portfolio. It is offered as it is, without any guarantee that it stays online,
+          and its data may be reset at any time. Do not rely on it as your only way to find blood.
+        </p>
+      </DocSection>
+
+      <DocSection title="Not medical advice">
+        <p>
+          Nothing on the site, including the compatibility chart, the eligibility guidance and the assistant, is medical advice. Whether someone can
+          give or receive blood is decided by the hospital or blood service, which tests and cross-matches every donation. In an emergency, call your
+          local emergency number first.
+        </p>
+      </DocSection>
+
+      <DocSection title="Your account">
+        <DocList>
+          <li>Give accurate details, above all your blood group and your area. Other people act on them.</li>
+          <li>Keep your password to yourself. What is done from your account is your responsibility.</li>
+          <li>Keep your availability and last donation date up to date, so nobody calls on you when you cannot give.</li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="Requests and donations">
+        <DocList>
+          <li>Post a request only for a real patient, with the correct hospital, date and time.</li>
+          <li>There is no guarantee that a donor will be found, or that a donor who takes a request will arrive.</li>
+          <li>Giving blood here is voluntary and unpaid. Do not ask for or offer money for blood.</li>
+          <li>Close your request when it is done or no longer needed, so donors do not travel for nothing.</li>
+          <li>Use the details you find here only to arrange a donation.</li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="Misuse">
+        <p>
+          False requests, harassment, spam or collecting other people&apos;s details are not allowed. An admin can block an account that does any of
+          these. A blocked account can still log in and read, but cannot post requests or take them.
+        </p>
+      </DocSection>
+
+      <DocSection title="Funding">
+        <p>
+          The funding page runs on the SSLCommerz sandbox, a test mode. Payments there are demonstrations: use the test details the payment page
+          offers, and no real money is moved.
+        </p>
+      </DocSection>
+
+      <DocSection title="Changes and contact">
+        <p>
+          These terms may change as the project changes; the date at the top shows the latest version. How your details are handled is on the{" "}
+          <Link href="/privacy" className={docLink}>
+            privacy page
+          </Link>
+          . Questions go through the{" "}
+          <Link href="/#contact" className={docLink}>
+            contact form
+          </Link>
+          .
+        </p>
+      </DocSection>
+    </DocPage>
   );
 }

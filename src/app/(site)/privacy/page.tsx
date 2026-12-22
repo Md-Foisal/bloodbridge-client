@@ -1,73 +1,118 @@
 import type { Metadata } from "next";
-import Article, { OnThisPage, type ArticleSection } from "@/components/site/article";
-import PageIntro from "@/components/site/page-intro";
-import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import Link from "next/link";
+import DocPage, { DocList, DocSection, docLink } from "@/components/site/doc-page";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: `What ${SITE_NAME} keeps about you, who can see it, and how to have it removed.`,
+  description: `What ${SITE_NAME} stores about you, what other people can see, and what it never does with your details.`,
 };
-
-const sections: ArticleSection[] = [
-  {
-    id: "what",
-    title: "What we keep",
-    body: (
-      <ul>
-        <li>Your account: name, email, photo, blood group, district and upazila, and the date you last gave blood if you add it.</li>
-        <li>The donation requests you post, and the ones you confirm as a donor.</li>
-        <li>Funds you give: your name, the amount, the date and the payment reference. Card and bank details go straight to the payment provider and never reach us.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "who-sees",
-    title: "Who can see what",
-    body: (
-      <ul>
-        <li>Open requests are public, so donors can find them: the patient&apos;s name, blood group, hospital, area and time.</li>
-        <li>Donor search shows your name, photo, blood group and area, never your email.</li>
-        <li>The full request details and the person who posted it are shown only to people who are logged in.</li>
-        <li>Volunteers and admins can see accounts and requests to keep the platform safe.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "device",
-    title: "On your device",
-    body: (
-      <ul>
-        <li>A login cookie keeps you signed in.</li>
-        <li>Your theme, and the last dashboard numbers so the page opens fast. These are cleared when you log out.</li>
-        <li>&quot;Use my location&quot; asks your browser once and only works out the nearest district. Your position is not sent or saved.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "assistant",
-    title: "The assistant",
-    body: <p>Questions you ask the chat assistant are sent to answer them and are not saved with your account. Please don&apos;t include personal medical details.</p>,
-  },
-  {
-    id: "remove",
-    title: "Removing your data",
-    body: (
-      <p>
-        You can edit your profile at any time. To delete your account and your requests, write to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground underline underline-offset-4">
-          {CONTACT_EMAIL}
-        </a>
-        .
-      </p>
-    ),
-  },
-];
 
 export default function PrivacyPage() {
   return (
-    <>
-      <PageIntro eyebrow="Privacy" title="Your privacy" description="What we keep, who can see it, and how to have it removed. In plain words." />
-      <Article sections={sections} updated="23 December 2026" aside={<OnThisPage sections={sections} />} />
-    </>
+    <DocPage
+      eyebrow="Privacy"
+      title="Privacy"
+      lead={`What ${SITE_NAME} stores, who can see it and what it is used for. ${SITE_NAME} is a demonstration project, so please do not put sensitive real information into it.`}
+    >
+      <DocSection title="What is stored">
+        <DocList>
+          <li>
+            <strong className="font-semibold">Your account:</strong> name, email, profile photo, blood group, district and upazila. Your password is
+            stored as a hash, never as plain text. No phone number is asked for.
+          </li>
+          <li>
+            <strong className="font-semibold">Optional profile details:</strong> a cover photo, the date of your last donation and whether you are
+            available to give right now.
+          </li>
+          <li>
+            <strong className="font-semibold">Requests you post:</strong> the recipient&apos;s name, blood group, area, hospital, address, date, time
+            and your message, together with your name and email as the requester.
+          </li>
+          <li>
+            <strong className="font-semibold">Requests you take as a donor:</strong> your name and email are added to the request.
+          </li>
+          <li>
+            <strong className="font-semibold">Funding:</strong> the amount, the date and the name and email of your account.
+          </li>
+          <li>
+            <strong className="font-semibold">Contact form:</strong> the name, email and message you send.
+          </li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="What other people can see">
+        <DocList>
+          <li>
+            <strong className="font-semibold">Donor search, open to everyone:</strong> your photo, name, blood group, district and upazila, whether you
+            are available, and the date you can give again if you donated recently. Your email is not shown.
+          </li>
+          <li>
+            <strong className="font-semibold">Open requests, open to everyone:</strong> a request is public while it waits for a donor. Treat everything
+            you write in it, and your name and email as the requester, as public. Leave out anything you would not want a stranger to read.
+          </li>
+          <li>
+            <strong className="font-semibold">Logged in members:</strong> the full page of a request, including the donor&apos;s name and email once
+            someone has taken it, and the funding list with names and amounts but no emails.
+          </li>
+          <li>
+            <strong className="font-semibold">Volunteers and admins:</strong> volunteers see all requests. Admins also see the list of accounts and the
+            messages sent through the contact form.
+          </li>
+          <li>
+            <strong className="font-semibold">The home page:</strong> a few profile photos without names, and a feed of recent activity that never
+            names anyone.
+          </li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="Other services involved">
+        <DocList>
+          <li>Login is handled inside the app, with accounts kept in its own database. There is no login through another company.</li>
+          <li>Photos you upload are kept at an image hosting service, ImgBB, and the site stores the link.</li>
+          <li>
+            Funding payments go through the SSLCommerz sandbox, a test mode. Your name, email and district are passed to it with the amount. Card
+            details are entered on its pages and never reach {SITE_NAME}.
+          </li>
+          <li>
+            Questions typed into the assistant are sent to Google&apos;s Gemini model to write the answer. {SITE_NAME} does not save the conversation;
+            it is gone when you close or reload the page.
+          </li>
+        </DocList>
+      </DocSection>
+
+      <DocSection title="What is not done">
+        <p>Your details are not sold, rented or shared for advertising. The site has no ads, no analytics scripts and no tracking across other sites.</p>
+      </DocSection>
+
+      <DocSection title="Cookies and browser storage">
+        <p>
+          The only cookies are the ones that keep you logged in. They are set when you log in, last about a week and are removed when you log out.
+          Your browser also remembers a few display choices on your own device, such as the light or dark theme. There are no advertising or tracking
+          cookies.
+        </p>
+      </DocSection>
+
+      <DocSection title="Changing or removing your details">
+        <p>
+          You can edit your profile from the dashboard at any time, except the email. You can edit or delete a request while it is still pending. To
+          have your account removed, write through the contact form from the email you registered with.
+        </p>
+      </DocSection>
+
+      <DocSection title="Contact">
+        <p>
+          For any question about your details, use the{" "}
+          <Link href="/#contact" className={docLink}>
+            contact form
+          </Link>
+          . The rules for using the site are in the{" "}
+          <Link href="/terms" className={docLink}>
+            terms
+          </Link>
+          .
+        </p>
+      </DocSection>
+    </DocPage>
   );
 }
