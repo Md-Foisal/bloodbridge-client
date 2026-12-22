@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { formatDistanceToNowStrict } from "date-fns";
-import { Bell, BellOff, CircleCheck, CircleX, HeartHandshake, Lock, LockOpen, UserCog, type LucideIcon } from "lucide-react";
+import { differenceInMinutes, format, isToday, isYesterday } from "date-fns";
+import { Ban, Bell, CircleCheck, CircleX, HeartHandshake, ShieldCheck, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
+import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,24 +14,30 @@ import { endpoints, errorMessage } from "@/lib/api";
 import type { AppNotification, NotificationType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const icons: Record<NotificationType, LucideIcon> = {
-  donation_offer: HeartHandshake,
-  request_done: CircleCheck,
-  request_canceled: CircleX,
-  role_changed: UserCog,
-  account_blocked: Lock,
-  account_unblocked: LockOpen,
+// one icon and one quiet colour per kind of news
+const kinds: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
+  donation_offer: { icon: HeartHandshake, tone: "bg-info/14 text-info" },
+  request_done: { icon: CircleCheck, tone: "bg-success/14 text-success" },
+  request_canceled: { icon: CircleX, tone: "bg-muted text-muted-foreground" },
+  role_changed: { icon: ShieldCheck, tone: "bg-info/14 text-info" },
+  account_blocked: { icon: Ban, tone: "bg-destructive/14 text-destructive" },
+  account_unblocked: { icon: ShieldCheck, tone: "bg-success/14 text-success" },
 };
+const fallback = { icon: Bell, tone: "bg-muted text-muted-foreground" };
 
 type List = { data: AppNotification[]; meta: { unread: number } };
 const KEY = ["notifications"];
 
+// "Just now", "12 min ago", "3 h ago", "Yesterday, 8:10 PM", "20 Dec"
 function ago(value: string) {
-  try {
-    return `${formatDistanceToNowStrict(new Date(value))} ago`;
-  } catch {
-    return "";
-  }
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime())) return "";
+  const mins = differenceInMinutes(new Date(), at);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  if (isToday(at)) return `${Math.floor(mins / 60)} h ago`;
+  if (isYesterday(at)) return `Yesterday, ${format(at, "h:mm a")}`;
+  return format(at, at.getFullYear() === new Date().getFullYear() ? "d MMM" : "d MMM yyyy");
 }
 
 export default function NotificationBell({ className, align = "end" }: { className?: string; align?: "start" | "center" | "end" }) {
@@ -81,70 +88,80 @@ export default function NotificationBell({ className, align = "end" }: { classNa
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           className={cn("relative", className)}
           aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         >
-          <Bell className="size-[18px]" />
-          {unread > 0 && (
-            <span
-              aria-hidden
-              className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6875rem] leading-none font-semibold text-primary-foreground ring-2 ring-background"
-            >
-              {unread > 9 ? "9+" : unread}
-            </span>
-          )}
+          <Bell className="size-5" />
+          {unread > 0 && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary ring-2 ring-background" />}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-[min(22rem,calc(100vw-2rem))] gap-0 p-0">
-        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-          <p className="font-semibold">Notifications</p>
-          <Button variant="ghost" size="sm" className="-mr-2 h-7" disabled={!unread || markAll.isPending} onClick={() => markAll.mutate()}>
+      <PopoverContent
+        align={align}
+        sideOffset={8}
+        collisionPadding={12}
+        className="w-[380px] max-w-[calc(100vw-24px)] gap-0 overflow-hidden rounded-xl border p-0 text-base shadow-lg ring-0"
+      >
+        <div className="flex items-center justify-between gap-3 border-b py-2.5 pr-2 pl-4">
+          <p className="flex items-baseline gap-2">
+            <span className="font-semibold">Notifications</span>
+            {unread > 0 && <span className="text-sm text-muted-foreground tabular-nums">{unread} new</span>}
+          </p>
+          <Button variant="ghost" size="sm" disabled={!unread || markAll.isPending} onClick={() => markAll.mutate()}>
             Mark all read
           </Button>
         </div>
         {query.isPending ? (
-          <div className="space-y-3 p-4">
-            <Skeleton className="h-12 rounded-lg" />
-            <Skeleton className="h-12 rounded-lg" />
+          <div aria-busy="true" aria-label="Loading notifications" className="divide-y">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex gap-3 px-4 py-3.5">
+                <Skeleton className="size-[34px] shrink-0 rounded-full" />
+                <div className="flex-1 space-y-2 py-0.5">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-3.5 w-1/4" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : query.isError ? (
-          <div className="space-y-2 p-6 text-center">
-            <p className="text-muted-foreground">Couldn&apos;t load notifications.</p>
-            <Button variant="outline" size="sm" onClick={() => query.refetch()}>
+          <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+            <p className="text-sm text-muted-foreground">Notifications could not be loaded.</p>
+            <Button variant="ghost" size="sm" onClick={() => query.refetch()}>
               Try again
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-            <div className="flex size-10 items-center justify-center rounded-full border text-muted-foreground">
-              <BellOff className="size-4" aria-hidden />
-            </div>
-            <p className="font-medium">You&apos;re all caught up</p>
-            <p className="text-sm text-muted-foreground">News about your requests and your account shows up here.</p>
+          <div className="flex flex-col items-center px-6 py-9 text-center">
+            <LogoMark className="size-11 [&_circle]:fill-dot" />
+            <p className="mt-2.5 font-semibold">No notifications yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">You&apos;ll see it here when someone takes your request or its status changes.</p>
           </div>
         ) : (
-          <ul className="max-h-96 overflow-y-auto py-1">
+          <ul className="max-h-[420px] divide-y overflow-y-auto">
             {items.map((n) => {
-              const Icon = icons[n.type] ?? Bell;
+              const kind = kinds[n.type] ?? fallback;
               return (
                 <li key={n._id}>
                   <button
                     type="button"
                     onClick={() => openItem(n)}
-                    className="flex w-full gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                    className={cn(
+                      "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      !n.read && "bg-muted/55",
+                    )}
                   >
-                    <span aria-hidden className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border text-muted-foreground">
-                      <Icon className="size-4" />
+                    <span aria-hidden className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-full", kind.tone)}>
+                      <kind.icon className="size-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate", !n.read && "font-semibold")}>{n.title}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>
-                      <span className="mt-1 block text-xs text-muted-foreground">{ago(n.createdAt)}</span>
+                      <span className="block truncate text-[0.9375rem] leading-snug font-semibold">{n.title}</span>
+                      <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{n.body}</span>
+                      <span className="mt-1 block text-[0.8125rem] text-muted-foreground tabular-nums">{ago(n.createdAt)}</span>
                     </span>
                     {!n.read && (
-                      <span className="mt-2 size-2 shrink-0 rounded-full bg-primary">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary">
                         <span className="sr-only">Unread</span>
                       </span>
                     )}
