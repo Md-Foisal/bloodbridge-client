@@ -12,7 +12,7 @@ import ErrorState from "@/components/shared/error-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardAction } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription, CardAction } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -88,7 +88,7 @@ function ProfileCard({ me }: { me: Me }) {
             <AvatarFallback>{initials(me.name)}</AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <CardTitle className="text-xl">{me.name}</CardTitle>
+            <h2 className="heading-card">{me.name}</h2>
             <CardDescription className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="capitalize">
                 {me.role}

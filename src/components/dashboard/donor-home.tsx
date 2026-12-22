@@ -26,7 +26,7 @@ export default function DonorHome() {
         <section className="space-y-4">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Your recent donation requests</h2>
+              <h2 className="heading-card">Your recent donation requests</h2>
               <p className="text-sm text-muted-foreground">The 3 newest requests you created</p>
             </div>
           </div>

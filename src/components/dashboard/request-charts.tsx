@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { STATUS_LABEL } from "@/lib/constants";
@@ -46,7 +46,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
       <Card className="xl:col-span-2">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
-            <CardTitle>Donation requests over time</CardTitle>
+            <h2 className="heading-card">Donation requests over time</h2>
             <CardDescription>
               {range === "daily" ? "Last 14 days" : range === "weekly" ? "Last 8 weeks" : "Last 6 months"}
             </CardDescription>
@@ -73,7 +73,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Requests by status</CardTitle>
+          <h2 className="heading-card">Requests by status</h2>
           <CardDescription>All time</CardDescription>
         </CardHeader>
         <CardContent>
