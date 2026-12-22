@@ -279,3 +279,35 @@ Everything from round 7 stays, except where red is used.
   "No AB- donors yet". On phones two lines are kept free for it so the page does not move during the tour.
 - **Dev fixture** also takes `pins: [{ id, districtId, upazilaId, upazila, bloodGroup, hospitalName, when, urgency }]`
   and `rippleUpazila`; fixture coverage also feeds the drop.
+
+## Stats band round 9
+
+The band under the hero (`home/stats/`, mounted by `home/stats-strip.tsx`). It reads as one flow, so a low donation
+count next to a high request count never looks like failure.
+
+- **Flow**: Donors, Requests, Donations, Reach, in an ordered list. Each step has a 36px outlined ink icon on a rail; a
+  hairline with a small chevron runs to the next icon. On phones it is a 2x2 grid and the arrow after Requests turns
+  down (`CornerDownLeft`) to the next row. Eyebrow "From donor to district" on the left, the hook's "Updated just now"
+  on the right, printed as given.
+- **Step**: eyebrow name, the number (`text-4xl`, counts up once through `count-up.tsx`), a quiet unit word, then a
+  28px line for the trend and one sentence. All four are built by the same `Step`, so they are the same size. Reach
+  prints "63/64" with the "/64" in a quieter weight and a 96px green bar in the trend line.
+- **Sparkline** (`stats/sparkline.tsx`): 96x28, six points, ink, 1.5px line, a 7% area and an end dot; no axes. It draws
+  in once in 0.9s when on screen and is simply there with reduced motion. `spark: []` draws nothing and `growth: null`
+  prints nothing.
+- **The one red**: the dot before "30 open right now". It goes grey when nothing is open. Nothing else in the band is red.
+- **Coverage map** (`stats/coverage-map.tsx`): 50x64px beside the reach number, from the hero map's own lazy shapes
+  file (`map/shapes.ts`, asked for when the page is idle, one download for both). A district with a donor is
+  `--map-cover` green, one without is a hollow ink outline drawn on top. Until the shapes arrive, and when the covered
+  list is not known, it is the plain `LAND` in `muted` at the same size, so nothing moves.
+- **Breakdowns** (`stats/band-popover.tsx`, the shadcn popover): the name, number and unit of each step are one button.
+  A mouse resting on it opens the popover and a click keeps it; a tap or Enter / Space toggles it; Esc or a click
+  outside closes it and the focus returns to the button. Donors: eight ink mini bars by blood group. Requests: a
+  stacked bar and four rows in the status colours (`warn`, `info`, `success`, muted). Donations: the hook's
+  "4 this month · 17 all time". Reach: a larger map, its legend and "Missing: ..." (every name when more than two).
+- **Data** (`stats/use-band-data.ts`): the only file that meets the hooks. It passes on `useStatsBand().view` from
+  `@/hooks/use-home-data`. If that endpoint cannot be read it asks the older `/stats/public` once and the band shows
+  the four totals only: no trends, sentences, popovers or district colours, never a made-up number. With nothing at
+  all each number is a dash.
+- **Dev fixture**: outside production builds, `window.__bandFixture = <a whole view>` (set before load, or followed by
+  `window.dispatchEvent(new Event("bandfixture"))`) feeds the band for screenshots.
