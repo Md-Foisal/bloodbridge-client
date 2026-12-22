@@ -1,9 +1,8 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { HeartHandshake } from "lucide-react";
+import { Suspense } from "react";
+import Link from "next/link";
+import { HeartHandshake, X } from "lucide-react";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
@@ -11,59 +10,50 @@ import PaginationBar from "@/components/shared/pagination-bar";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { endpoints, errorMessage } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { useRequestsPage } from "@/hooks/use-requests-page";
+import { errorMessage } from "@/lib/api";
 import { URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import { districts } from "@/lib/geo";
-import { readFilters } from "@/lib/url-filters";
 import RequestCard from "./request-card";
 
 // useSearchParams needs a suspense boundary on a static page
 export default function PendingRequests() {
   return (
-    <Suspense fallback={<RequestsList initial={{ bloodGroup: "", districtId: "", urgency: "" }} />}>
-      <RequestsFromUrl />
+    <Suspense fallback={<ListSkeleton />}>
+      <RequestsList />
     </Suspense>
   );
 }
 
-// "Blood needed now" on the home page links here with ?bloodGroup=O-
-function RequestsFromUrl() {
-  const { bloodGroup, districtId, urgency } = readFilters(useSearchParams());
-  return <RequestsList key={`${bloodGroup}|${districtId}|${urgency}`} initial={{ bloodGroup, districtId, urgency }} />;
+function ListSkeleton() {
+  return (
+    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading requests">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <Skeleton key={i} className="h-[19rem] rounded-xl" />
+      ))}
+    </div>
+  );
 }
 
-function RequestsList({ initial }: { initial: { bloodGroup: string; districtId: string; urgency: string } }) {
-  const [bloodGroup, setBloodGroup] = useState(initial.bloodGroup);
-  const [districtId, setDistrictId] = useState(initial.districtId);
-  const [urgency, setUrgency] = useState(initial.urgency);
-  const [page, setPage] = useState(1);
-
-  const query = useQuery({
-    queryKey: ["requests", "pending", bloodGroup, districtId, urgency, page],
-    queryFn: () => endpoints.pendingRequests({ bloodGroup, districtId, urgency, page, limit: 12 }),
-    placeholderData: keepPreviousData,
-  });
-  const rows = query.data?.data ?? [];
+// filters, sort and page come from the address, so "Blood needed now" can link here with ?bloodGroup=O-
+function RequestsList() {
+  const { query, rows, filters, setFilter, clear, sort, setSort, sorts, setPage, strip, chips, empty } = useRequestsPage();
+  const { bloodGroup, districtId, urgency } = filters;
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,14rem))_1fr] sm:items-end">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end lg:grid-cols-4">
         <BloodGroupSelect
           allowAny
           value={bloodGroup}
-          onChange={(v) => {
-            setBloodGroup(v);
-            setPage(1);
-          }}
+          onChange={(v) => setFilter("bloodGroup", v)}
         />
         <div className="grid gap-2">
           <Label htmlFor="filter-district">District</Label>
           <Select
             value={districtId || "all"}
-            onValueChange={(v) => {
-              setDistrictId(v === "all" ? "" : v);
-              setPage(1);
-            }}
+            onValueChange={(v) => setFilter("districtId", v === "all" ? "" : v)}
           >
             <SelectTrigger id="filter-district" className="w-full">
               <SelectValue />
@@ -82,10 +72,7 @@ function RequestsList({ initial }: { initial: { bloodGroup: string; districtId: 
           <Label htmlFor="filter-urgency">Urgency</Label>
           <Select
             value={urgency || "all"}
-            onValueChange={(v) => {
-              setUrgency(v === "all" ? "" : v);
-              setPage(1);
-            }}
+            onValueChange={(v) => setFilter("urgency", v === "all" ? "" : v)}
           >
             <SelectTrigger id="filter-urgency" className="w-full">
               <SelectValue />
@@ -100,26 +87,68 @@ function RequestsList({ initial }: { initial: { bloodGroup: string; districtId: 
             </SelectContent>
           </Select>
         </div>
+        <div className="grid gap-2">
+          <Label htmlFor="sort-requests">Sort by</Label>
+          <Select value={sort} onValueChange={(v) => setSort(v as typeof sort)}>
+            <SelectTrigger id="sort-requests" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sorts.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {query.data && (
-          <p className="text-muted-foreground sm:col-span-3 lg:col-span-1 lg:text-right">
+          <p className="text-muted-foreground">
             <span className="font-semibold text-foreground">{query.data.meta.total}</span> waiting for a donor
+            {strip && <span className="sr-only">. {strip.text}</span>}
           </p>
+        )}
+        {chips.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Active filters">
+            {chips.map((c) => (
+              <li key={c.key}>
+                <button
+                  type="button"
+                  onClick={c.remove}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:border-foreground"
+                  aria-label={`Remove filter ${c.label}`}
+                >
+                  {c.label} <X className="size-3.5" aria-hidden />
+                </button>
+              </li>
+            ))}
+            {chips.length > 1 && (
+              <li>
+                <button type="button" onClick={clear} className="px-1 py-1 text-sm underline underline-offset-4">
+                  Clear all
+                </button>
+              </li>
+            )}
+          </ul>
         )}
       </div>
 
       {query.isPending ? (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading requests">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-[19rem] rounded-xl" />
-          ))}
-        </div>
+        <ListSkeleton />
       ) : query.isError ? (
         <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<HeartHandshake className="size-5" />}
-          title="No pending requests right now"
-          description={bloodGroup || districtId || urgency ? "Try another blood group, district or urgency." : "Every request has found a donor. Check back later."}
+          title={empty.title}
+          description={empty.description}
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href={empty.action.href}>{empty.action.label}</Link>
+            </Button>
+          }
         />
       ) : (
         <div className={`grid gap-5 md:grid-cols-2 lg:grid-cols-3 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
