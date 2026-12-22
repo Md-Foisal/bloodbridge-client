@@ -7,7 +7,9 @@ import { ArrowLeft, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mai
 import { toast } from "sonner";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
+import Countdown from "@/components/shared/countdown";
 import StatusBadge from "@/components/shared/status-badge";
+import UrgencyBadge from "@/components/shared/urgency-badge";
 import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -126,7 +128,10 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-start justify-between gap-4">
             <div className="space-y-3">
-              <StatusBadge status={r.status} />
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={r.status} />
+                <UrgencyBadge urgency={r.urgency} />
+              </div>
               <h1 className="heading-section">Blood needed for {r.recipientName}</h1>
             </div>
             <div
@@ -152,6 +157,9 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
               </Row>
               <Row icon={<Clock className="size-4" aria-hidden />} label="Donation time">
                 {formatTime(r.donationTime)}
+                {(r.status === "pending" || r.status === "inprogress") && (
+                  <Countdown date={r.donationDate} time={r.donationTime} className="mt-0.5 flex font-normal text-muted-foreground" />
+                )}
               </Row>
             </dl>
             <div className="border-l-2 border-primary pl-5">

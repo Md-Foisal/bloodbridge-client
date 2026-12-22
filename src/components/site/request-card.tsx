@@ -3,6 +3,8 @@ import MiniMap from "@/components/home/map/mini-map";
 import { region as siteRegion } from "@/components/home/map/current";
 import type { Region } from "@/components/home/map/region";
 import Reveal from "@/components/home/reveal";
+import Countdown from "@/components/shared/countdown";
+import UrgencyBadge from "@/components/shared/urgency-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
@@ -48,9 +50,10 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
         </dl>
         {r.hospitalName && <p className="mt-3 truncate text-sm text-muted-foreground">{r.hospitalName}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="flex items-center gap-2 text-sm font-medium">
-            <span aria-hidden className="size-2 rounded-full bg-primary" /> Pending
-          </span>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <UrgencyBadge urgency={r.urgency} hideNormal />
+            <Countdown date={r.donationDate} time={r.donationTime} />
+          </div>
           <Button asChild size="sm">
             <Link href={`/donation-requests/${r._id}`} aria-label={`View request for ${r.recipientName}`}>
               View

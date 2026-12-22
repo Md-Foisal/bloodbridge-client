@@ -11,24 +11,26 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { endpoints, errorMessage } from "@/lib/api";
+import { URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import { districts } from "@/lib/geo";
 import RequestCard from "./request-card";
 
 export default function PendingRequests() {
   const [bloodGroup, setBloodGroup] = useState("");
   const [districtId, setDistrictId] = useState("");
+  const [urgency, setUrgency] = useState("");
   const [page, setPage] = useState(1);
 
   const query = useQuery({
-    queryKey: ["requests", "pending", bloodGroup, districtId, page],
-    queryFn: () => endpoints.pendingRequests({ bloodGroup, districtId, page, limit: 12 }),
+    queryKey: ["requests", "pending", bloodGroup, districtId, urgency, page],
+    queryFn: () => endpoints.pendingRequests({ bloodGroup, districtId, urgency, page, limit: 12 }),
     placeholderData: keepPreviousData,
   });
   const rows = query.data?.data ?? [];
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-[repeat(2,minmax(0,14rem))_1fr] sm:items-end">
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,14rem))_1fr] sm:items-end">
         <BloodGroupSelect
           allowAny
           value={bloodGroup}
@@ -59,8 +61,30 @@ export default function PendingRequests() {
             </SelectContent>
           </Select>
         </div>
+        <div className="grid gap-2">
+          <Label htmlFor="filter-urgency">Urgency</Label>
+          <Select
+            value={urgency || "all"}
+            onValueChange={(v) => {
+              setUrgency(v === "all" ? "" : v);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger id="filter-urgency" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Any urgency</SelectItem>
+              {URGENCIES.map((u) => (
+                <SelectItem key={u} value={u}>
+                  {URGENCY_LABEL[u]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         {query.data && (
-          <p className="text-muted-foreground sm:text-right">
+          <p className="text-muted-foreground sm:col-span-3 lg:col-span-1 lg:text-right">
             <span className="font-semibold text-foreground">{query.data.meta.total}</span> waiting for a donor
           </p>
         )}

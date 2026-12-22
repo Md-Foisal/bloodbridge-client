@@ -11,25 +11,28 @@ import PaginationBar from "@/components/shared/pagination-bar";
 import TableSkeleton from "@/components/shared/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { endpoints, errorMessage } from "@/lib/api";
-import { PAGE_SIZE, REQUEST_STATUSES, STATUS_LABEL } from "@/lib/constants";
+import { PAGE_SIZE, REQUEST_STATUSES, STATUS_LABEL, URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import RequestTable, { type TableMode } from "./request-table";
 import StatusFilter from "./status-filter";
+
+const urgencyOptions = URGENCIES.map((u) => ({ value: u, label: URGENCY_LABEL[u] }));
 
 const statusOptions = REQUEST_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }));
 
 // "mine" for my donation requests, "all" for the admin / volunteer page
 export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mode: TableMode }) {
   const [status, setStatus] = useState("");
+  const [urgency, setUrgency] = useState("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
 
   const query = useQuery({
-    queryKey: ["requests", scope, status, term, page],
+    queryKey: ["requests", scope, status, urgency, term, page],
     queryFn: () =>
       scope === "mine"
-        ? endpoints.myRequests({ status, page, limit: PAGE_SIZE })
-        : endpoints.allRequests({ status, search: term, page, limit: PAGE_SIZE }),
+        ? endpoints.myRequests({ status, urgency, page, limit: PAGE_SIZE })
+        : endpoints.allRequests({ status, urgency, search: term, page, limit: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   });
 
@@ -65,6 +68,16 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
             setPage(1);
           }}
         />
+        <StatusFilter
+          value={urgency}
+          options={urgencyOptions}
+          label="Filter by urgency"
+          allLabel="Any urgency"
+          onChange={(v) => {
+            setUrgency(v);
+            setPage(1);
+          }}
+        />
         {query.data && <p className="text-sm text-muted-foreground sm:ml-auto">{query.data.meta.total} requests</p>}
       </div>
       {query.isPending ? (
@@ -73,10 +86,16 @@ export default function RequestList({ scope, mode }: { scope: "mine" | "all"; mo
         <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
-          title={status ? `No ${STATUS_LABEL[status as keyof typeof STATUS_LABEL].toLowerCase()} requests` : "No donation requests yet"}
+          title={
+            status && !urgency
+              ? `No ${STATUS_LABEL[status as keyof typeof STATUS_LABEL].toLowerCase()} requests`
+              : status || urgency
+                ? "No requests match these filters"
+                : "No donation requests yet"
+          }
           description={scope === "mine" ? "Requests you create will show up here." : "When someone posts a request it will show up here."}
           action={
-            scope === "mine" && !status ? (
+            scope === "mine" && !status && !urgency ? (
               <Button asChild size="sm">
                 <Link href="/dashboard/create-donation-request">
                   <PlusCircle /> Create request

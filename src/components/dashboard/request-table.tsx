@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Eye, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
 import ConfirmDialog from "@/components/shared/confirm-dialog";
+import UrgencyBadge from "@/components/shared/urgency-badge";
 import StatusBadge, { BloodBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,6 +71,9 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                       <p className="max-w-32 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
                         by {r.requesterName}
                       </p>
+                    )}
+                    {(r.status === "pending" || r.status === "inprogress") && (
+                      <UrgencyBadge urgency={r.urgency} hideNormal className="mt-1 h-5 px-2 text-xs" />
                     )}
                   </TableCell>
                   <TableCell>
