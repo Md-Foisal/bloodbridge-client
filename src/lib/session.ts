@@ -7,8 +7,15 @@ import { connectMongo } from "./mongo";
 
 // reads the session on the server, straight from the db so a role change by the admin shows at once
 export async function getServerSession() {
-  await connectMongo();
-  return auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } }).catch(() => null);
+  // headers() first: it marks the page as dynamic, so the build never tries to reach the db
+  const h = await headers();
+  try {
+    await connectMongo();
+    return await auth.api.getSession({ headers: h, query: { disableCookieCache: true } });
+  } catch (err) {
+    console.error("session check failed", err);
+    return null;
+  }
 }
 
 // for private pages: a logged in user is never sent to login on reload, the cookie is read on the server
