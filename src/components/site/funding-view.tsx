@@ -14,9 +14,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTaka } from "@/lib/format";
+import { MONTHLY_FUNDING_GOAL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [100, 500, 1000, 2000];
@@ -70,6 +72,9 @@ export default function FundingView() {
 
   const rows = query.data?.data ?? [];
   const total = query.data?.meta.totalAmount;
+  const month = query.data?.meta.monthAmount;
+  const monthName = new Date().toLocaleString("en", { month: "long" });
+  const percent = month !== undefined ? Math.min(100, Math.round((month / MONTHLY_FUNDING_GOAL) * 100)) : 0;
 
   return (
     <div className="space-y-8">
@@ -86,8 +91,8 @@ export default function FundingView() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Card className="sm:min-w-72">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <Card className="lg:min-w-72">
           <CardContent className="flex items-center gap-4">
             <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
               <HandCoins className="size-5" aria-hidden />
@@ -98,6 +103,26 @@ export default function FundingView() {
             </div>
           </CardContent>
         </Card>
+        {month !== undefined && (
+          <Card className="flex-1">
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p className="eyebrow">{monthName} goal</p>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  <span className="font-semibold text-foreground">{formatTaka(month)}</span> of {formatTaka(MONTHLY_FUNDING_GOAL)}
+                </p>
+              </div>
+              <Progress
+                value={percent}
+                aria-label={`${percent}% of this month's goal`}
+                className="h-2 [&>[data-slot=progress-indicator]]:bg-foreground"
+              />
+              <p className="text-sm text-muted-foreground">
+                {percent >= 100 ? "This month's costs are covered. Thank you!" : `${percent}% of this month's hosting and upkeep is covered.`}
+              </p>
+            </CardContent>
+          </Card>
+        )}
         <Button size="lg" onClick={() => setOpen(true)}>
           <HandCoins /> Give fund
         </Button>

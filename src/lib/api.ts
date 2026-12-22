@@ -135,7 +135,7 @@ export const endpoints = {
   donate: (id: string) => api<One<DonationRequest>>(`/requests/${id}/donate`, { method: "POST", auth: true }),
 
   fundings: (q: { page?: number; limit?: number }) =>
-    api<Paged<Funding> & { meta: { totalAmount?: number } }>("/fundings", { query: q, auth: true }),
+    api<Paged<Funding> & { meta: { totalAmount?: number; monthAmount?: number } }>("/fundings", { query: q, auth: true }),
   checkout: (amount: number) => api<{ url: string; tranId: string }>("/fundings/checkout", { method: "POST", body: { amount }, auth: true }),
 
   // admin + volunteer
