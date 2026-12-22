@@ -1,47 +1,60 @@
-# BloodBridge (client)
+# BloodBridge
 
-A blood donation platform for Bangladesh. People who need blood post a request with the hospital, date and blood group, and donors from the same district can find it and confirm they will come. Admins and volunteers keep the requests moving, and anyone can support the platform with a small fund.
+BloodBridge helps a patient's family find a blood donor nearby. They post a request with the hospital, the date and the blood group, and donors in the same district see it and say "I'll come". Volunteers and admins keep an eye on every request so nobody is left waiting.
 
-**Live site:** _coming soon_
-**Server repo:** _coming soon_
+This repo is the website (Next.js). The API is a separate Express app.
 
-## Key features
+- **Live site:** _add link_
+- **Server repo:** _add link_
 
-- Register with name, email, avatar (uploaded to ImgBB), blood group, district and upazila. Every new account is an active donor.
-- Login with email and password (Better Auth). A logged in user stays on a private page after a reload.
-- Public list of pending donation requests with blood group and district filters and pagination.
-- Private request details page with a Donate button. Confirming moves the request from pending to in progress and saves the donor's name and email.
-- Donor search by blood group, district and upazila, with a PDF download of the results.
-- Funding page with all funds in a table and a Give Fund button that pays through SSLCommerz.
-- Dashboard with a sidebar (no top navbar), full width and a sheet menu on phones.
-  - Donor: welcome message, 3 most recent requests with done / cancel / edit / delete / view, my requests with status filter and pagination, create and edit request.
-  - Admin: stat cards (donors, funding, requests), daily / weekly / monthly request chart, all users with block / unblock / make volunteer / make admin in a 3 dot menu, all requests with full control.
-  - Volunteer: same stats, all requests where only the status can be changed.
-  - Profile for everyone: read only form, Edit turns it on, Save turns it off again. Email can't be changed.
-- Blocked users can still log in and see their data, but can't create requests.
-- Blood donation assistant chatbot (answers come from the server, general information only).
-- JWT on every private API call: the app gets a short lived token from Better Auth and the Express server checks it with the public keys and reads the role from the database.
-- Loading skeletons, empty states, toasts for every action, confirm dialogs before delete and role changes, a custom 404 and error pages.
+## What you can do
 
-## Tech and packages
+**Without an account**
+- See every request that still needs a donor, filter by blood group and district.
+- Search donors by blood group, district and upazila, and download the list as a PDF.
+- Ask the chat assistant general questions about giving blood.
+- Register with your name, email, photo, blood group, district, upazila and a password.
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Radix), better-auth with @better-auth/mongo-adapter and the jwt plugin, mongodb, @tanstack/react-query, motion, recharts, sonner, lucide-react, date-fns, jspdf and jspdf-autotable.
+**As a donor**
+- Open a request and press Donate. The request moves to "in progress" and the requester sees your name and email.
+- Create a request (requester name and email are filled in for you and can't be changed).
+- Your dashboard shows your 3 newest requests. Mark them done or canceled while they are in progress, edit, delete (with a confirm step) or view them.
+- My Donation Requests lists all of them with a status filter and pages.
+- Profile page: read only until you press Edit, then Save. Your email never changes.
+- Give money to the platform through SSLCommerz and see every fund in a table.
+
+**As a volunteer**
+- Dashboard with totals and daily, weekly and monthly request charts.
+- See all requests with a filter and change their status. Nothing else.
+
+**As an admin**
+- The same dashboard as volunteers.
+- All users: filter by status or role, search, and block, unblock, make volunteer or make admin from a 3 dot menu.
+- All requests with full control.
+
+A blocked user can still log in and look around, but can't create requests. A reload on any private page keeps you logged in.
+
+## Demo roles
+
+There are three demo accounts, one each for admin, volunteer and donor. The logins are shared with the assignment submission, not in this repo.
+
+## How it works
+
+- Login is Better Auth (email and password) with the MongoDB adapter. New accounts are always active donors. The role can't be sent from the browser.
+- For the API, the site asks Better Auth for a short JWT and sends it as a Bearer token. The server checks it against the site's public keys and reads the role from the database on every call.
+- Avatars go to ImgBB through a small route on this site, so the ImgBB key never reaches the browser.
+- District and upazila lists come from the bangladesh-geocode data and are bundled with the site.
+
+## Packages
+
+next, react, typescript, tailwindcss, shadcn/ui (radix-ui), better-auth, @better-auth/mongo-adapter, mongodb, @tanstack/react-query, motion, recharts, sonner, lucide-react, date-fns, jspdf, jspdf-autotable, next-themes.
 
 ## Run it locally
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the values
+cp .env.example .env.local
 npm run dev
 ```
 
-| Variable | What it is |
-| --- | --- |
-| `NEXT_PUBLIC_APP_URL` | this app's url |
-| `NEXT_PUBLIC_API_URL` | the Express server's url |
-| `BETTER_AUTH_URL` | same as the app url |
-| `BETTER_AUTH_SECRET` | a long random string |
-| `MONGODB_URI` / `DB_NAME` | the same database the server uses |
-| `IMGBB_API_KEY` | ImgBB key for avatar uploads (used on the server side only) |
-
-Admins are made from the database (`npm run make-admin -- <email>` in the server repo).
+Every variable is explained in `.env.example`. The server must be running too (see the server repo). An admin is made from the database with `npm run make-admin -- <email>` in the server repo.
