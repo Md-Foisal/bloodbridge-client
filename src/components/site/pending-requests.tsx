@@ -17,8 +17,7 @@ import type { DonationRequest } from "@/lib/types";
 import Chip from "./chip";
 import RequestCard from "./request-card";
 import RequestsHeader from "./requests-header";
-// the one line to change when the real hook lands: from "@/hooks/use-requests-page"
-import { useRequestsPage, type RequestsPage } from "./requests-page-adapter";
+import { useRequestsPage } from "@/hooks/use-requests-page";
 
 const pill = "h-9 rounded-full pr-3 pl-3.5 font-medium data-[size=default]:h-9";
 const picked = "border-foreground bg-foreground text-background dark:bg-foreground dark:hover:bg-foreground [&_svg]:text-background";
@@ -61,7 +60,7 @@ function RequestsFromUrl() {
 
   return (
     <>
-      <RequestsHeader strip={page.strip} openDistricts={page.openDistricts} loading={query.isPending} />
+      <RequestsHeader strip={page.strip} openDistricts={page.openDistricts} loading={query.isPending} urgency={filters.urgency} onUrgency={(u) => setFilter("urgency", filters.urgency === u ? "" : u)} />
       <div className="wrap space-y-8 py-10 md:py-14">
         <div ref={top} className="scroll-mt-24 space-y-4">
           <div role="group" aria-labelledby="filter-group" className={row}>
@@ -221,8 +220,8 @@ function Lane({ id, title, note, rows, critical }: { id: string; title: string; 
 }
 
 // nothing on the list: say why, show where the nearest open requests are, and offer to post one
-function NoRequests({ page }: { page: RequestsPage }) {
-  const { empty, filters, chips, clear, openDistricts } = page;
+function NoRequests({ page }: { page: ReturnType<typeof useRequestsPage> }) {
+  const { empty, filters, clear, openDistricts } = page;
   const here = findPoint(region, filters.districtId);
   // the closest districts that do have an open request, when a district was picked
   const near = here
@@ -273,7 +272,7 @@ function NoRequests({ page }: { page: RequestsPage }) {
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href={empty.action.href}>{empty.action.label}</Link>
         </Button>
-        {chips.length > 0 && (
+        {empty.filtered && (
           <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={clear}>
             Clear filters
           </Button>

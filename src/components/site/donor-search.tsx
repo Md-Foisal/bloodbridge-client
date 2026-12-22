@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import LocationSelect from "@/components/forms/location-select";
 import { region } from "@/components/home/map/current";
-import { findPoint } from "@/components/home/map/region";
 import { BloodBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -24,8 +23,8 @@ import type { PublicDonor } from "@/lib/types";
 import { readFilters } from "@/lib/url-filters";
 import { cn } from "@/lib/utils";
 import Chip from "./chip";
-// the one line to change when the real ones land: nearestDistricts from "@/lib/nearest", useMyLocation from the hooks
-import { nearestDistricts, useMyLocation } from "./location-adapter";
+import { useMyLocation } from "@/hooks/use-my-location";
+import { neighbours } from "@/lib/nearest";
 
 function availabilityText(d: PublicDonor) {
   if (d.available === false) return "Not available right now";
@@ -74,15 +73,6 @@ function SearchForm({ initial }: { initial: Query }) {
     mutate(initial);
   }, [hasInitial, initial, mutate]);
 
-  // "Use my location" fills the district once for each answer from the browser. the visitor can still change it
-  const location = useMyLocation();
-  const [located, setLocated] = useState<string | null>(null);
-  const foundId = location.status === "done" ? (location.district?.id ?? null) : null;
-  if (foundId !== located) {
-    setLocated(foundId);
-    if (foundId) setLoc({ districtId: foundId, upazilaId: "" });
-  }
-
   function run(q: Query) {
     setSearched(q);
     search.mutate(q);
@@ -97,23 +87,22 @@ function SearchForm({ initial }: { initial: Query }) {
     run({ bloodGroup, ...loc });
   }
 
-  // the same search in another district, from the "Also try" line
-  function tryDistrict(districtId: string) {
-    setLoc({ districtId, upazilaId: "" });
-    run({
-      bloodGroup: searched?.bloodGroup ?? bloodGroup,
-      districtId,
-      upazilaId: "",
-    });
+  // a quick group chip fills the form and searches at once, keeping the place already picked
+  function pickGroup(g: string) {
+    setBloodGroup(g);
+    run({ bloodGroup: g, ...loc });
   }
 
+  // a district from "Use my location" or an "Also try" chip is filled in and searched at once, with the group already picked
+  function tryDistrict(districtId: string) {
+    setLoc({ districtId, upazilaId: "" });
+    run({ bloodGroup, districtId, upazilaId: "" });
+  }
+  // the position is only compared with the district centres in the browser: nothing is stored or sent
+  const location = useMyLocation((d) => tryDistrict(d.id));
+
   // the three districts whose centre is closest to the one that was searched
-  const centre = findPoint(region, searched?.districtId);
-  const nearby = centre
-    ? nearestDistricts(centre.lat, centre.lon, 4)
-        .filter((d) => d.id !== centre.id)
-        .slice(0, 3)
-    : [];
+  const nearby = searched?.districtId ? neighbours(region, searched.districtId, 3) : [];
   const alsoTry = nearby.length > 0 && (
     <div className="flex flex-wrap items-center gap-2">
       <p className="text-sm font-medium">Also try</p>
@@ -151,7 +140,7 @@ function SearchForm({ initial }: { initial: Query }) {
             </p>
             <div className="flex flex-wrap gap-2">
               {BLOOD_GROUPS.map((g) => (
-                <Chip key={g} on={bloodGroup === g} onClick={() => setBloodGroup(g)}>
+                <Chip key={g} on={bloodGroup === g} onClick={() => pickGroup(g)}>
                   {g.replace("-", "−")}
                 </Chip>
               ))}
@@ -165,11 +154,11 @@ function SearchForm({ initial }: { initial: Query }) {
             </Button>
           </form>
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-            <Button type="button" variant="outline" size="sm" className="h-9 self-start" onClick={location.locate} disabled={location.status === "asking"}>
-              {location.status === "asking" ? <Loader2 className="animate-spin" /> : <LocateFixed />} Use my location
+            <Button type="button" variant="outline" size="sm" className="h-9 self-start" onClick={location.locate} disabled={location.busy}>
+              {location.busy ? <Loader2 className="animate-spin" /> : <LocateFixed />} Use my location
             </Button>
             <p role="status" className="text-sm leading-snug text-muted-foreground">
-              {location.message || "Fills in the nearest district. Your location is not stored or sent."}
+              {location.message ? `${location.message}${location.status === "done" ? ". Your location is not stored or sent." : ""}` : "Fills in the nearest district. Your location is not stored or sent."}
             </p>
           </div>
         </CardContent>

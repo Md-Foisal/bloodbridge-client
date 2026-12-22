@@ -1,17 +1,22 @@
-import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import OpenDistrictsMap from "./open-districts-map";
 
 interface Props {
-  // the live numbers; undefined while they load
-  strip?: { open: number; critical: number; urgent: number; text: string };
+  // the live numbers for the group and district in the filters; null while they load
+  strip?: { open: number; critical: number; urgent: number; text: string } | null;
   // ids of the districts with an open request
   openDistricts?: string[];
   loading?: boolean;
+  // the urgency filter in use, and the way to switch it from the strip
+  urgency?: string;
+  onUrgency?: (urgency: "critical" | "urgent") => void;
 }
 
+const link = "group flex items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card";
+const word = "text-muted-foreground underline-offset-4 group-hover:text-foreground group-hover:underline group-aria-pressed:text-foreground group-aria-pressed:underline";
+
 // the top band of the requests page: the title, the live numbers and the small map of where the need is
-export default function RequestsHeader({ strip, openDistricts, loading }: Props) {
+export default function RequestsHeader({ strip, openDistricts, loading, urgency, onUrgency }: Props) {
   const places = openDistricts?.length ?? 0;
   return (
     <section className="border-b bg-card">
@@ -33,24 +38,26 @@ export default function RequestsHeader({ strip, openDistricts, loading }: Props)
                   <span className="font-semibold">{strip.open}</span> <span className="text-muted-foreground">open</span>
                 </span>
               </li>
-              <li>
-                <Link href="/donation-requests?urgency=critical" className="group flex items-center gap-2">
-                  <span aria-hidden className="size-2 rounded-full bg-primary" />
-                  <span>
-                    <span className="font-semibold">{strip.critical}</span>{" "}
-                    <span className="text-muted-foreground underline-offset-4 group-hover:text-foreground group-hover:underline">critical</span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/donation-requests?urgency=urgent" className="group flex items-center gap-2">
-                  <span aria-hidden className="size-2 rounded-full bg-warn" />
-                  <span>
-                    <span className="font-semibold">{strip.urgent}</span>{" "}
-                    <span className="text-muted-foreground underline-offset-4 group-hover:text-foreground group-hover:underline">urgent</span>
-                  </span>
-                </Link>
-              </li>
+              {strip.critical > 0 && (
+                <li>
+                  <button type="button" aria-pressed={urgency === "critical"} onClick={() => onUrgency?.("critical")} className={link}>
+                    <span aria-hidden className="size-2 rounded-full bg-primary" />
+                    <span>
+                      <span className="font-semibold">{strip.critical}</span> <span className={word}>critical</span>
+                    </span>
+                  </button>
+                </li>
+              )}
+              {strip.urgent > 0 && (
+                <li>
+                  <button type="button" aria-pressed={urgency === "urgent"} onClick={() => onUrgency?.("urgent")} className={link}>
+                    <span aria-hidden className="size-2 rounded-full bg-warn" />
+                    <span>
+                      <span className="font-semibold">{strip.urgent}</span> <span className={word}>urgent</span>
+                    </span>
+                  </button>
+                </li>
+              )}
             </ul>
           ) : loading ? (
             <Skeleton className="h-6 w-56 max-w-full" />
