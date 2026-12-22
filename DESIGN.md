@@ -431,3 +431,43 @@ count next to a high request count never looks like failure.
 - **Lowest group.** The donors by group card ends with the lowest group. Its tile gets an ink border.
   Red ink, a red tile and the warning icon only when the group is really short (`lowest.warn`); otherwise
   the line is neutral and says why it is not short.
+
+## Blood needed now round 13
+
+One rule, shared with the stats band: a group's level comes from open requests against donors ready to give today.
+The section lives in `src/components/home/need/` and prints what the hooks hand over, nothing else.
+
+- **Data**: `need/use-need-data.ts` is the only file that meets the hooks (`useNeedNow()` and `useActivity()`). While
+  `view` is `null` (a server without ready counts) no card is drawn: the dashed "not loading right now" panel stands in
+  and the feed carries on. The old Critical / High / Normal levels are gone and never come back as a fallback.
+- **Layout**: from `lg` the eight cards take two thirds (4 x 2) and "Just now" one third at exactly the cards' height;
+  the feed is laid over its cell, so the cards set the height and the list scrolls inside. One quiet line runs under
+  both. Phones: cards in two columns, the line, then the feed at its natural height.
+- **Card** (`need/need-grid.tsx`): all eight are one size (`auto-rows-fr`). Top row: the group at 28px bold and the
+  level chip (24px pill, 12px semibold, 1px border). Then `text` ("8 open · 17 ready") at 15px; it breaks only at its
+  dot, and the trend arrow stays with the last part. The action sits on the bottom edge.
+- **Levels**: Short is `primary` red ink in the chip plus a 3px red edge inside the card's left side (inset 16px, so the
+  corners stay round). Tight is `warn` amber ink. Covered is muted grey. The word is always there, so the level never
+  leans on colour. Red here means blood is needed, as in the band; no red fills.
+- **Trend**: a 16px arrow after the counts (up-right, down-right, a dash for no change), `trend.text` as its tooltip and
+  for screen readers ("+2 since yesterday"). Grey; red only when `trend.alert` (a short group that got busier).
+- **Who can give** (`need/compat-card.tsx`): the top of each card is a real button and the card is the panel's anchor.
+  A mouse resting on the card opens it and a click keeps it; a tap or Enter / Space toggles it; arriving with the
+  keyboard shows it and tabbing on closes it; Esc or a click outside closes it. Same popover look as the band
+  (`w-72`, `rounded-xl`, 16px padding, above the card): "Who can give to B−", the donor groups as 28px outline chips
+  (the group itself in an ink border), "2 ready today", `receiveText`, and the general-rule note under a hairline. The
+  panel holds nothing to press, so focus never moves into it; the button's name already carries `receiveText`.
+- **Donor line**: `givesText` ("O− can give to everyone") once, muted, at the right end of the line under the grid,
+  and again inside the O− panel.
+- **Action**: `action.kind === "help"` (Short and Tight) is the `outline` button, size `sm`: "I'm B−, I can help".
+  Never the red button: eight cards must not shout. `"see"` (Covered) is a muted underlined text link, "See requests".
+  The hrefs come from the hook, which knows about login.
+- **Line under the grid**: `view.summary.text`, drawn like the band's own sentence: red ink with a 6px dot when a group
+  is short, muted grey when all are covered.
+- **Feed** (`need/need-feed.tsx`): a red dot is a new request, an ink ring a donor stepping in. Only items with
+  `isNew` slide in: height and opacity from the top, 0.42s, while the oldest line closes the same way, so the list
+  keeps its length. Reduced motion: the new line is simply there. While there is more below, the last 44px fade out
+  (`.need-feed[data-more]`, the one rule in the "round 13 · need" block of `globals.css`); a list that scrolls is
+  focusable and named "Recent activity". It ends with "See all requests" under a hairline.
+- **Dev fixture**: `window.__needFixture = { view, feed, seeAllHref }` in the hooks' own shapes, then
+  `window.dispatchEvent(new Event("needfixture"))`. Read only when `NODE_ENV` is not production.
