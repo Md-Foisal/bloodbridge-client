@@ -7,6 +7,7 @@ import { useHeroLive } from "@/hooks/use-hero-live";
 import { useQuickSearch } from "@/hooks/use-quick-search";
 import { QUIZ_NOTE } from "@/lib/quiz";
 import ActivityFeed from "./activity-feed";
+import { useHeroGroup } from "./hero-group";
 import { DonorFaces, LiveLine } from "./hero-live";
 import NeedBand from "./need-band";
 import QuickSearch from "./quick-search";
@@ -25,7 +26,13 @@ const Faq = dynamic(() => import("./faq"));
 // "district" from the region becomes the label "District"
 export function HeroSearch({ unit }: { unit?: string }) {
   const search = useQuickSearch();
-  return <QuickSearch {...search} unit={unit && unit[0].toUpperCase() + unit.slice(1)} />;
+  // the map colours the districts by the group picked here
+  const shared = useHeroGroup();
+  const set: typeof search.set = (patch) => {
+    if (patch.bloodGroup !== undefined) shared?.setGroup(patch.bloodGroup);
+    search.set(patch);
+  };
+  return <QuickSearch {...search} set={set} unit={unit && unit[0].toUpperCase() + unit.slice(1)} />;
 }
 
 // the line above the headline: critical requests now and the last donation

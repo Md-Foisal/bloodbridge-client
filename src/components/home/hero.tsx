@@ -3,15 +3,17 @@ import { Button } from "@/components/ui/button";
 import { HeroDistrictProvider } from "@/hooks/use-hero-district";
 import { NEED_BLOOD_HREF } from "@/lib/constants";
 import { SITE_NAME } from "@/lib/site";
+import { HeroGroupProvider } from "./hero-group";
 import { HeroDonors, HeroLive, HeroSearch } from "./live-sections";
 import type { Region } from "./map/region";
 import NearestMap from "./nearest-map";
 
-// the search and the map share one picked place, kept by the provider around them
+// the search and the map share one picked place and one blood group, kept by the providers around them
 export default function Hero({ region }: { region: Region }) {
   return (
     <section aria-labelledby="hero-title">
       <HeroDistrictProvider initial={region.defaultFocus}>
+        <HeroGroupProvider>
         <div className="wrap grid items-center gap-x-10 gap-y-7 py-7 md:py-10 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[minmax(0,1fr)_38.75rem] xl:gap-x-12 xl:py-8">
           <div>
             <HeroLive />
@@ -41,6 +43,7 @@ export default function Hero({ region }: { region: Region }) {
           </div>
           <NearestMap region={region} />
         </div>
+        </HeroGroupProvider>
       </HeroDistrictProvider>
     </section>
   );
