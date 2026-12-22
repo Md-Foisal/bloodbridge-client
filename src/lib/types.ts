@@ -174,3 +174,9 @@ export interface ActivityEvent {
   district: string | null;
   at: string;
 }
+
+// GET /stats/coverage: active donors per district, optionally of one blood group
+export interface DistrictCoverage {
+  districtId: string;
+  donors: number;
+}

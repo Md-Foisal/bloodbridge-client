@@ -1,6 +1,7 @@
 import type {
   ActivityEvent,
   AppNotification,
+  DistrictCoverage,
   DashboardStats,
   DonationRequest,
   Funding,
@@ -131,6 +132,8 @@ export const endpoints = {
     api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
   bloodNeed: () => api<{ data: GroupNeedRow[] }>("/stats/need"),
   activity: (limit = 6) => api<{ data: ActivityEvent[] }>("/stats/activity", { query: { limit } }),
+  coverage: (bloodGroup?: string) =>
+    api<{ data: DistrictCoverage[] }>("/stats/coverage", { query: { bloodGroup: bloodGroup || undefined } }),
   donorFaces: (limit = 5) => api<{ data: string[] }>("/stats/faces", { query: { limit } }),
   publicStats: () => api<{ data: PublicStats }>("/stats/public"),
   contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
