@@ -11,6 +11,7 @@ const groups = [
       { href: "/donation-requests", label: "Donation requests" },
       { href: "/search", label: "Search donors" },
       { href: "/register", label: "Join as a donor" },
+      { href: "/eligibility", label: "Who can give blood?" },
     ],
   },
   {
@@ -21,6 +22,12 @@ const groups = [
       { href: "/funding", label: "Funding" },
     ],
   },
+];
+
+const legal = [
+  { href: "/about", label: "About" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 const socials = [
@@ -94,9 +101,19 @@ export default function Footer() {
       <div className="border-t">
         <div className="wrap flex flex-col gap-1 pt-5 pb-24 text-sm sm:pb-5 sm:pr-24 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {SITE_NAME}. For a medical emergency, call your local emergency number first.
           </p>
-          <p>For a medical emergency, call your local emergency number first.</p>
+          <nav aria-label="About and legal">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {legal.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={footLink}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>
