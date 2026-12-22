@@ -19,14 +19,20 @@ export default function CountUp({ value, format = String, delay = 0 }: Props) {
   const inView = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
   const live = hydrated && !reduce && typeof IntersectionObserver !== "undefined";
   const [shown, setShown] = useState<number | null>(null);
+  const now = useRef(0);
 
   useEffect(() => {
     if (!live || !inView) return;
-    const controls = animate(0, value, {
-      duration: 1.1,
-      delay,
+    // a value that changes while it is still counting carries on from the number on screen, not from zero
+    const start = now.current;
+    const controls = animate(start, value, {
+      duration: start ? 0.6 : 1.1,
+      delay: start ? 0 : delay,
       ease: [0.22, 0.61, 0.36, 1],
-      onUpdate: (n) => setShown(Math.round(n)),
+      onUpdate: (n) => {
+        now.current = n;
+        setShown(Math.round(n));
+      },
     });
     return () => controls.stop();
   }, [live, inView, value, delay]);

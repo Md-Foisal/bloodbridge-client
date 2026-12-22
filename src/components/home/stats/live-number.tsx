@@ -34,17 +34,23 @@ export default function LiveNumber({ value, format, delay = 0, change, changeKey
   const inView = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
   const live = hydrated && !reduce && typeof IntersectionObserver !== "undefined";
   const [shown, setShown] = useState<number | null>(null);
+  const now = useRef(0);
   const [counted, setCounted] = useState(false);
   // the last change that has finished playing; one that was there before the first paint is never played
   const [played, setPlayed] = useState(changeKey);
 
   useEffect(() => {
     if (!live || !inView || counted) return;
-    const controls = animate(0, value, {
-      duration: 1.1,
-      delay,
+    // a value that changes while it is still counting carries on from the number on screen, not from zero
+    const start = now.current;
+    const controls = animate(start, value, {
+      duration: start ? 0.6 : 1.1,
+      delay: start ? 0 : delay,
       ease: EASE,
-      onUpdate: (n) => setShown(Math.round(n)),
+      onUpdate: (n) => {
+        now.current = n;
+        setShown(Math.round(n));
+      },
       onComplete: () => setCounted(true),
     });
     return () => controls.stop();

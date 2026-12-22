@@ -47,7 +47,8 @@ export default function Sparkline({ points, label, series, delay = 0 }: Props) {
   }));
   const at = active === null ? null : xy[active];
 
-  // the tooltip sits over its point, pulled back inside the window when it would stick out
+  // the tooltip sits under the line, so the unit word above stays readable; it flips above only when the
+  // window has no room below, and it is pulled back inside the window when it would stick out at the sides
   useLayoutEffect(() => {
     const box = wrap.current;
     const el = tip.current;
@@ -57,6 +58,9 @@ export default function Sparkline({ points, label, series, delay = 0 }: Props) {
     const lo = 8 - rect.left;
     const hi = document.documentElement.clientWidth - 8 - rect.left - width;
     el.style.left = `${Math.round(Math.min(Math.max((at.x / W) * rect.width - width / 2, lo), Math.max(lo, hi)))}px`;
+    const below = rect.bottom + 6 + el.offsetHeight + 8 <= document.documentElement.clientHeight;
+    el.style.top = below ? "" : "auto";
+    el.style.bottom = below ? "" : "calc(100% + 4px)";
   });
 
   // a tap anywhere else puts the tooltip away
@@ -168,7 +172,7 @@ export default function Sparkline({ points, label, series, delay = 0 }: Props) {
           ref={tip}
           aria-hidden
           data-band-tip
-          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1 rounded-md bg-foreground px-2 py-1 text-xs leading-tight font-medium whitespace-nowrap text-background shadow-sm"
+          className="pointer-events-none absolute top-full left-0 z-20 mt-1.5 rounded-md bg-foreground px-2 py-1 text-xs leading-tight font-medium whitespace-nowrap text-background shadow-sm"
         >
           {points[active].text}
         </span>
