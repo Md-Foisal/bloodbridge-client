@@ -110,7 +110,8 @@ export default function CompatCard({ card, className, summary, children }: Props
             ready today
           </p>
         </div>
-        <p className="leading-snug text-pretty text-muted-foreground">{card.receiveText}</p>
+        {/* the ready count is the big number just above, so the sentence drops its own copy of it */}
+        <p className="leading-snug text-pretty text-muted-foreground">{card.receiveText.replace(/ · [\d,]+ ready$/, "")}</p>
         <p className="border-t pt-2.5 text-xs leading-relaxed text-muted-foreground">
           {card.givesText && <span className="block font-medium text-foreground">{card.givesText}</span>}
           {COMPATIBILITY_NOTE}
