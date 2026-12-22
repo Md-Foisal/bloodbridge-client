@@ -46,3 +46,4 @@ CLAUDE.md
 .claude/
 .vercel
 .vercelignore
+!.env.example

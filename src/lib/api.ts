@@ -1,0 +1,145 @@
+import type {
+  DashboardStats,
+  DonationRequest,
+  Funding,
+  Me,
+  Paged,
+  PublicDonor,
+  PublicStats,
+  RequestInput,
+} from "./types";
+import type { BloodGroup, RequestStatus, Role, UserStatus } from "./constants";
+
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
+
+let cachedToken: { value: string; expiresAt: number } | null = null;
+
+// asks better auth for a short lived jwt, the express api checks it
+export async function getToken(): Promise<string | null> {
+  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.value;
+  const res = await fetch("/api/auth/token", { credentials: "include" }).catch(() => null);
+  if (!res?.ok) return null;
+  const data = (await res.json().catch(() => ({}))) as { token?: string };
+  if (!data.token) return null;
+  // token lives 1h, ask again a bit before that
+  cachedToken = { value: data.token, expiresAt: Date.now() + 50 * 60 * 1000 };
+  return data.token;
+}
+
+export function clearToken() {
+  cachedToken = null;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+type Query = Record<string, string | number | undefined | null>;
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  auth?: boolean;
+  query?: Query;
+}
+
+function withQuery(path: string, query?: Query) {
+  if (!query) return path;
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    if (v !== undefined && v !== null && v !== "" && v !== "all") params.set(k, String(v));
+  }
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
+export async function api<T>(path: string, { method = "GET", body, auth = false, query }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  if (auth) {
+    const token = await getToken();
+    if (!token) throw new ApiError("Please log in first", 401);
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api${withQuery(path, query)}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("Can't reach the server right now, try again in a bit", 0);
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) clearToken();
+    const d = data as { message?: string; code?: string };
+    throw new ApiError(d.message || "Something went wrong", res.status, d.code);
+  }
+  return data as T;
+}
+
+export function errorMessage(err: unknown) {
+  if (err instanceof Error) return err.message;
+  return "Something went wrong";
+}
+
+type One<T> = { data: T };
+
+// every call the pages make, in one place
+export const endpoints = {
+  // public
+  pendingRequests: (q: { page?: number; limit?: number; bloodGroup?: string; districtId?: string }) =>
+    api<Paged<DonationRequest>>("/requests/pending", { query: q }),
+  searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
+    api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
+  publicStats: () => api<PublicStats>("/stats/public"),
+  contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
+
+  // logged in
+  me: () => api<One<Me>>("/users/me", { auth: true }),
+  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId">>) =>
+    api<One<Me>>("/users/me", { method: "PATCH", body, auth: true }),
+
+  createRequest: (body: RequestInput) => api<One<DonationRequest>>("/requests", { method: "POST", body, auth: true }),
+  myRequests: (q: { status?: string; page?: number; limit?: number }) =>
+    api<Paged<DonationRequest>>("/requests/mine", { query: q, auth: true }),
+  myRecentRequests: () => api<{ data: DonationRequest[] }>("/requests/mine/recent", { auth: true }),
+  request: (id: string) => api<One<DonationRequest>>(`/requests/${id}`, { auth: true }),
+  updateRequest: (id: string, body: Partial<RequestInput>) =>
+    api<One<DonationRequest>>(`/requests/${id}`, { method: "PATCH", body, auth: true }),
+  deleteRequest: (id: string) => api(`/requests/${id}`, { method: "DELETE", auth: true }),
+  setRequestStatus: (id: string, status: RequestStatus) =>
+    api<One<DonationRequest>>(`/requests/${id}/status`, { method: "PATCH", body: { status }, auth: true }),
+  donate: (id: string) => api<One<DonationRequest>>(`/requests/${id}/donate`, { method: "POST", auth: true }),
+
+  fundings: (q: { page?: number; limit?: number }) =>
+    api<Paged<Funding> & { meta: { totalAmount?: number } }>("/fundings", { query: q, auth: true }),
+  checkout: (amount: number) => api<{ url: string }>("/fundings/checkout", { method: "POST", body: { amount }, auth: true }),
+
+  // admin + volunteer
+  allRequests: (q: { status?: string; page?: number; limit?: number; search?: string }) =>
+    api<Paged<DonationRequest>>("/requests", { query: q, auth: true }),
+  dashboardStats: () => api<One<DashboardStats> | DashboardStats>("/stats/dashboard", { auth: true }),
+
+  // admin
+  users: (q: { status?: string; role?: string; search?: string; page?: number; limit?: number }) =>
+    api<Paged<Me>>("/admin/users", { query: q, auth: true }),
+  setUserStatus: (id: string, status: UserStatus) =>
+    api<One<Me>>(`/admin/users/${id}/status`, { method: "PATCH", body: { status }, auth: true }),
+  setUserRole: (id: string, role: Role) =>
+    api<One<Me>>(`/admin/users/${id}/role`, { method: "PATCH", body: { role }, auth: true }),
+};
+
+export type { BloodGroup };

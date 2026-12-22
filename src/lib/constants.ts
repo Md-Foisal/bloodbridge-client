@@ -1,0 +1,20 @@
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+export const REQUEST_STATUSES = ["pending", "inprogress", "done", "canceled"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export const STATUS_LABEL: Record<RequestStatus, string> = {
+  pending: "Pending",
+  inprogress: "In progress",
+  done: "Done",
+  canceled: "Canceled",
+};
+
+export const ROLES = ["donor", "volunteer", "admin"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const USER_STATUSES = ["active", "blocked"] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
+export const PAGE_SIZE = 8;
