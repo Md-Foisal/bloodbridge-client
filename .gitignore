@@ -41,9 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 # local tooling notes
-AGENTS.md
-CLAUDE.md
-.claude/
 .vercel
 .vercelignore
 !.env.example
