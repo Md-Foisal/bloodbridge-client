@@ -22,7 +22,8 @@ import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/consta
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 
-// owner: own requests, admin: any request, volunteer: can only change the status
+// owner: done / cancel while in progress, edit, delete. admin: same on every request and any status.
+// volunteer: can only change the status
 export type TableMode = "owner" | "admin" | "volunteer";
 
 function IconAction({ label, children, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
@@ -95,7 +96,7 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
-                      {mode !== "volunteer" && r.status === "inprogress" && (
+                      {mode === "owner" && r.status === "inprogress" && (
                         <>
                           <Button
                             size="sm"
@@ -115,13 +116,14 @@ export default function RequestTable({ requests, mode }: { requests: DonationReq
                           </Button>
                         </>
                       )}
-                      {mode === "volunteer" ? (
+                      {mode !== "owner" && (
                         <StatusMenu
                           value={r.status}
                           disabled={busy}
                           onChange={(status) => setStatus.mutate({ id: r._id, status })}
                         />
-                      ) : (
+                      )}
+                      {mode !== "volunteer" && (
                         <>
                           <IconAction label="Edit" asChild>
                             <Link href={`/dashboard/donation-requests/${r._id}/edit`}>
