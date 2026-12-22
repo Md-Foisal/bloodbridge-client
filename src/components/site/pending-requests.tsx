@@ -1,0 +1,89 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { HeartHandshake } from "lucide-react";
+import BloodGroupSelect from "@/components/forms/blood-group-select";
+import EmptyState from "@/components/shared/empty-state";
+import ErrorState from "@/components/shared/error-state";
+import PaginationBar from "@/components/shared/pagination-bar";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { endpoints, errorMessage } from "@/lib/api";
+import { districts } from "@/lib/geo";
+import RequestCard from "./request-card";
+
+export default function PendingRequests() {
+  const [bloodGroup, setBloodGroup] = useState("");
+  const [districtId, setDistrictId] = useState("");
+  const [page, setPage] = useState(1);
+
+  const query = useQuery({
+    queryKey: ["requests", "pending", bloodGroup, districtId, page],
+    queryFn: () => endpoints.pendingRequests({ bloodGroup, districtId, page, limit: 12 }),
+    placeholderData: keepPreviousData,
+  });
+  const rows = query.data?.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-[repeat(2,minmax(0,14rem))_1fr] sm:items-end">
+        <BloodGroupSelect
+          allowAny
+          value={bloodGroup}
+          onChange={(v) => {
+            setBloodGroup(v);
+            setPage(1);
+          }}
+        />
+        <div className="grid gap-2">
+          <Label htmlFor="filter-district">District</Label>
+          <Select
+            value={districtId || "all"}
+            onValueChange={(v) => {
+              setDistrictId(v === "all" ? "" : v);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger id="filter-district" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              <SelectItem value="all">Any district</SelectItem>
+              {districts.map((d) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        {query.data && <p className="text-sm text-muted-foreground sm:text-right">{query.data.meta.total} people waiting for a donor</p>}
+      </div>
+
+      {query.isPending ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-64 rounded-xl" />
+          ))}
+        </div>
+      ) : query.isError ? (
+        <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<HeartHandshake className="size-5" />}
+          title="No pending requests right now"
+          description={bloodGroup || districtId ? "Try another blood group or district." : "Every request has found a donor. Check back later."}
+        />
+      ) : (
+        <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${query.isPlaceholderData ? "opacity-60" : ""}`}>
+          {rows.map((r, i) => (
+            <RequestCard key={r._id} request={r} index={i} />
+          ))}
+        </div>
+      )}
+      <PaginationBar meta={query.data?.meta} onPage={setPage} />
+    </div>
+  );
+}
