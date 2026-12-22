@@ -13,7 +13,7 @@ export default async function RegisterPage() {
       wide
       title="Join as a donor"
       description="Your details help patients in your area find you when they need blood."
-      footer={{ text: "Already have an account?", href: "/login", link: "Login" }}
+      footer={{ text: "Already have an account?", href: "/login", link: "Log in" }}
     >
       <RegisterForm />
     </AuthCard>

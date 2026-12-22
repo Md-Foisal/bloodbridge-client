@@ -45,7 +45,7 @@ function validate(f: typeof empty): Errors {
 }
 
 function FieldError({ msg }: { msg?: string }) {
-  return msg ? <p className="text-xs text-destructive">{msg}</p> : null;
+  return msg ? <p className="text-sm text-destructive">{msg}</p> : null;
 }
 
 export default function RegisterForm() {
@@ -93,24 +93,24 @@ export default function RegisterForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5" noValidate>
-      <div className="grid gap-2">
+    <form onSubmit={onSubmit} className="grid gap-6" noValidate>
+      <div className="grid gap-2 rounded-lg border bg-muted/40 p-4">
         <Label>Profile photo</Label>
         <AvatarUpload value={form.image} onChange={(image) => set({ image })} onUploadingChange={setUploading} />
         <FieldError msg={errors.image} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+        <div className="grid content-start gap-2">
           <Label htmlFor="name">Full name</Label>
           <Input id="name" autoComplete="name" value={form.name} onChange={(e) => set({ name: e.target.value })} />
           <FieldError msg={errors.name} />
         </div>
-        <div className="grid gap-2">
+        <div className="grid content-start gap-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => set({ email: e.target.value })} />
           <FieldError msg={errors.email} />
         </div>
-        <div className="grid gap-1">
+        <div className="grid content-start gap-2">
           <BloodGroupSelect value={form.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} />
           <FieldError msg={errors.bloodGroup} />
         </div>
@@ -122,14 +122,15 @@ export default function RegisterForm() {
           idPrefix="register"
         />
         {(errors.districtId || errors.upazilaId) && (
-          <p className="text-xs text-destructive sm:col-span-2">{errors.districtId || errors.upazilaId}</p>
+          <p className="-mt-2 text-sm text-destructive sm:col-span-2">{errors.districtId || errors.upazilaId}</p>
         )}
-        <div className="grid gap-2">
+        <div className="grid content-start gap-2">
           <Label htmlFor="password">Password</Label>
           <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} />
           <FieldError msg={errors.password} />
+          <p className="text-sm text-muted-foreground">At least 6 characters, with one uppercase and one lowercase letter.</p>
         </div>
-        <div className="grid gap-2">
+        <div className="grid content-start gap-2">
           <Label htmlFor="confirmPassword">Confirm password</Label>
           <PasswordInput
             id="confirmPassword"
@@ -140,8 +141,7 @@ export default function RegisterForm() {
           <FieldError msg={errors.confirmPassword} />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">At least 6 characters, with one uppercase and one lowercase letter.</p>
-      <Button type="submit" disabled={loading || uploading} className="w-full">
+      <Button type="submit" size="lg" disabled={loading || uploading} className="w-full">
         {loading && <Loader2 className="animate-spin" />} Create account
       </Button>
     </form>

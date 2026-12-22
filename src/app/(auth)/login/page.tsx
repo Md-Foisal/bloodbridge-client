@@ -12,7 +12,7 @@ export default async function LoginPage() {
   return (
     <AuthCard
       title="Welcome back"
-      description="Log in to manage your donation requests and help someone today."
+      description="Log in to manage your donation requests and see who needs blood near you."
       footer={{ text: "New here?", href: "/register", link: "Create an account" }}
     >
       <Suspense>
