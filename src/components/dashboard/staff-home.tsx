@@ -1,26 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Droplets, HandCoins, Users } from "lucide-react";
 import ErrorState from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { endpoints, errorMessage } from "@/lib/api";
+import { useDashboardStats } from "@/hooks/use-dashboard";
+import { errorMessage } from "@/lib/api";
 import { formatTaka } from "@/lib/format";
-import type { DashboardStats } from "@/lib/types";
 import RegionCoverage from "./region-coverage";
 import RequestCharts from "./request-charts";
 import StatCard from "./stat-card";
+import { useDashboardUser } from "./user-context";
+import VolunteerToday from "./volunteer-today";
 import Welcome from "./welcome";
 
 // same page for admin and volunteer (doc 4.2 / 4.3)
 export default function StaffHome() {
-  const stats = useQuery({
-    queryKey: ["stats", "dashboard"],
-    queryFn: async () => {
-      const res = await endpoints.dashboardStats();
-      return ("data" in res ? res.data : res) as DashboardStats;
-    },
-  });
+  const user = useDashboardUser();
+  // the last numbers seen in this browser show at once, fresh ones replace them
+  const stats = useDashboardStats();
 
   return (
     <>
@@ -51,8 +48,14 @@ export default function StaffHome() {
               hint="Every request posted so far"
             />
           </div>
+          {user.role === "volunteer" && <VolunteerToday />}
+          {stats.peak && (
+            <p className="text-sm text-muted-foreground" data-peak-strip>
+              {stats.peak.text}
+            </p>
+          )}
           <RequestCharts stats={stats.data} />
-          <RegionCoverage bloodGroups={stats.data.bloodGroups} />
+          <RegionCoverage bloodGroups={stats.data.bloodGroups} lowest={stats.lowest} />
         </div>
       )}
     </>

@@ -15,7 +15,8 @@ export default function Welcome({ note }: { note: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.section
-      initial={{ opacity: 0, y: 8 }}
+      // no fade in: the greeting is in the first paint, even before the page's script has run
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduce ? 0 : 0.35, ease: "easeOut" }}
       className="reveal mb-6 border-b pb-6"

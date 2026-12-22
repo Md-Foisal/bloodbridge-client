@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { clearToken } from "@/lib/api";
 import { signOut } from "@/lib/auth-client";
+import { clearSnapshots } from "@/lib/snapshot";
 import { initials } from "@/lib/format";
 
 export function useLogout() {
@@ -22,6 +23,8 @@ export function useLogout() {
   return async () => {
     await signOut();
     clearToken();
+    // the last dashboard numbers belong to this user, not the next person on this device
+    clearSnapshots();
     toast.success("You are logged out");
     router.push("/");
     router.refresh();

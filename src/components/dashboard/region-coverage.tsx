@@ -10,7 +10,13 @@ import type { DashboardStats } from "@/lib/types";
 
 // where the open requests are, on the same dot map as the home page,
 // next to the donors counted by blood group
-export default function RegionCoverage({ bloodGroups }: { bloodGroups: DashboardStats["bloodGroups"] }) {
+export default function RegionCoverage({
+  bloodGroups,
+  lowest,
+}: {
+  bloodGroups: DashboardStats["bloodGroups"];
+  lowest?: { bloodGroup: string; warn: boolean; text: string } | null;
+}) {
   // the requests still open now, the same list the home page map uses, so both agree
   const pins = useRequestPins();
   const publicStats = usePublicStats();
@@ -87,6 +93,11 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
           Donors by blood group
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Registered donors in each of the {BLOOD_GROUPS.length} groups.</p>
+        {lowest?.warn && (
+          <p className="mt-3 text-sm font-medium text-primary" data-lowest-group>
+            {lowest.text}
+          </p>
+        )}
         <dl className="mt-6 grid grid-cols-4 gap-2.5">
           {BLOOD_GROUPS.map((g) => (
             <div key={g} className="flex aspect-square flex-col items-center justify-center rounded-lg border tabular-nums">
