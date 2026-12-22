@@ -5,6 +5,9 @@ import { useEffect, useRef } from "react";
 import { useNow } from "@/hooks/use-now";
 import { endpoints } from "@/lib/api";
 import { countdownLabel } from "@/lib/countdown";
+import { dropGroup, dropOrigin, donorsByDistrict, type DropOrigin } from "@/lib/drop-origin";
+import { region as defaultRegion } from "@/components/home/map/current";
+import type { Region } from "@/components/home/map/region";
 import { districts } from "@/lib/geo";
 import type { BloodGroup, Urgency } from "@/lib/constants";
 import type { ActivityEvent } from "@/lib/types";
@@ -158,4 +161,32 @@ export function useRequestPins(limit = 50) {
   const byDistrict: Record<string, RequestPin[]> = {};
   for (const pin of pins ?? []) (byDistrict[pin.districtId] ??= []).push(pin);
   return { ...query, data: pins, byDistrict };
+}
+
+// ---------- blood drop origin ----------
+
+export type { DropOrigin };
+
+// where the drop starts for the chosen district: the nearest district with a donor of the group in play
+// (hero group, else the focused request's group, else any). null while loading or with no district chosen
+export function useDropOrigin({
+  toId,
+  heroGroup,
+  requestGroup,
+  region = defaultRegion,
+}: {
+  toId: string | null | undefined;
+  heroGroup?: string | null;
+  requestGroup?: string | null;
+  region?: Pick<Region, "points">;
+}): DropOrigin | null {
+  const group = dropGroup(heroGroup, requestGroup);
+  const coverage = useQuery({
+    queryKey: ["stats", "coverage", group ?? undefined],
+    queryFn: async () => (await endpoints.coverage(group ?? undefined)).data,
+    enabled: Boolean(toId),
+    staleTime: 60_000,
+  });
+  if (!toId || !coverage.data) return null;
+  return dropOrigin(region, toId, donorsByDistrict(coverage.data), group);
 }
