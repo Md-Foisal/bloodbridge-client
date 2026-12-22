@@ -7,6 +7,7 @@ import ErrorState from "@/components/shared/error-state";
 import TableSkeleton from "@/components/shared/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { endpoints, errorMessage } from "@/lib/api";
+import { ImpactRow } from "./eligibility-card";
 import RequestTable from "./request-table";
 import Welcome from "./welcome";
 
@@ -17,6 +18,9 @@ export default function DonorHome() {
   return (
     <>
       <Welcome note="Here is what is happening with the blood requests you created. Thank you for showing up for someone." />
+      <div className="mb-10">
+        <ImpactRow />
+      </div>
       {recent.isPending ? (
         <TableSkeleton rows={3} cols={7} />
       ) : recent.isError ? (
