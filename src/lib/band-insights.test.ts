@@ -6,15 +6,17 @@ const rows = (o: Record<string, number>) => Object.entries(o).map(([bloodGroup, 
 const DONORS = { one: "donor", many: "donors" };
 
 describe("shortages", () => {
-  it("marks a group short with fewer than two ready donors per open request", () => {
-    const s = shortages(rows({ "O-": 3, "A+": 10, "B+": 4 }), rows({ "O-": 2, "A+": 3, "B+": 2 }));
+  it("marks a group short when it has more open requests than ready donors", () => {
+    // the demo seed: B- 0 ready / 3 open, O- 2 / 4, B+ 12 / 8, A- 2 / 1
+    const s = shortages(rows({ "B-": 0, "O-": 2, "B+": 12, "A-": 2 }), rows({ "B-": 3, "O-": 4, "B+": 8, "A-": 1 }));
     assert.equal(s.length, 8);
-    assert.equal(s.find((r) => r.bloodGroup === "O-")?.short, true);
-    assert.equal(s.find((r) => r.bloodGroup === "A+")?.short, false);
-    assert.equal(s.find((r) => r.bloodGroup === "B+")?.short, false, "exactly 2 per request is covered");
+    assert.deepEqual(s.filter((r) => r.short).map((r) => r.bloodGroup), ["B-", "O-"]);
     assert.equal(s.find((r) => r.bloodGroup === "O-")?.badge, "Short");
     assert.equal(s.find((r) => r.bloodGroup === "O-")?.label, "O−");
-    assert.equal(s.find((r) => r.bloodGroup === "O-")?.text, "2 open · 3 donors ready");
+    assert.equal(s.find((r) => r.bloodGroup === "O-")?.text, "4 open · 2 donors ready");
+  });
+  it("counts a group with as many donors as requests as covered", () => {
+    assert.equal(shortages(rows({ "A+": 3 }), rows({ "A+": 3 })).find((r) => r.bloodGroup === "A+")?.short, false);
   });
   it("never calls a group short without open requests", () => {
     assert.ok(shortages(rows({}), rows({})).every((r) => !r.short));
@@ -28,7 +30,7 @@ describe("shortages", () => {
 describe("shortageHint", () => {
   const hint = (a: Record<string, number>, o: Record<string, number>) => shortageHint(shortages(rows(a), rows(o))).text;
   it("names one short group", () => assert.equal(hint({ "O-": 1 }, { "O-": 2 }), "O− is short right now"));
-  it("names two, the shortest first", () => assert.equal(hint({ "O-": 1, "AB-": 0 }, { "O-": 1, "AB-": 1 }), "AB− and O− are short right now"));
+  it("names two, the shortest first", () => assert.equal(hint({ "O-": 2, "B-": 0 }, { "O-": 4, "B-": 3 }), "B− and O− are short right now"));
   it("counts three or more", () => assert.equal(hint({}, { "O-": 1, "AB-": 1, "B-": 1 }), "3 groups are short right now"));
   it("is calm when nothing is short", () => {
     assert.deepEqual(shortageHint(shortages(rows({ "A+": 5 }), rows({ "A+": 1 }))), { short: false, text: "All groups covered" });

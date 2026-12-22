@@ -16,7 +16,7 @@ export interface GroupShortage {
   label: string; // "O−"
   available: number;
   open: number;
-  // a group is short when it has open requests and fewer than two donors ready for each of them
+  // a group is short when it has more open requests than donors ready to give today
   short: boolean;
   // "Short" for short groups, else ""
   badge: string;
@@ -31,7 +31,7 @@ export function shortages(available: ByGroup, open: ByGroup): GroupShortage[] {
   return BLOOD_GROUPS.map((g) => {
     const a = count(available, g);
     const o = count(open, g);
-    const short = o > 0 && a < 2 * o;
+    const short = o > a;
     return {
       bloodGroup: g,
       label: groupLabel(g),
