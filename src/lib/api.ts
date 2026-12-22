@@ -136,7 +136,7 @@ export const endpoints = {
   coverage: (bloodGroup?: string) =>
     api<{ data: DistrictCoverage[] }>("/stats/coverage", { query: { bloodGroup: bloodGroup || undefined } }),
   donorFaces: (limit = 5) => api<{ data: string[] }>("/stats/faces", { query: { limit } }),
-  statsBand: () => api<{ data: StatsBand }>("/stats/band"),
+  statsBand: (range?: string) => api<{ data: StatsBand }>("/stats/band", { query: { range } }),
   publicStats: () => api<{ data: PublicStats }>("/stats/public"),
   contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
 
