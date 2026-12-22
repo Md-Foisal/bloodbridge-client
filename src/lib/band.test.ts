@@ -5,6 +5,7 @@ import {
   compareMonths,
   coverage,
   donationBreakdown,
+  formatCount,
   donorsByGroup,
   listNames,
   openNow,
@@ -193,5 +194,12 @@ describe("STEP_TARGETS", () => {
     assert.equal(STEP_TARGETS.requests.href, "/donation-requests");
     assert.equal(STEP_TARGETS.donations.href, "/#how-it-works");
     assert.equal(STEP_TARGETS.reach.focusId, "map");
+  });
+});
+
+describe("formatCount", () => {
+  it("groups thousands", () => {
+    assert.equal(formatCount(1234), "1,234");
+    assert.equal(formatCount(7), "7");
   });
 });

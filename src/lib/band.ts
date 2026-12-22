@@ -30,7 +30,9 @@ export interface StatsBand {
 }
 
 const fmt = new Intl.NumberFormat("en");
-const n = (v: number) => fmt.format(v);
+// one number format for the whole band: "1,234"
+export const formatCount = (v: number) => fmt.format(v);
+const n = formatCount;
 const plural = (v: number, one: string, many = `${one}s`) => `${n(v)} ${v === 1 ? one : many}`;
 
 // "up to 51 people helped"; nothing to say before the first donation
