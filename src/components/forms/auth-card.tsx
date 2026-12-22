@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 
 interface Props {
   title: string;
@@ -14,7 +14,7 @@ export default function AuthCard({ title, description, children, footer, wide }:
     <section className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
       <Card className={wide ? "w-full max-w-2xl" : "w-full max-w-md"}>
         <CardHeader>
-          <CardTitle className="text-2xl">{title}</CardTitle>
+          <h1 className="heading-section">{title}</h1>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>
