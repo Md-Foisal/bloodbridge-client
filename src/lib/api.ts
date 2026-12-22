@@ -15,9 +15,19 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:500
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
-// asks better auth for a short lived jwt, the express api checks it
-export async function getToken(): Promise<string | null> {
-  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.value;
+let pendingToken: Promise<string | null> | null = null;
+
+// asks better auth for a short lived jwt, the express api checks it.
+// queries that start together share one request, so a page load asks only once
+export function getToken(): Promise<string | null> {
+  if (cachedToken && cachedToken.expiresAt > Date.now()) return Promise.resolve(cachedToken.value);
+  pendingToken ??= fetchToken().finally(() => {
+    pendingToken = null;
+  });
+  return pendingToken;
+}
+
+async function fetchToken() {
   const res = await fetch("/api/auth/token", { credentials: "include" }).catch(() => null);
   if (!res?.ok) return null;
   const data = (await res.json().catch(() => ({}))) as { token?: string };
@@ -29,6 +39,7 @@ export async function getToken(): Promise<string | null> {
 
 export function clearToken() {
   cachedToken = null;
+  pendingToken = null;
 }
 
 export type FieldIssue = { path: string; message: string };
