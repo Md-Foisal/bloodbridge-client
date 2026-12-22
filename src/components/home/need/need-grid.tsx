@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { formatCount } from "@/lib/band";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -72,7 +73,8 @@ export default function NeedGrid({ cards, loading }: Props) {
           short && "before:absolute before:inset-y-4 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary",
         );
 
-        const parts = g.text.split(" · ");
+        // every card reads the same way, "0 open · 4 ready" included, so all eight stay one line and one height
+        const parts = [`${formatCount(g.open)} open`, `${formatCount(g.ready)} ready`];
         const trend = g.trend && Arrow && (
           <span
             data-need-trend={g.trend.direction}
