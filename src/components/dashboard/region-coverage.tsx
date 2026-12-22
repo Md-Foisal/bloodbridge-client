@@ -27,8 +27,8 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
 
   return (
     <div className="grid gap-5 xl:grid-cols-3">
-      <section aria-labelledby="coverage-title" className="rounded-xl border bg-card p-6 xl:col-span-2">
-        <h2 id="coverage-title" className="heading-card">
+      <section aria-labelledby="coverage-title" className="rounded-xl border bg-card p-5 sm:p-6 xl:col-span-2">
+        <h2 id="coverage-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
           Where the open requests are
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -39,13 +39,13 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
           <div>
             <dl className="grid grid-cols-2 border-y">
               <div className="py-3 pr-3">
-                <dt className="eyebrow">With an open request</dt>
+                <dt className="eyebrow text-[0.75rem]">With an open request</dt>
                 <dd className="mt-1 text-2xl leading-none font-semibold tracking-tight">
                   {busiest.length} <span className="text-base font-normal text-muted-foreground">of {total}</span>
                 </dd>
               </div>
               <div className="border-l py-3 pl-4">
-                <dt className="eyebrow">With donors</dt>
+                <dt className="eyebrow text-[0.75rem]">With donors</dt>
                 <dd className="mt-1 text-2xl leading-none font-semibold tracking-tight">
                   {covered ?? "–"} <span className="text-base font-normal text-muted-foreground">of {total}</span>
                 </dd>
@@ -56,7 +56,7 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
                 {busiest.slice(0, 4).map((row) => (
                   <li key={row.place!.id} className="flex justify-between gap-3 border-b py-2 last:border-b-0">
                     <span className="text-muted-foreground">{row.place!.name}</span>
-                    <span className="font-medium">
+                    <span className="font-semibold tabular-nums">
                       {row.count} open {row.count === 1 ? "request" : "requests"}
                     </span>
                   </li>
@@ -71,15 +71,15 @@ export default function RegionCoverage({ bloodGroups }: { bloodGroups: Dashboard
         </div>
       </section>
 
-      <section aria-labelledby="groups-title" className="rounded-xl border bg-card p-6">
-        <h2 id="groups-title" className="heading-card">
+      <section aria-labelledby="groups-title" className="rounded-xl border bg-card p-5 sm:p-6">
+        <h2 id="groups-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
           Donors by blood group
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Registered donors in each of the {BLOOD_GROUPS.length} groups.</p>
         <dl className="mt-6 grid grid-cols-4 gap-2.5">
           {BLOOD_GROUPS.map((g) => (
-            <div key={g} className="flex aspect-square flex-col items-center justify-center rounded-lg border">
-              <dt className="eyebrow text-foreground">{g.replace("-", "−")}</dt>
+            <div key={g} className="flex aspect-square flex-col items-center justify-center rounded-lg border tabular-nums">
+              <dt className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">{g.replace("-", "−")}</dt>
               <dd className="mt-1 text-xl leading-none font-semibold tracking-tight">{groupCount(g)}</dd>
             </div>
           ))}

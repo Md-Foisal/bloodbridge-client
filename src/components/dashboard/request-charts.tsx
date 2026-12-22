@@ -47,7 +47,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
       <Card className="xl:col-span-2">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
-            <h2 className="heading-card">Donation requests over time</h2>
+            <h2 className="text-[1.0625rem] leading-snug font-semibold tracking-tight">Donation requests over time</h2>
             <CardDescription>
               {range === "daily" ? "Last 14 days" : range === "weekly" ? "Last 8 weeks" : "Last 6 months"}
             </CardDescription>
@@ -61,7 +61,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
           </Tabs>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={barConfig} className="h-80 w-full">
+          <ChartContainer config={barConfig} className="h-72 w-full">
             <BarChart data={data} margin={{ left: -16, right: 8 }}>
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
@@ -74,7 +74,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
       </Card>
       <Card>
         <CardHeader>
-          <h2 className="heading-card">Requests by status</h2>
+          <h2 className="text-[1.0625rem] leading-snug font-semibold tracking-tight">Requests by status</h2>
           <CardDescription>All time</CardDescription>
         </CardHeader>
         <CardContent>
@@ -97,7 +97,7 @@ export default function RequestCharts({ stats }: { stats: DashboardStats }) {
                   <li key={s.status} className="flex items-center gap-2.5 border-b py-2 last:border-b-0">
                     <span aria-hidden className="size-2.5 rounded-full" style={{ background: statusConfig[s.status]?.color }} />
                     <span className="text-muted-foreground">{STATUS_LABEL[s.status]}</span>
-                    <span className="ml-auto font-medium">{s.count}</span>
+                    <span className="ml-auto font-semibold tabular-nums">{s.count}</span>
                   </li>
                 ))}
               </ul>

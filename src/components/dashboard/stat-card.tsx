@@ -20,15 +20,15 @@ export default function StatCard({ title, value, icon, hint, index = 0 }: Props)
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: reduce ? 0 : index * 0.08, duration: reduce ? 0 : 0.35, ease: "easeOut" }}
     >
-      <div className="flex h-full items-start justify-between gap-4 rounded-xl border bg-card p-6">
-        <div>
-          <p className="eyebrow">{title}</p>
-          <p className="mt-3 text-4xl leading-none font-semibold tracking-tight">{value}</p>
-          {hint && <p className="mt-2 text-sm text-muted-foreground">{hint}</p>}
+      <div className="flex h-full flex-col rounded-xl border bg-card p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <p className="eyebrow text-[0.75rem]">{title}</p>
+          <div aria-hidden className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg border text-muted-foreground [&_svg]:size-[1.125rem]">
+            {icon}
+          </div>
         </div>
-        <div aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground">
-          {icon}
-        </div>
+        <p className="mt-4 text-[2.125rem] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+        {hint && <p className="mt-2.5 text-sm leading-snug text-muted-foreground">{hint}</p>}
       </div>
     </motion.div>
   );
