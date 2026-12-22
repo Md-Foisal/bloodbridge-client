@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import { useDonateQuiz } from "@/hooks/use-donate-quiz";
 import { useActivity, useBloodNeed } from "@/hooks/use-home-data";
+import { useHeroLive } from "@/hooks/use-hero-live";
 import { useQuickSearch } from "@/hooks/use-quick-search";
 import { QUIZ_NOTE } from "@/lib/quiz";
 import ActivityFeed from "./activity-feed";
+import { DonorFaces, LiveLine } from "./hero-live";
 import NeedBand from "./need-band";
 import QuickSearch from "./quick-search";
 import Reveal from "./reveal";
@@ -20,9 +22,22 @@ const QuizCard = dynamic(() => import("./quiz-card"));
 const Stories = dynamic(() => import("./stories"));
 const Faq = dynamic(() => import("./faq"));
 
-export function HeroSearch() {
+// "district" from the region becomes the label "District"
+export function HeroSearch({ unit }: { unit?: string }) {
   const search = useQuickSearch();
-  return <QuickSearch {...search} />;
+  return <QuickSearch {...search} unit={unit && unit[0].toUpperCase() + unit.slice(1)} />;
+}
+
+// the line above the headline: critical requests now and the last donation
+export function HeroLive() {
+  const live = useHeroLive();
+  return <LiveLine critical={live.criticalCount} ago={live.lastDonationAgo} />;
+}
+
+// the photos and the donor count under the search
+export function HeroDonors() {
+  const live = useHeroLive();
+  return <DonorFaces donors={live.donors} faces={live.faces} />;
 }
 
 export function NeedNow() {

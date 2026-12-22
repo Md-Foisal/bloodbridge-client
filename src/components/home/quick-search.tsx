@@ -1,9 +1,10 @@
 "use client";
 
 import { Search } from "lucide-react";
-import BloodGroupSelect from "@/components/forms/blood-group-select";
-import LocationSelect from "@/components/forms/location-select";
-import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BLOOD_GROUPS } from "@/lib/constants";
+import { districts } from "@/lib/geo";
 
 export interface QuickSearchProps {
   bloodGroup: string;
@@ -11,48 +12,67 @@ export interface QuickSearchProps {
   upazilaId: string;
   set: (patch: { bloodGroup?: string; districtId?: string; upazilaId?: string }) => void;
   submit: (e?: React.FormEvent) => void;
-  // "upazila" in the dataset this site ships with
-  subUnit?: string;
   unit?: string;
 }
 
-const label = "eyebrow text-xs";
+const cell = "min-w-0 border-r has-focus-visible:rounded-lg px-2.5 py-1 has-focus-visible:ring-2 has-focus-visible:ring-ring sm:px-3.5 sm:py-1.5";
+const label = "eyebrow block text-[0.6875rem] leading-normal";
+// the field is drawn as plain text inside its cell; the cell shows the focus ring
+const trigger =
+  "w-full gap-1 rounded-sm border-0 bg-transparent p-0 text-base font-semibold shadow-none focus-visible:ring-0 data-[size=default]:h-7 dark:bg-transparent dark:hover:bg-transparent";
 
-// the small search in the hero: group and place, then straight to the results
-export default function QuickSearch({ bloodGroup, districtId, upazilaId, set, submit, unit = "District", subUnit = "Upazila" }: QuickSearchProps) {
+// the small search in the hero, one row: group and place, then straight to the results.
+// the place is the one the map shows, so changing it here moves the map
+export default function QuickSearch({ bloodGroup, districtId, set, submit, unit = "District" }: QuickSearchProps) {
   return (
-    <form onSubmit={submit} aria-labelledby="quick-search-title" className="mt-8 max-w-xl rounded-xl border bg-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p id="quick-search-title" className="text-[1.0625rem] font-semibold">
-          Find a donor near you
-        </p>
-        <p className="text-sm text-muted-foreground">Any field can stay empty.</p>
+    <form
+      onSubmit={submit}
+      aria-label="Find donors by blood group and place"
+      className="mt-6 grid max-w-[34rem] grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto] rounded-[0.875rem] border bg-card p-1.5 sm:mt-7"
+    >
+      <div className={cell}>
+        <Label htmlFor="quick-group" className={label}>
+          Blood group
+        </Label>
+        <Select value={bloodGroup || "all"} onValueChange={(v) => set({ bloodGroup: v === "all" ? "" : v })}>
+          <SelectTrigger id="quick-group" className={trigger}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Any group</SelectItem>
+            {BLOOD_GROUPS.map((g) => (
+              <SelectItem key={g} value={g}>
+                {g}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>*:nth-child(3)]:col-span-2">
-        <BloodGroupSelect
-          id="quick-group"
-          value={bloodGroup}
-          onChange={(v) => set({ bloodGroup: v })}
-          allowAny
-          labelClassName={label}
-          className="min-w-0"
-        />
-        <LocationSelect
-          idPrefix="quick"
-          districtId={districtId}
-          upazilaId={upazilaId}
-          onChange={(v) => set(v)}
-          allowAny
-          districtLabel={unit}
-          upazilaLabel={subUnit}
-          labelClassName={label}
-          className="min-w-0"
-        />
+      <div className={cell}>
+        <Label htmlFor="quick-district" className={label}>
+          {unit}
+        </Label>
+        <Select value={districtId || "all"} onValueChange={(v) => set({ districtId: v === "all" ? "" : v, upazilaId: "" })}>
+          <SelectTrigger id="quick-district" className={trigger}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value="all">Any {unit.toLowerCase()}</SelectItem>
+            {districts.map((d) => (
+              <SelectItem key={d.id} value={d.id}>
+                {d.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      <Button type="submit" variant="outline" className="mt-4 w-full sm:w-auto">
-        <Search aria-hidden data-icon="inline-start" />
-        Search
-      </Button>
+      <button
+        type="submit"
+        className="ml-1.5 inline-flex items-center justify-center gap-2 rounded-[0.5625rem] bg-foreground px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap text-background outline-none transition-colors hover:bg-foreground/85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:px-5"
+      >
+        <Search aria-hidden className="size-4 sm:hidden" />
+        <span className="max-sm:sr-only">Find donors</span>
+      </button>
     </form>
   );
 }
