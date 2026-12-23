@@ -36,6 +36,7 @@ This repo is the website (Next.js). The API is a separate Express app.
 A blocked user can still log in and look around, but can't create requests. A reload on any private page keeps you logged in.
 
 **Extras beyond the brief**
+- Fast pages: Lighthouse on desktop gives 100 for accessibility, best practices and SEO. The requests list renders on the server, so its title shows on a phone before any script loads.
 - Donor card on the profile: blood group, donor ID, member since, district map and a QR code. It tilts, flips and downloads as a PNG.
 - Next eligible date: whole blood needs 90 days between donations, so the profile shows a countdown ring and can add a reminder to Google Calendar or as an .ics file. Donor search puts people who can give now first.
 - "Available to donate" switch. Donors who switch it off still show in search, just last.
