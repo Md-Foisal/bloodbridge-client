@@ -602,3 +602,15 @@
   vector-effect: non-scaling-stroke;
 }
 /* end round 17 · open requests */
+
+/* round 19 · stories */
+/* the line under the open story tab fills over the time the story stays */
+@keyframes story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* end round 19 · stories */

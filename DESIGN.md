@@ -206,7 +206,7 @@ share the page colour because one leads into the other.
 - **Quiz** (`donate/quiz-panel.tsx` since round 18): one question at a time on a page-colour panel, two equal outline buttons, progress dots (done
   in ink, current a short red bar). Focus moves to the next question or the result. The result gets the one red button only
   when the answer is yes.
-- **Stories** (`stories.tsx`): one story at a time on a scroll-snap track, so a swipe works without a library. Arrows, dots
+- **Stories** (`stories.tsx`, replaced in round 19, see below): one story at a time on a scroll-snap track, so a swipe works without a library. Arrows, dots
   and the arrow keys; it never moves by itself. Portraits are placeholders.
 - **Questions** (`faq.tsx`): the radix accordion, hairline rows, a plus in a 32px ring that fills with ink and turns when open.
 
@@ -575,3 +575,20 @@ above still holds; the separate compatibility section is gone.
 - **Who can I give to?**: the sentence, the 8 tiles (`compat.tsx`, `CompatGrid`, also used small in the result) and the
   colour key.
 - Sections still alternate page and card colour: Stories moved to the page colour and FAQ to the card colour.
+
+## Stories round 19
+
+"How it plays out" is one card with named tabs instead of a track with dots and arrows.
+
+- **Tabs**: Donor · Family · Volunteer at the top of the card over a hairline (tablist; arrows, Home, End). The open tab
+  is ink with a 2px line under it; the others are muted.
+- **Slow auto-advance**: the line under the open tab fills over 8s (`@keyframes story-fill`), then the next story
+  opens. It pauses under a mouse pointer, with the focus inside the card and while the browser tab is hidden. Any tab,
+  key or swipe stops it for good and the line stays full. Reduced motion (read straight from the browser): no advance.
+- **Story**: photo, quote, name and detail, then one outline button that fits it: Become a donor (/register), Post a
+  request (/dashboard/create-donation-request), See open requests (/donation-requests). No red.
+- **In the app**: the story as three steps with the quiet line and dots of "How a request moves", in ink. The last step
+  is a filled ink dot and bold. From `lg` it fills the right column beside a hairline; below that it sits under the
+  quote over a hairline. The steps rise in one after another (0.1s + 0.18s each) when a story opens.
+- **Equal height**: all three stories share one grid cell, the closed ones invisible and inert, so switching never moves
+  the page. A swipe of 50px on phones changes the story. The honesty note stays under the card.
