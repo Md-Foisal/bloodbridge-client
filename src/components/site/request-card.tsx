@@ -18,10 +18,14 @@ interface Props {
   headingLevel?: "h2" | "h3";
 }
 
-const shell = "relative flex h-full min-h-[19rem] flex-col rounded-xl border bg-card p-6";
+const shell = "relative flex h-full min-h-[19rem] flex-col overflow-hidden rounded-xl border bg-card p-6";
+
+// a thin left edge says how urgent it is before anything is read. only the colour changes, so when a refresh brings a
+// new urgency it fades across (instant with reduced motion). the word is always on the card too
+const EDGE = { critical: "bg-primary", urgent: "bg-warn/70", normal: "bg-transparent" } as const;
 
 // one pending request. the same card is used on the home page and on the requests page.
-// the blood group is the only red on it. the whole card is one link: the "View" link stretches over it
+// the whole card is one link: the "View" link stretches over it
 export default function RequestCard({ request: r, index = 0, region = siteRegion, headingLevel: Heading = "h2" }: Props) {
   const urgency = r.urgency ?? "normal";
   return (
@@ -33,6 +37,11 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
           "transition-[translate,box-shadow,border-color] duration-200 ease-out has-[a:hover]:-translate-y-0.5 has-[a:hover]:border-foreground/20 has-[a:hover]:shadow-[0_10px_24px_-14px_rgb(19_34_30/0.35)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-background motion-reduce:transition-none motion-reduce:has-[a:hover]:translate-y-0 dark:has-[a:hover]:shadow-[0_10px_24px_-14px_rgb(0_0_0/0.7)]",
         )}
       >
+        <span
+          aria-hidden
+          data-urgency-edge={urgency}
+          className={cn("absolute inset-y-0 left-0 w-[3px] transition-colors duration-500 ease-out motion-reduce:transition-none", EDGE[urgency] ?? EDGE.normal)}
+        />
         <div className="flex items-start gap-4">
           <div
             aria-label={`Blood group ${r.bloodGroup}`}
@@ -63,7 +72,7 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
           <div className="mt-3 flex min-h-6 items-center gap-3">
             <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{r.hospitalName}</p>
             {urgency !== "normal" && (
-              // a calm tag in ink: the word says how urgent, the red stays on the blood group
+              // a calm tag in ink: the word says how urgent, a red dot only for critical
               <span
                 data-urgency-tag={urgency}
                 className={cn(
@@ -71,7 +80,7 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
                   urgency === "critical" ? "border-foreground/35 text-foreground" : "border-border text-muted-foreground",
                 )}
               >
-                <span aria-hidden className={cn("size-1.5 rounded-full", urgency === "critical" ? "bg-foreground" : "bg-muted-foreground")} />
+                <span aria-hidden className={cn("size-1.5 rounded-full transition-colors duration-500 motion-reduce:transition-none", urgency === "critical" ? "bg-primary" : "bg-muted-foreground")} />
                 {URGENCY_LABEL[urgency]}
               </span>
             )}
