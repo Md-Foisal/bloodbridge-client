@@ -1,16 +1,20 @@
 import Link from "next/link";
+import { useId } from "react";
+import { MARK_ARCH, MARK_ARCH_WIDTH, MARK_DECK, MARK_DECK_WIDTH, MARK_DROP, MARK_VIEWBOX } from "@/lib/logo-mark";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-// the mark: three small dots and one red one, the nearest donor.
-// it stands on its own, so the name next to it can be any short word
+// the mark: a blood drop with a bridge cut out of it. the cut is a mask, so the page shows through on any background
 export function LogoMark({ className }: { className?: string }) {
+  const mask = `mark-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 30 30" aria-hidden className={cn("size-7 shrink-0", className)}>
-      <circle cx="6" cy="8" r="2.6" className="fill-dot" />
-      <circle cx="23" cy="6" r="2.6" className="fill-dot" />
-      <circle cx="24" cy="23" r="2.6" className="fill-dot" />
-      <circle cx="13" cy="17" r="5.4" className="fill-primary" />
+    <svg viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} aria-hidden className={cn("size-7 shrink-0", className)}>
+      <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={MARK_VIEWBOX} height={MARK_VIEWBOX}>
+        <rect width={MARK_VIEWBOX} height={MARK_VIEWBOX} fill="white" />
+        <path d={MARK_ARCH} fill="none" stroke="black" strokeWidth={MARK_ARCH_WIDTH} />
+        <path d={MARK_DECK} fill="none" stroke="black" strokeWidth={MARK_DECK_WIDTH} />
+      </mask>
+      <path d={MARK_DROP} mask={`url(#${mask})`} className="fill-primary" />
     </svg>
   );
 }
