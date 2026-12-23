@@ -845,3 +845,21 @@
   }
 }
 /* end round 25c · toasts */
+
+/* round 28 · hero map need and help */
+/* red: an open request; green: a request there got a donor in the last 48h. same soft weight; hover and the picked
+   district never take either colour */
+.map-state {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.map-state-need {
+  fill: color-mix(in oklab, var(--primary) 14%, transparent);
+  stroke: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+.map-state-matched {
+  fill: color-mix(in oklab, var(--success) 16%, transparent);
+  stroke: color-mix(in oklab, var(--success) 60%, transparent);
+}
+/* end round 28 · hero map need and help */

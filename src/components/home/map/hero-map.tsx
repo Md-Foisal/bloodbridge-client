@@ -31,9 +31,11 @@ interface Props {
   // short pulse. fromId null: no place has them, so no drop. null: not known yet, the drop waits.
   // left out, the drop comes from the nearest place
   drop?: { local: boolean; fromId: string | null } | null;
-  // the tour's last stop: a small drop flies from there to the new one on a curve and leaves a fading trail,
-  // then the lines and the rest arrive. left out (or the same place): no flight
+  // the tour: the district of the nearest donor of the stop's group. a small drop flies from there to the patient's
+  // district on a curve and leaves a fading trail, then the lines and the rest arrive. left out (or the same place): no flight
   flightFrom?: string | null;
+  // districts where a request got a donor lately: a soft green fill and edge (an open request there wins: red)
+  matchedIds?: string[];
   // false stops the looping rings, for example while the map is off screen
   moving?: boolean;
   onPick?: (id: string) => void;
@@ -155,6 +157,7 @@ export default function HeroMap({
   ripples = [],
   drop,
   flightFrom,
+  matchedIds = [],
   moving = true,
   onPick,
   onZoom,
@@ -494,6 +497,14 @@ export default function HeroMap({
                       />
                     );
                   })}
+                {/* need and help: red where a request is open, green where one got a donor in the last 48h (red wins).
+                    left out while the blood group colours are on, so the two greens never mix */}
+                {shapes &&
+                  !coverage &&
+                  region.points.map((p) => {
+                    const tone = openIds.includes(p.id) ? "need" : matchedIds.includes(p.id) ? "matched" : null;
+                    return tone ? <path key={`state-${p.id}`} d={shapes.DISTRICTS[p.id]} data-map-state={tone} className={`map-state map-state-${tone}`} style={{ strokeWidth: thin(0.9) }} /> : null;
+                  })}
                 {/* the picked district, as a faint ink shape */}
                 {shapes && focus && shapes.DISTRICTS[focus.id] && (
                   <path d={shapes.DISTRICTS[focus.id]} className="fill-foreground/[0.05] stroke-foreground/40" style={{ strokeWidth: thin(0.8) }} />
@@ -804,7 +815,7 @@ export default function HeroMap({
               )}
 
               {/* the journey: one drop of blood travels in from the nearest place, once for each pick */}
-              {live && moving && here && from && focus && (
+              {live && moving && here && from && focus && !flight && (
                 <g key={`drop-${focus.id}-${fromId}`} className="pointer-events-none" data-drop={fromId}>
                   <motion.g
                     initial={{ x: from.x, y: from.y, opacity: 0 }}

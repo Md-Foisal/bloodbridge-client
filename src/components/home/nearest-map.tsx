@@ -11,7 +11,7 @@ import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/motion";
 import HeroMap, { COVER_STEPS } from "./map/hero-map";
 import { findPoint, nearestTo, type Region } from "./map/region";
 import { nextStop } from "./map/tour-order";
-import { useMapData } from "./map/use-map-data";
+import { useMapData, useMatchedDistricts } from "./map/use-map-data";
 
 // how long the map stays on one place while it is showing them in turn; the first move comes sooner
 const TOUR_MS = 6000;
@@ -40,10 +40,11 @@ export default function NearestMap({ region }: { region: Region }) {
   const inView = useInView(box, { amount: 0.25 });
   const [zoomed, setZoomed] = useState(false);
   const [hiddenTab, setHiddenTab] = useState(false);
-  // the stops shown so far (for far, fresh jumps), how many hops this run has made, and the stop the drop flies from
+  // the stops shown so far (for far, fresh jumps) and how many hops this run has made
   const history = useRef<string[]>([]);
   const [hops, setHops] = useState(0);
-  const [flightFrom, setFlightFrom] = useState<string | null>(null);
+  // districts where a request got a donor lately: green on the map
+  const matched = useMatchedDistricts();
   const pending = usePendingRequests();
   const group = useHeroGroup()?.group ?? "";
   const data = useMapData(group, districtId || null, region);
@@ -78,7 +79,6 @@ export default function NearestMap({ region }: { region: Region }) {
     const next = nextStop(region, openIds, districtId, history.current);
     if (!next) return;
     history.current = [...history.current, districtId].slice(-64);
-    setFlightFrom(districtId);
     setTour({ on: true, at: next });
     setDistrictId(next);
     setHops((h) => h + 1);
@@ -87,14 +87,12 @@ export default function NearestMap({ region }: { region: Region }) {
   // any choice by the visitor ends the tour, until they start it again
   function pick(id: string) {
     setTour((t) => ({ ...t, on: false }));
-    setFlightFrom(null);
     setDistrictId(id);
   }
 
   function toggleTour() {
     if (onTour) {
       setTour({ on: false, at: districtId });
-      setFlightFrom(null);
     } else {
       setTour({ on: true, at: districtId });
       setHops(0);
@@ -102,7 +100,16 @@ export default function NearestMap({ region }: { region: Region }) {
   }
 
   // "Now: Rangpur · 2 open requests · nearest donor 18 km", from the same numbers as the panel
-  const donorPart = !data.drop ? null : data.drop.local ? "donors here" : data.drop.from ? `nearest donor ${data.drop.km} km` : null;
+  const donorPart = !data.drop
+    ? null
+    : data.drop.local
+      ? "donors here"
+      : data.drop.from
+        ? `donor from ${data.drop.from.name}, ${data.drop.km} km`
+        : null;
+  // the tour's flight: from the district of the nearest donor of this stop's group to the patient's district.
+  // no such donor (or donors right here): no flight, the stop still shows
+  const flightFrom = onTour && data.drop && !data.drop.local ? (data.drop.from?.id ?? null) : null;
   const captionLine = [
     openHere > 0 ? `${openHere} open ${openHere === 1 ? "request" : "requests"}` : null,
     donorPart,
@@ -129,7 +136,8 @@ export default function NearestMap({ region }: { region: Region }) {
             pins={data.requestsByDistrict}
             ripples={data.ripples}
             drop={data.drop && { local: data.drop.local, fromId: data.drop.from?.id ?? null }}
-            flightFrom={onTour ? flightFrom : null}
+            flightFrom={flightFrom}
+            matchedIds={matched}
             moving={inView}
             onPick={pick}
             onZoom={setZoomed}
@@ -234,6 +242,11 @@ export default function NearestMap({ region }: { region: Region }) {
           <li className="flex items-center gap-2">
             <span aria-hidden className="size-2.5 rounded-full bg-primary" /> Open request
           </li>
+          {matched.length > 0 && !(group && data.coverage) && (
+            <li data-matched-legend className="flex items-center gap-2">
+              <span aria-hidden className="size-2.5 rounded-[3px] border border-success/60 bg-success/20" /> Donor found, last 48h
+            </li>
+          )}
           <li className="flex items-center gap-2">
             <span aria-hidden className={"size-2.5 rounded-full bg-[var(--map-centre)]"} />{" "}
             {region.unit.one[0].toUpperCase() + region.unit.one.slice(1)} centre

@@ -714,3 +714,13 @@ Nothing new moves; a few moving things became easier to see.
 - Bottom right from sonner's desktop width, 84px up so it clears the chat button; on phones it runs across the bottom,
   also above the chat button. Close button only on hover or keyboard focus. Motion 260ms, none with reduced motion.
 - The toast texts are unchanged.
+
+## Hero map round 28: need and help, the flight from a donor
+
+- District fills from live data: a soft red fill and edge where a request is open; the same weight in green where a
+  request got a donor in the last 48h (in progress or done, by updatedAt; `GET /stats/matched?hours=48`, district ids
+  only). Red wins. Hover and the picked district never take either colour. Off while the blood group colours are on.
+  Legend "Donor found, last 48h" only when there is green. A server without the endpoint means no green, no error.
+- The tour's flight now starts at the district of the nearest donor of the stop's request group (`drop.from`) and lands
+  on the patient's district; no such donor (or donors right there) means no flight. While it flies the older donor drop
+  is left out, so one drop makes the journey. Caption: "1 open request · donor from Chattogram, 50 km".

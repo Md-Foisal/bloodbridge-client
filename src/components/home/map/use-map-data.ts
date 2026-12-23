@@ -1,7 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { useCoverage, useDropOrigin, useNewRequests, useRequestPins } from "@/hooks/use-map-data";
+import { API_URL } from "@/lib/api";
 import { dropOrigin } from "@/lib/drop-origin";
 import type { Region } from "./region";
 
@@ -111,4 +113,24 @@ export function useMapData(bloodGroup: string, districtId: string | null, region
   const drop = fixed?.coverage ? dropOrigin(region, districtId, fixed.coverage, bloodGroup || requestGroup || null) : origin;
 
   return { coverage, ripples, requestsByDistrict, drop };
+}
+
+// districts where a request got a donor in the last 48 hours (it went to in progress or done): green on the hero map.
+// public, district ids only. refreshed every minute like the pins; an error or a server without it means no green
+export function useMatchedDistricts() {
+  const query = useQuery({
+    queryKey: ["stats", "matched", 48],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/stats/matched?hours=48`);
+      if (!res.ok) return [] as string[];
+      const body = (await res.json()) as { data?: { districtIds?: unknown } };
+      const ids = body.data?.districtIds;
+      return Array.isArray(ids) ? ids.map(String) : [];
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  return query.data ?? [];
 }
