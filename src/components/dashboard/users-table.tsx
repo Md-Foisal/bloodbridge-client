@@ -72,7 +72,9 @@ export default function UsersTable({ title }: { title: string }) {
     onSuccess: (_d, p) => {
       toast.success(
         p.kind === "status"
-          ? `${p.user.name} is now ${p.value}`
+          ? p.value === "active"
+            ? `${p.user.name} is unblocked`
+            : `${p.user.name} is now ${p.value}`
           : `${p.user.name} is now ${p.value === "admin" ? "an admin" : `a ${p.value}`}`,
       );
       qc.invalidateQueries({ queryKey: ["users"] });
