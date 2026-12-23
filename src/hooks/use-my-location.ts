@@ -42,7 +42,7 @@ export function useMyLocation(onFound?: (district: Nearby) => void) {
     asking: "Finding your district…",
     done: district ? `Showing ${district.name}, the district closest to you` : "",
     denied: "Location is turned off for this site. Pick your district instead.",
-    unavailable: "Your location could not be found. Pick your district instead.",
+    unavailable: "Your location couldn't be found. Pick your district instead.",
     outside: `You seem to be outside ${region.name}. Pick a district instead.`,
   };
   return { status, locate, district, nearby, message: message[status], busy: status === "asking" };

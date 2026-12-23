@@ -65,7 +65,7 @@ export default function ShareRequest({ request }: { request: DonationRequest }) 
       a.click();
       URL.revokeObjectURL(href);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not make the poster");
+      toast.error(err instanceof Error ? err.message : "Couldn't make the poster");
     } finally {
       setBusy(false);
     }

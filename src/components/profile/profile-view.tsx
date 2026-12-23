@@ -95,7 +95,7 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
       a.click();
       URL.revokeObjectURL(href);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not make the card");
+      toast.error(err instanceof Error ? err.message : "Couldn't make the card");
     } finally {
       setDrawing(false);
     }

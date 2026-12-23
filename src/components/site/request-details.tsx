@@ -81,7 +81,7 @@ export default function RequestDetails({ id, viewer }: { id: string; viewer: Vie
     onSuccess: (res) => {
       qc.setQueryData(["requests", "one", id], res.data);
       qc.invalidateQueries({ queryKey: ["requests"] });
-      toast.success("Thank you. The requester can now see you are coming.");
+      toast.success("Thank you. The requester can now see you are coming");
       setOpen(false);
     },
     onError: (err) => toast.error(errorMessage(err)),

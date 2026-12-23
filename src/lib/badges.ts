@@ -39,14 +39,14 @@ export function computeBadges(list: MyDonation[]): Badge[] {
     { id: "five", title: "5 donations", text: "Five completed donations.", hint: `${Math.max(0, 5 - n)} more to go.`, earned: n >= 5 },
     {
       id: "critical",
-      title: "Critical responder",
+      title: "Answered a critical request",
       text: "You gave to a request marked critical.",
       hint: "Donate to a request marked critical.",
       earned: done(list).some((d) => d.urgency === "critical"),
     },
     {
       id: "quick",
-      title: "Quick responder",
+      title: "Answered within a day",
       text: "You took a request within a day of it being posted.",
       hint: "Accept a request within 24 hours of it being posted.",
       earned: done(list).some(isQuick),

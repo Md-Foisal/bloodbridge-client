@@ -241,6 +241,6 @@ export async function drawDonorCard(d: DonorCardData, side: "front" | "back" = "
   }
 
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not make the card"))), "image/png"),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't make the card"))), "image/png"),
   );
 }

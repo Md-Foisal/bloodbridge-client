@@ -54,7 +54,7 @@ const faqs: { id: string; group: Group; q: string; a: string; action?: Action }[
     id: "cancel",
     group: "privacy",
     q: "How do I cancel a request?",
-    a: "Open My Donation Requests in your dashboard. While a request is pending you can edit or delete it. Once a donor has taken it, use Cancel on that request so the donor knows not to travel.",
+    a: "You can edit or delete your own request from My Donation Requests. Once a donor has taken it, use Cancel so the donor knows not to travel.",
     action: { label: "Open my requests", href: "/dashboard/my-donation-requests" },
   },
 ];

@@ -126,7 +126,7 @@ export default function VolunteerOverview({ data, setStatus, busyId, when, error
         {!rows ? (
           error ? (
             <p className="border-t p-5 text-muted-foreground sm:px-6">
-              The queue could not be loaded.{" "}
+              The queue couldn&apos;t be loaded.{" "}
               <button type="button" onClick={onRetry} className="font-medium text-foreground underline underline-offset-4">
                 Try again
               </button>

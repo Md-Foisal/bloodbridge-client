@@ -15,7 +15,7 @@ interface Props {
 
 // the drawing code is asked for only when the button is used (or about to be), so the first load carries none of it
 const loadCard = () => import("./impact-card");
-const FAILED = "Could not make the card";
+const FAILED = "Couldn't make the card";
 
 // "Share impact": draws the numbers as a picture. phones that can share a file open their share sheet,
 // everything else saves the picture

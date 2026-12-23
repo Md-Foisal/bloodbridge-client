@@ -212,6 +212,6 @@ export async function drawPoster(r: DonationRequest, url: string) {
   ctx.fillText(host(url), tx, cardY + 166);
 
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not make the poster"))), "image/png"),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't make the poster"))), "image/png"),
   );
 }

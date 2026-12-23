@@ -90,7 +90,7 @@ export default function RegionCoverage({
               <p className="mt-4 text-muted-foreground">
                 {pins.isError ? (
                   <>
-                    The open requests could not be loaded.{" "}
+                    The open requests couldn&apos;t be loaded.{" "}
                     <button type="button" onClick={() => pins.refetch()} className="font-medium text-foreground underline underline-offset-4">
                       Try again
                     </button>

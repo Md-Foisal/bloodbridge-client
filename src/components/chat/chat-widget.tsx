@@ -16,7 +16,7 @@ const SUGGESTIONS = ["Who can donate blood?", "How should I prepare before donat
 
 const HELLO: Message = {
   role: "model",
-  text: "Hi! Ask me anything about blood donation: who can give, how to get ready, what happens during the donation and how to recover after. For personal medical advice, please talk to a healthcare professional.",
+  text: "Questions about giving blood? Ask who can give, how to get ready, or about aftercare.",
 };
 
 // pages with a form to fill in: the round button would sit on top of the last field or the submit button
