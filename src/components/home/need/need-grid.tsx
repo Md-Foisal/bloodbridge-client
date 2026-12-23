@@ -13,20 +13,32 @@ interface Props {
 }
 
 const CHIP: Record<NeedCard["level"], string> = {
-  // red ink only where blood is short: red means blood is needed
-  short: "border-primary/40 text-primary",
+  // red ink only where blood is short: red means blood is needed. the one red fill on a card is its button
+  short: "border-primary/40 bg-primary/10 text-primary dark:bg-transparent",
   tight: "border-warn/45 text-warn",
   covered: "text-muted-foreground",
 };
 
+// the level is also a very soft wash over the whole card; a covered card stays plain
+const TINT: Record<NeedCard["level"], string> = {
+  short: "border-primary/25 bg-[color-mix(in_srgb,var(--primary)_5%,var(--card))]",
+  tight: "border-warn/30 bg-[color-mix(in_srgb,var(--warn)_6%,var(--card))]",
+  covered: "",
+};
+
 const TREND = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus };
 
-const grid = "grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-4";
-const card = "relative flex h-full min-h-[10.25rem] flex-col rounded-xl border bg-card p-3.5 sm:p-4";
+const grid = "grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-4";
+// 12px of padding wherever a card can be under 170px wide (phones, and four across from md), 16px elsewhere
+const card = "@container flex h-full flex-col rounded-xl border bg-card p-3 sm:p-4 md:p-3 lg:p-4";
+const stat = "inline-flex items-baseline gap-1";
+const num = "text-base leading-6 font-bold tabular-nums";
+const unit = "text-xs text-muted-foreground";
 const SLOTS = [0, 1, 2, 3, 4, 5, 6, 7];
 
-// eight cards of one size, one per blood group: the level as a word in a chip, "8 open · 17 ready", a small arrow
-// against yesterday, and one way to act. the level never leans on colour alone
+// eight cards of one size, one per blood group: the level as a word in a pill and a soft wash, "8 Open" and
+// "17 Ready" over one thin bar that splits need against ready, a small arrow against yesterday, and one full-width
+// action on the bottom edge. the level never leans on colour alone
 export default function NeedGrid({ cards, loading }: Props) {
   if (loading) {
     return (
@@ -35,10 +47,11 @@ export default function NeedGrid({ cards, loading }: Props) {
           <div key={i} className={card}>
             <div className="flex items-center justify-between">
               <Skeleton className="h-7 w-11" />
-              <Skeleton className="h-5 w-14 rounded-full" />
+              <Skeleton className="h-6 w-14 rounded-full" />
             </div>
-            <Skeleton className="mt-4 h-3.5 w-28 max-w-full" />
-            <Skeleton className="mt-auto h-8 w-32 max-w-full rounded-full" />
+            <Skeleton className="mt-4 h-4 w-28 max-w-full" />
+            <Skeleton className="mt-2.5 h-1 w-full rounded-full" />
+            <Skeleton className="mt-4 h-9 w-full rounded-full" />
           </div>
         ))}
       </div>
@@ -48,7 +61,7 @@ export default function NeedGrid({ cards, loading }: Props) {
   // no ready counts from the server: no cards at all, never a level made up from something else
   if (!cards?.length) {
     return (
-      <div className="flex h-full min-h-[22.25rem] flex-col justify-center rounded-xl border border-dashed bg-card px-6 py-10 text-center">
+      <div className="flex h-full min-h-[21rem] flex-col justify-center rounded-xl border border-dashed bg-card px-6 py-10 text-center">
         <p className="heading-card">The need by group is not loading right now</p>
         <p className="mx-auto mt-2 max-w-md text-muted-foreground">
           Please try again in a little while. The full list of{" "}
@@ -64,30 +77,26 @@ export default function NeedGrid({ cards, loading }: Props) {
   return (
     <ul className={grid}>
       {cards.map((g) => {
-        const short = g.level === "short";
         const Arrow = g.trend && TREND[g.trend.direction];
         const cls = cn(
           card,
+          TINT[g.level],
           "transition-colors duration-150 hover:border-foreground/55 data-[state=open]:border-foreground/55",
-          // the thin red edge of a short group, inside the card so the corners stay round
-          short && "before:absolute before:inset-y-4 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary",
         );
 
-        // every card reads the same way, "0 open · 4 ready" included, so all eight stay one line and one height
-        const parts = [`${formatCount(g.open)} open`, `${formatCount(g.ready)} ready`];
+        // the arrow needs 140px of room inside the card (two two-digit numbers still fit); on a smaller one the two numbers keep the line to themselves
         const trend = g.trend && Arrow && (
-          <span
-            data-need-trend={g.trend.direction}
-            title={g.trend.text}
-            className={cn(
-              "ml-1.5 inline-flex align-[-0.125em]",
+          <>
+            <span
+              data-need-trend={g.trend.direction}
+              title={g.trend.text}
               // grey by default; red only when a short group got busier
-              g.trend.alert ? "text-primary" : "text-muted-foreground",
-            )}
-          >
-            <Arrow aria-hidden className="size-4" strokeWidth={2.25} />
+              className={cn("hidden self-center @[140px]:inline-flex", g.trend.alert ? "text-primary" : "text-muted-foreground")}
+            >
+              <Arrow aria-hidden className="size-3.5" strokeWidth={2.25} />
+            </span>
             <span className="sr-only">, {g.trend.text}</span>
-          </span>
+          </>
         );
 
         const summary = (
@@ -102,36 +111,50 @@ export default function NeedGrid({ cards, loading }: Props) {
                 {g.levelLabel}
               </span>
             </span>
-            <span className="mt-3.5 block min-h-[2.625rem] text-[0.9375rem] leading-snug">
-              <span className="sr-only">, </span>
-              {/* the line breaks only at its dot, and the arrow stays with the last part */}
-              {parts.map((part, i) => (
-                <span key={part} className={cn(i === parts.length - 1 && "whitespace-nowrap")}>
-                  <span className="whitespace-nowrap">
-                    {part}
-                    {i < parts.length - 1 && " ·"}
-                  </span>
-                  {i < parts.length - 1 ? " " : trend}
-                </span>
-              ))}
+            {/* every card reads the same way, "0 Open" included, so all eight stay one line and one height */}
+            <span data-need-stats className="mt-3.5 flex flex-wrap items-baseline gap-x-2.5 whitespace-nowrap">
+              <span data-need-stat className={stat}>
+                <span className="sr-only">, </span>
+                <span className={num}>{formatCount(g.open)}</span>
+                <span className={unit}>Open</span>
+                {trend}
+              </span>
+              <span data-need-stat className={stat}>
+                <span className="sr-only">, </span>
+                <span className={num}>{formatCount(g.ready)}</span>
+                <span className={unit}>Ready</span>
+              </span>
+            </span>
+            {/* the same two numbers as one line: the red part is the need, the green part the donors ready */}
+            <span aria-hidden data-need-bar className="mt-2 flex h-1 gap-0.5">
+              {g.open > 0 && <span className="min-w-1 rounded-full bg-primary" style={{ flex: `${g.open} 1 0%` }} />}
+              {g.ready > 0 && <span className="min-w-1 rounded-full bg-success/45" style={{ flex: `${g.ready} 1 0%` }} />}
+              {g.open + g.ready === 0 && <span className="flex-1 rounded-full bg-border" />}
             </span>
           </>
         );
 
         const action = g.action && (
-          <span className="mt-auto flex min-h-11 items-end pt-3">
+          <span className="mt-auto block pt-3.5">
             {g.action.kind === "help" ? (
-              <Button asChild variant="outline" size="sm" className="w-full px-2 sm:w-auto sm:px-3.5">
-                <Link href={g.action.href}>{g.action.label}</Link>
+              // the one red button: only on a group that needs blood. its full name carries the group
+              <Button asChild size="sm" className="h-9 w-full px-2">
+                <Link href={g.action.href} aria-label={g.action.label}>
+                  I can help
+                </Link>
               </Button>
             ) : (
-              <Link
-                href={g.action.href}
-                className="-mx-1 inline-flex h-8 items-center rounded-md px-1 text-[0.8125rem] font-medium text-muted-foreground underline decoration-border underline-offset-4 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-9 w-full border-border px-2 font-medium text-muted-foreground hover:border-foreground/55 hover:bg-transparent hover:text-foreground"
               >
-                {g.action.label}
-                <span className="sr-only"> for {g.label}</span>
-              </Link>
+                <Link href={g.action.href}>
+                  {g.action.label}
+                  <span className="sr-only"> for {g.label}</span>
+                </Link>
+              </Button>
             )}
           </span>
         );
