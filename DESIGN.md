@@ -203,7 +203,7 @@ share the page colour because one leads into the other.
   link to the requests of that group.
 - **Feed** (`activity-feed.tsx`): hairline rows, a red dot for a new request and an ink ring for a donor, the time on the
   right in muted ink. Never a name.
-- **Quiz** (`quiz-card.tsx`): one question at a time on a page-colour panel, two equal outline buttons, progress dots (done
+- **Quiz** (`donate/quiz-panel.tsx` since round 18): one question at a time on a page-colour panel, two equal outline buttons, progress dots (done
   in ink, current a short red bar). Focus moves to the next question or the result. The result gets the one red button only
   when the answer is yes.
 - **Stories** (`stories.tsx`): one story at a time on a scroll-snap track, so a swipe works without a library. Arrows, dots
@@ -556,3 +556,22 @@ band's Donations step can land and focus there).
 - **Dev fixture**: `window.__flowFixture = { timing: {...} }` (any part of what `useFlow()` returns), then
   `window.dispatchEvent(new Event("flowfixture"))`. Read only when `NODE_ENV` is not production. No rule was needed in
   `globals.css` for this round.
+
+## Can I donate round 18
+
+"Can I donate?" and "Who can receive your blood" are one section now (`home/donate/`). The quiz part of the older note
+above still holds; the separate compatibility section is gone.
+
+- **Left**: the section heading, then three facts with 36px outlined icons (about 10 minutes, up to 3 people, 90 days
+  apart). Phones show each as one short line with a 28px icon; from `sm` three columns, from `lg` a column.
+- **Right**: one page-colour card, `min-h` 36.5rem from `sm` so switching tabs does not move the page. At the top a pill
+  tab switch (radix Tabs, arrow keys) "Can I donate?" | "Who can I give to?". The note under a line changes with the tab
+  (the blood bank decides / the hospital cross-matches).
+- **Quiz** (`quiz-panel.tsx`): Back, a 0.2s slide between steps (fade only with reduced motion), Y and N answer while
+  the focus is in the quiz (shown as small key hints from `sm`), Start again on the result.
+  - Can donate: pick your group from 8 chips; a small 4x2 grid shows who it can give to, and "Join as a donor" goes to
+    `/register?bloodGroup=O%2B` (plain `/register` before a pick).
+  - Not today: the reasons, the retry line with an ink rule (no red), and "Who can I give to?", which opens the other tab.
+- **Who can I give to?**: the sentence, the 8 tiles (`compat.tsx`, `CompatGrid`, also used small in the result) and the
+  colour key.
+- Sections still alternate page and card colour: Stories moved to the page colour and FAQ to the card colour.

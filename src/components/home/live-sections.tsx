@@ -17,7 +17,7 @@ import { Section, SectionHeading } from "./section";
 // the parts it draws take plain props, so they can be shown with any data
 
 // below the fold: the html comes with the page, the script arrives in its own small file
-const QuizCard = dynamic(() => import("./quiz-card"));
+const DonateSection = dynamic(() => import("./donate/donate-section"));
 const Stories = dynamic(() => import("./stories"));
 const Faq = dynamic(() => import("./faq"));
 
@@ -50,25 +50,15 @@ export function NeedNow() {
   return <NeedNowSection />;
 }
 
+// round 18: the quiz and "who can I give to" share one section (./donate)
 export function DonateQuiz() {
   const quiz = useDonateQuiz();
-  return (
-    <Section labelledBy="quiz-title" className="bg-card">
-      <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <SectionHeading id="quiz-title" title="Can I donate?">
-          {quiz.total} short questions, about a minute. Nothing you answer is saved or sent anywhere.
-        </SectionHeading>
-        <Reveal>
-          <QuizCard quiz={quiz} note={QUIZ_NOTE} />
-        </Reveal>
-      </div>
-    </Section>
-  );
+  return <DonateSection quiz={quiz} note={QUIZ_NOTE} />;
 }
 
 export function StoriesSection() {
   return (
-    <Section labelledBy="stories-title" className="bg-card">
+    <Section labelledBy="stories-title">
       <SectionHeading id="stories-title" title="How it plays out">
         Sample stories that show how a donor, a family and a volunteer use {SITE_NAME}.
       </SectionHeading>
@@ -82,7 +72,7 @@ export function StoriesSection() {
 
 export function FaqSection() {
   return (
-    <Section id="faq" labelledBy="faq-title">
+    <Section id="faq" labelledBy="faq-title" className="bg-card">
       <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <SectionHeading id="faq-title" title="Questions people ask first">
           Short answers about giving blood and about what this site shows of you. If yours is not here, write to us

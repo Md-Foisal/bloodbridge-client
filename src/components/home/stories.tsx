@@ -78,7 +78,7 @@ export default function Stories() {
         role="group"
         aria-label="Story slides, use the left and right arrow keys"
         onKeyDown={onKey}
-        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl border bg-background outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl border bg-card outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-scrollbar]:hidden"
       >
         {stories.map((s, i) => (
           <figure

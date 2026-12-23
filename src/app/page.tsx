@@ -1,4 +1,3 @@
-import Compatibility from "@/components/home/compatibility";
 import Contact from "@/components/home/contact";
 import Hero from "@/components/home/hero";
 import { DonateQuiz, FaqSection, NeedNow, StoriesSection } from "@/components/home/live-sections";
@@ -18,7 +17,6 @@ export default function Home() {
       <RequestSteps />
       <OpenRequests region={region} />
       <DonateQuiz />
-      <Compatibility />
       <StoriesSection />
       <FaqSection />
       <Contact />
