@@ -15,7 +15,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider>{children}</TooltipProvider>
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster closeButton />
     </QueryClientProvider>
   );
 }

@@ -705,3 +705,12 @@ Nothing new moves; a few moving things became easier to see.
   the same soft land drawing: pale land, thin district edges, no dots. A place with an open request is filled red at
   42% with a red edge (coverage), or gets a red centre mark (one hit); nothing else is red. Until the edges load the
   marked places show as red dots at their centres.
+
+## Toasts round 25c
+
+- No more rich colours. A toast is a card like the others: card colour, thin border, `--radius-xl`, the soft card
+  shadow, the site font (sonner's own system font is overridden). A small round status mark leads it: green tick
+  (success), red cross (error), amber triangle (warning), ink "i" (info); a plain toast has no mark.
+- Bottom right from sonner's desktop width, 84px up so it clears the chat button; on phones it runs across the bottom,
+  also above the chat button. Close button only on hover or keyboard focus. Motion 260ms, none with reduced motion.
+- The toast texts are unchanged.

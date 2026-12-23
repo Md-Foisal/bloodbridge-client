@@ -742,3 +742,106 @@
   stroke: var(--primary);
 }
 /* end round 25b · mini map */
+
+/* round 25c · toasts */
+/* sonner sets its own system font on the toaster: the toasts take the site's */
+[data-sonner-toaster] {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+/* a calm card like the site's cards: site font, thin border, the card radius and shadow, a small status mark.
+   the close button shows on hover or keyboard focus. short motion; none with reduced motion */
+[data-sonner-toaster] [data-sonner-toast][data-styled].bb-toast.bb-toast {
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.875rem 2.25rem 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--map-shadow, #13221e) 8%, transparent),
+    0 8px 24px -8px color-mix(in oklab, var(--map-shadow, #13221e) 22%, transparent);
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast [data-icon] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.0625rem 0 0;
+}
+.bb-toast .bb-toast-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.bb-toast .bb-toast-text {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.toast-mark {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.toast-mark[data-toast-mark="ok"] {
+  background: var(--success);
+  color: var(--card);
+}
+.toast-mark[data-toast-mark="error"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.toast-mark[data-toast-mark="warn"] {
+  background: color-mix(in oklab, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+.toast-mark[data-toast-mark="info"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast [data-close-button].bb-toast-close {
+  left: auto;
+  right: 0.5rem;
+  top: 0.5rem;
+  transform: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast:hover [data-close-button].bb-toast-close,
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast:focus-within [data-close-button].bb-toast-close {
+  opacity: 1;
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast [data-close-button].bb-toast-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast [data-close-button].bb-toast-close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+[data-sonner-toaster] [data-sonner-toast].bb-toast.bb-toast [data-button].bb-toast-action {
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+/* enter and leave a little quicker than sonner's own 400ms */
+[data-sonner-toaster] [data-sonner-toast][data-styled].bb-toast.bb-toast {
+  transition-duration: 260ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast][data-styled].bb-toast.bb-toast {
+    transition: none !important;
+  }
+}
+/* end round 25c · toasts */
