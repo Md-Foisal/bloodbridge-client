@@ -2,19 +2,26 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import RequestCard from "@/components/site/request-card";
+import RequestCard, { RequestCardSkeleton } from "@/components/site/request-card";
+import { donationMoment } from "@/lib/countdown";
+import type { DonationRequest } from "@/lib/types";
 import { usePendingRequests } from "./live-data";
 import type { Region } from "./map/region";
 import { Section, SectionHeading } from "./section";
 
-const card = "flex h-full min-h-[19rem] flex-col rounded-xl border bg-card p-6";
+const RANK = { critical: 0, urgent: 1, normal: 2 } as const;
+const when = (r: DonationRequest) => donationMoment(r.donationDate, r.donationTime)?.getTime() ?? Infinity;
+
+// the three most pressing: most urgent first, and within the same urgency the soonest first
+function mostPressing(rows: DonationRequest[]) {
+  return [...rows].sort((a, b) => RANK[a.urgency ?? "normal"] - RANK[b.urgency ?? "normal"] || when(a) - when(b)).slice(0, 3);
+}
 
 // the newest pending requests. while loading it shows three grey cards,
 // and if the api can't be reached it shows a short note instead
 export default function OpenRequests({ region }: { region: Region }) {
   const pending = usePendingRequests();
-  const rows = (pending.data?.data ?? []).slice(0, 3);
+  const rows = mostPressing(pending.data?.data ?? []);
 
   return (
     <Section labelledBy="open-title">
@@ -30,17 +37,7 @@ export default function OpenRequests({ region }: { region: Region }) {
       {pending.isPending ? (
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading requests">
           {[0, 1, 2].map((i) => (
-            <div key={i} className={`${card} ${i === 2 ? "md:hidden lg:flex" : ""}`}>
-              <div className="flex items-center gap-4">
-                <Skeleton className="size-14 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-5 w-40" />
-                </div>
-              </div>
-              <Skeleton className="mt-6 h-14 w-full" />
-              <Skeleton className="mt-auto h-8 w-24 self-end rounded-full" />
-            </div>
+            <RequestCardSkeleton key={i} className={i === 2 ? "md:hidden lg:flex" : undefined} />
           ))}
         </div>
       ) : rows.length ? (
@@ -53,7 +50,7 @@ export default function OpenRequests({ region }: { region: Region }) {
         </ul>
       ) : (
         <div className="mt-10 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <p className="heading-card">{pending.isError ? "The request list is not loading right now" : "No open requests at the moment"}</p>
+          <p className="heading-card">{pending.isError ? "The request list is not loading right now" : "No one is waiting right now"}</p>
           <p className="mx-auto mt-2 max-w-md text-muted-foreground">
             {pending.isError
               ? "Please try again in a little while. You can still search for donors by group and area."

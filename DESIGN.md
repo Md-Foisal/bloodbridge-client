@@ -69,7 +69,17 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
   above every field (`htmlFor`), error text below in `text-destructive text-sm`.
 - **Badge**: pill, 24px. Request status (`shared/status-badge.tsx`) is a dot plus the word on a 12% tint:
   pending `warn`, in progress `info`, done `success`, canceled `muted`. Charts use the same four.
-- **Request card**: `site/request-card.tsx`, one card for the home page and the requests page.
+- **Request card**: `site/request-card.tsx`, one card for the home page and the requests page (round 17).
+  - One red per card: the blood-group circle. No coloured edge.
+  - Urgency is a calm outline tag in ink (critical: `foreground` border and dot; urgent: `border` and muted).
+  - The mini map is `site/mini-land.tsx`: the country in the hero's soft land (`--map-land-b` deepened toward
+    `--map-rim`, rim stroke, a soft shadow), with the district as one red dot.
+  - The whole card is one link: "View" (an outline pill) stretches over it with `after:inset-0`. Its name stays
+    "View request for …". Hover lifts the card 2px with a soft shadow; keyboard focus rings the whole card. Reduced
+    motion: no lift.
+  - Time (`site/card-time.tsx`): "Today, 6:30 PM", "Tomorrow, 4:00 PM", else "in N days". A passed time is not shown.
+  - `RequestCardSkeleton` has the same shape and is used while either list loads.
+  - Home shows the three most pressing: most urgent first, then soonest. Empty: "No one is waiting right now".
 - **Inner page top**: `site/page-intro.tsx` (eyebrow, `h1` in `heading-section`, one line of text).
 - **Dashboard**: stat cards use `dashboard/stat-card.tsx` (eyebrow label, 36px number, outlined icon).
   `dashboard/region-coverage.tsx` shows open requests on the dot map.
@@ -396,8 +406,7 @@ count next to a high request count never looks like failure.
 - **Filters**: `site/chip.tsx` is the one chip (36px pill, `aria-pressed`, the chosen one filled with ink). Blood group and urgency
   are chip rows, district and sort are pill selects. Under a hairline: the count, the active filters as removable chips, "Clear all".
   Everything lives in the address (`bloodGroup`, `districtId`, `urgency`, `sort`, `page`) and is filtered by the server.
-- **Urgency**: the request card has a left edge, 6px `primary` for critical and 4px `warn` for urgent, none for normal, always with
-  the word badge. With "Most urgent" the critical ones get their own lane ("Critical · Needed first") above "Other open requests".
+- **Urgency**: on the request card it is the word in a calm ink tag (round 17; the red edge is gone). With "Most urgent" the critical ones get their own lane ("Critical · Needed first") above "Other open requests".
 - **Empty states**: dashed frame, 40px icon box, `heading-card` title, one or two lines, nearby districts as chips with the
   straight-line km, then one red `lg` action ("Post a request", "Request blood instead") and "Clear filters" as outline.
 - **Search**: "Quick pick" group chips fill the form's group and search at once. "Use my location" fills the nearest district and searches; the line

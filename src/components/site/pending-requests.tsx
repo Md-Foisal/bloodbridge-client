@@ -9,13 +9,12 @@ import ErrorState from "@/components/shared/error-state";
 import PaginationBar from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api";
 import { BLOOD_GROUPS, URGENCIES, URGENCY_LABEL } from "@/lib/constants";
 import { districts } from "@/lib/geo";
 import type { DonationRequest } from "@/lib/types";
 import Chip from "./chip";
-import RequestCard from "./request-card";
+import RequestCard, { RequestCardSkeleton } from "./request-card";
 import RequestsHeader from "./requests-header";
 import { useRequestsPage } from "@/hooks/use-requests-page";
 
@@ -46,7 +45,7 @@ function LoadingGrid() {
   return (
     <div className={grid} aria-busy="true" aria-label="Loading requests">
       {Array.from({ length: 6 }).map((_, i) => (
-        <Skeleton key={i} className="h-[19rem] rounded-xl" />
+        <RequestCardSkeleton key={i} />
       ))}
     </div>
   );

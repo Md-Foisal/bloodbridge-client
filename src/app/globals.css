@@ -580,3 +580,25 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 2.75rem), transparent);
 }
 /* end round 13–14 · need */
+
+/* round 17 · open requests */
+/* the card's small country, in the hero map's soft land: pale land, a thin rim, one red dot */
+.mini-land {
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px color-mix(in oklab, var(--map-shadow, #13221e) 18%, transparent));
+}
+.mini-land-shape {
+  /* a touch deeper than the hero's land, so it still reads on a white card */
+  fill: color-mix(in oklab, var(--map-land-b) 70%, var(--map-rim));
+  stroke: var(--map-rim);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.mini-land-dot {
+  fill: var(--primary);
+  stroke: var(--card);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+/* end round 17 · open requests */
