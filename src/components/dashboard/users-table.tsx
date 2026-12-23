@@ -28,6 +28,9 @@ import { initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { userRowCard } from "@/lib/row-cards";
+import { useUserCounts } from "@/hooks/use-header-counts";
+import { userChips } from "@/lib/header-chips";
+import PageHeader from "./page-header";
 import RowCard, { RowCardList } from "./row-cards";
 import RowMenu from "./row-menu";
 import { ListSkeleton } from "./skeletons";
@@ -47,7 +50,8 @@ const roleOptions = [
 
 export type Pending = { user: Me; kind: "status"; value: UserStatus } | { user: Me; kind: "role"; value: Role };
 
-export default function UsersTable() {
+// the page header lives here too, so its count chips share the filters with the table
+export default function UsersTable({ title }: { title: string }) {
   const me = useDashboardUser();
   const qc = useQueryClient();
   const [status, setStatus] = useState("");
@@ -79,6 +83,7 @@ export default function UsersTable() {
   });
 
   const rows = query.data?.data ?? [];
+  const counts = useUserCounts();
 
   const confirmText = (p: Pending) => {
     if (p.kind === "status") {
@@ -92,72 +97,84 @@ export default function UsersTable() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="flex flex-col gap-2.5 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
-        <form
-          className="relative w-full sm:w-72"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setTerm(search.trim());
-            setPage(1);
-          }}
-        >
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" aria-label="Search users" className="pl-9" />
-        </form>
-        <StatusFilter
-          value={status}
-          options={statusOptions}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
-          }}
-        />
-        <StatusFilter
-          label="Filter by role"
-          allLabel="All roles"
-          value={role}
-          options={roleOptions}
-          onChange={(v) => {
-            setRole(v);
-            setPage(1);
-          }}
-        />
-        {query.data && (
-          <p className="px-1 text-sm text-muted-foreground tabular-nums sm:ml-auto" aria-live="polite">
-            <span className="font-semibold text-foreground">{query.data.meta.total.toLocaleString()}</span> {query.data.meta.total === 1 ? "user" : "users"}
-          </p>
+    <>
+      <PageHeader
+        title={title}
+        chips={userChips(counts, { status, role })}
+        chipsLabel="Filter users"
+        onChip={(v) => {
+          setStatus(v === "status:blocked" ? "blocked" : "");
+          setRole(v === "role:volunteer" ? "volunteer" : "");
+          setPage(1);
+        }}
+      />
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex flex-col gap-2.5 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
+          <form
+            className="relative w-full sm:w-72"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTerm(search.trim());
+              setPage(1);
+            }}
+          >
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" aria-label="Search users" className="pl-9" />
+          </form>
+          <StatusFilter
+            value={status}
+            options={statusOptions}
+            onChange={(v) => {
+              setStatus(v);
+              setPage(1);
+            }}
+          />
+          <StatusFilter
+            label="Filter by role"
+            allLabel="All roles"
+            value={role}
+            options={roleOptions}
+            onChange={(v) => {
+              setRole(v);
+              setPage(1);
+            }}
+          />
+          {query.data && (
+            <p className="px-1 text-sm text-muted-foreground tabular-nums sm:ml-auto" aria-live="polite">
+              <span className="font-semibold text-foreground">{query.data.meta.total.toLocaleString()}</span> {query.data.meta.total === 1 ? "user" : "users"}
+            </p>
+          )}
+        </div>
+
+        {query.isPending ? (
+          <ListSkeleton rows={6} cols={6} avatar />
+        ) : query.isError ? (
+          <div className="p-4">
+            <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+          </div>
+        ) : rows.length === 0 ? (
+          <EmptyState className="rounded-none border-0" title="No users found" description="Try another filter or search." />
+        ) : (
+          <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
+            <UsersView rows={rows} meId={me.id} onAction={setPending} />
+          </div>
+        )}
+        <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
+
+        {pending && (
+          <ConfirmDialog
+            open
+            onOpenChange={(open) => !open && setPending(null)}
+            title={confirmText(pending).title}
+            description={confirmText(pending).desc}
+            confirmLabel={confirmText(pending).label}
+            destructive={pending.kind === "status" && pending.value === "blocked"}
+            loading={change.isPending}
+            onConfirm={() => change.mutate(pending)}
+          />
         )}
       </div>
-
-      {query.isPending ? (
-        <ListSkeleton rows={6} cols={6} avatar />
-      ) : query.isError ? (
-        <div className="p-4">
-          <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
-        </div>
-      ) : rows.length === 0 ? (
-        <EmptyState className="rounded-none border-0" title="No users found" description="Try another filter or search." />
-      ) : (
-        <div className={query.isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
-          <UsersView rows={rows} meId={me.id} onAction={setPending} />
-        </div>
-      )}
-      <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
-
-      {pending && (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => !open && setPending(null)}
-          title={confirmText(pending).title}
-          description={confirmText(pending).desc}
-          confirmLabel={confirmText(pending).label}
-          destructive={pending.kind === "status" && pending.value === "blocked"}
-          loading={change.isPending}
-          onConfirm={() => change.mutate(pending)}
-        />
-      )}
-    </div>
+    </>
   );
 }
 
