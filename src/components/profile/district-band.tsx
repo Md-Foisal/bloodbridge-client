@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { region } from "@/components/home/map/current";
-import MiniMap from "@/components/home/map/mini-map";
 import { cn } from "@/lib/utils";
+import { SoftLand, useDistrictOpen } from "./soft-land";
 
-// the region as dots with the user's own district ringed
+// the country in the soft land look with the member's own district raised and marked (red only when it has an open request)
 export default function DistrictBand({
   districtId,
   district,
@@ -16,9 +15,10 @@ export default function DistrictBand({
   upazila: string | null;
   className?: string;
 }) {
+  const open = useDistrictOpen(districtId);
   return (
     <section aria-labelledby="district-title" className={cn("flex items-center gap-5 rounded-xl border bg-card p-5 sm:p-6", className)}>
-      <MiniMap region={region} hit={districtId ?? undefined} dot={9} className="w-24 shrink-0" />
+      <SoftLand districtId={districtId} open={open} dot={15} className="h-auto w-24 shrink-0" />
       <div className="min-w-0">
         <p className="eyebrow text-[0.75rem]">Your area</p>
         <h2 id="district-title" className="mt-1.5 text-[1.0625rem] leading-snug font-semibold tracking-tight">
@@ -26,7 +26,7 @@ export default function DistrictBand({
         </h2>
         <p className="mt-1 text-sm leading-normal text-muted-foreground">
           {district
-            ? `Each dot is one ${region.unit.one}. Requesters who search in ${district} see you first.`
+            ? `Your district is the raised one${open ? ", marked red: it has an open request now" : ""}. Requesters who search in ${district} see you first.`
             : "Set your district so requesters nearby can find you."}
         </p>
         <Link href="/donation-requests" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">

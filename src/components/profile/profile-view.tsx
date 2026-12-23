@@ -28,6 +28,7 @@ import DistrictBand from "./district-band";
 import DonationTimeline from "./donation-timeline";
 import DonorCard from "./donor-card";
 import ProfileHeader from "./profile-header";
+import { useDistrictOpen } from "./soft-land";
 import StrengthMeter from "./strength-meter";
 
 function cardData(me: Me): DonorCardData {
@@ -80,7 +81,8 @@ export default function ProfileView() {
 function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDonation[]; loadingDonations: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const [drawing, setDrawing] = useState(false);
-  const card = cardData(me);
+  const districtOpen = useDistrictOpen(me.districtId);
+  const card = { ...cardData(me), districtOpen };
 
   async function download() {
     setDrawing(true);

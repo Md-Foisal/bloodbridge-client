@@ -690,3 +690,14 @@ Nothing new moves; a few moving things became easier to see.
   round pause / play button (aria "Stop moving the map" / "Move the map again"); it replaces the text link in the legend.
   Stopped: "Map stopped · Play to tour the open requests". A pick on the map or in the search still stops it.
 - Reduced motion: no caption, no tour, no flight.
+
+## Profile maps round 25
+
+- The profile's three maps (cover banner, donor card front and its png, "Your area") use the soft land look through
+  `profile/soft-land.tsx`: pale land with a soft shadow, thin district edges (loaded after first paint from the hero's
+  shapes file and kept), and the member's own district raised (white, lifted 3.5 units with a shadow under it) with its
+  centre marked. One red at most: the outline and mark are red only while an open request sits in that district (the
+  hero's public pins list), else ink.
+- Cover: the land three times the banner's height, slid so the own district sits on the middle line, on a plain green
+  tint (the dot grid is gone). Card: fixed light colours in both themes; the png draws the same with Path2D
+  (`drawSoftLand`), right-aligned in the card's map box. Your area: 15-unit mark so it still shows at 96px.

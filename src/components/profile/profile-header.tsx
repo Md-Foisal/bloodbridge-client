@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Camera, Download, Loader2, Pencil, Trash2 } from "lucide-react";
-import { region } from "@/components/home/map/current";
-import { makeProjection } from "@/components/home/map/region";
+import { LAND_BOX, SoftLand, homePoint, useDistrictOpen } from "./soft-land";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCoverImage } from "@/hooks/use-cover-image";
@@ -25,54 +24,20 @@ const chipTone: Record<HeaderChip["tone"], string> = {
   off: "bg-muted text-muted-foreground",
 };
 
-// the banner when there is no cover photo: a quiet green field with a fine dot grid, and the region's
-// dot map on the right, turned so the user's own district sits in the middle with its nearest places in red
+// the banner when there is no cover photo: a quiet green field and the country in the soft land look on the right,
+// drawn three times as tall as the banner and slid so the member's own district (raised) sits on the middle line
 function BrandBanner({ districtId }: { districtId: string | null }) {
-  const view = makeProjection(region.points);
-  const pts = region.points.map((p) => ({ id: p.id, ...view.project(p.lat, p.lon) }));
-  const home = pts.find((p) => p.id === districtId) ?? null;
-  const near = home
-    ? pts
-        .filter((p) => p.id !== home.id)
-        .map((p) => ({ ...p, d: Math.hypot(p.x - home.x, p.y - home.y) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 5)
-    : [];
-  const nearIds = new Set(near.map((p) => p.id));
-  // the map is three times as tall as the banner and slides so the home dot is on the middle line
-  const centre = (home ? home.y : view.height / 2) / view.height;
+  const open = useDistrictOpen(districtId);
+  const home = homePoint(districtId);
+  const centre = ((home ? home.y : LAND_BOX.y + LAND_BOX.h / 2) - LAND_BOX.y) / LAND_BOX.h;
   return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden bg-[color-mix(in_oklab,var(--success)_10%,var(--card))]">
-      <svg className="absolute inset-0 size-full text-success/25">
-        <defs>
-          <pattern id="cover-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#cover-dots)" />
-      </svg>
-      <svg
-        viewBox={`0 0 ${view.width} ${view.height}`}
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-[color-mix(in_oklab,var(--success)_8%,var(--card))]">
+      <SoftLand
+        districtId={districtId}
+        open={open}
         className="absolute right-[4%] h-[300%] w-auto @3xl:right-[7%]"
         style={{ top: `${50 - centre * 300}%` }}
-      >
-        {/* a clear patch so the grid does not run through the map */}
-        {home && <circle cx={home.x} cy={home.y} r={92} className="fill-[color-mix(in_oklab,var(--success)_10%,var(--card))]" />}
-        {home &&
-          near.slice(0, 3).map((p) => <line key={p.id} x1={home.x} y1={home.y} x2={p.x} y2={p.y} strokeWidth={1.5} className="stroke-primary/40" />)}
-        {pts.map((p) =>
-          p.id === home?.id ? null : (
-            <circle key={p.id} cx={p.x} cy={p.y} r={nearIds.has(p.id) ? 6 : 5} className={nearIds.has(p.id) ? "fill-primary/55" : "fill-success/35"} />
-          ),
-        )}
-        {home && (
-          <>
-            <circle cx={home.x} cy={home.y} r={19} className="fill-[color-mix(in_oklab,var(--success)_10%,var(--card))]" />
-            <circle cx={home.x} cy={home.y} r={8.5} className="fill-primary" />
-            <circle cx={home.x} cy={home.y} r={17} fill="none" strokeWidth={2.5} className="stroke-primary" />
-          </>
-        )}
-      </svg>
+      />
     </div>
   );
 }

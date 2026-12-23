@@ -3,8 +3,6 @@
 import QRCode from "qrcode";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
-import { region } from "@/components/home/map/current";
-import { makeProjection } from "@/components/home/map/region";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   CARD_COLORS as C,
@@ -20,6 +18,7 @@ import {
 import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { SoftLand } from "./soft-land";
 
 // the card is drawn on an 856 x 540 grid and scales with its own width
 const u = (n: number) => `${(n / CARD_W) * 100}cqw`;
@@ -73,32 +72,6 @@ function Qr({ link, x, y, size }: { link: string; x: number; y: number; size: nu
   );
 }
 
-// the region as dots with the donor's district ringed, the same drawing as the request poster
-function Dots({ districtId }: { districtId: string | null }) {
-  const flat = makeProjection(region.points, 400, 0);
-  const s = Math.min(MAP.w / flat.width, MAP.h / flat.height);
-  const left = MAP.w - flat.width * s;
-  const top = (MAP.h - flat.height * s) / 2;
-  const home = region.points.find((p) => p.id === districtId);
-  const hit = home ? flat.project(home.lat, home.lon) : null;
-  return (
-    <svg viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden style={{ ...at(MAP.x, MAP.y), width: u(MAP.w), height: u(MAP.h), overflow: "visible" }}>
-      {region.points.map((p) => {
-        if (p.id === districtId) return null;
-        const q = flat.project(p.lat, p.lon);
-        return <circle key={p.id} cx={left + q.x * s} cy={top + q.y * s} r={3.2} fill={C.dot} />;
-      })}
-      {hit && (
-        <>
-          <circle cx={left + hit.x * s} cy={top + hit.y * s} r={16} fill={C.paper} />
-          <circle cx={left + hit.x * s} cy={top + hit.y * s} r={6.5} fill={C.red} />
-          <circle cx={left + hit.x * s} cy={top + hit.y * s} r={14} fill="none" stroke={C.red} strokeWidth={2} />
-        </>
-      )}
-    </svg>
-  );
-}
-
 const face: React.CSSProperties = {
   position: "absolute",
   inset: 0,
@@ -148,7 +121,15 @@ function Front({ d }: { d: DonorCardData }) {
       </Small>
       <span style={{ ...at(400, 312), ...type(28, 600, C.ink) }}>{d.memberSince ?? "-"}</span>
 
-      <Dots districtId={d.districtId} />
+      {/* the country in the soft land look, the donor's district raised (the png draws the same) */}
+      <SoftLand
+        districtId={d.districtId}
+        open={Boolean(d.districtOpen)}
+        tone="card"
+        dot={12}
+        preserveAspectRatio="xMaxYMid meet"
+        style={{ ...at(MAP.x, MAP.y), width: u(MAP.w), height: u(MAP.h) }}
+      />
 
       <span aria-hidden style={{ ...at(48, 396), width: u(CARD_W - 96), height: 1, background: C.line }} />
 

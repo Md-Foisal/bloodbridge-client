@@ -1,6 +1,5 @@
 import QRCode from "qrcode";
-import { region } from "@/components/home/map/current";
-import { makeProjection } from "@/components/home/map/region";
+import { drawSoftLand } from "@/components/profile/soft-land";
 import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 
@@ -24,6 +23,8 @@ export interface DonorCardData {
   nextEligible: string;
   // where the qr code points
   link: string;
+  // an open request in the donor's district right now: the map's mark is red, else ink
+  districtOpen?: boolean;
 }
 
 // the card is always the light palette, like the poster, so it prints and forwards the same everywhere
@@ -42,7 +43,7 @@ export const CARD_COLORS = {
 // the layout is drawn on an 856 x 540 grid (the 1.586 bank card ratio). see design/round2/CARD.md
 export const CARD_W = 856;
 export const CARD_H = 540;
-// where the dot map sits on the front
+// where the map sits on the front
 export const CARD_MAP = { x: 612, y: 116, w: 196, h: 256 };
 export const CARD_NOTES = [
   "Bring a photo ID and eat a meal before you give.",
@@ -182,29 +183,8 @@ export async function drawDonorCard(d: DonorCardData, side: "front" | "back" = "
     label("Member since", 400, 299);
     text(d.memberSince ?? "-", 400, 335, font(600, 28), C.ink);
 
-    // the region as dots, the donor's district ringed
-    const box = CARD_MAP;
-    const flat = makeProjection(region.points, 400, 0);
-    const s = Math.min(box.w / flat.width, box.h / flat.height);
-    const left = box.x + box.w - flat.width * s;
-    const top = box.y + (box.h - flat.height * s) / 2;
-    let hit: { x: number; y: number } | null = null;
-    for (const p of region.points) {
-      const at = flat.project(p.lat, p.lon);
-      const x = left + at.x * s;
-      const y = top + at.y * s;
-      if (p.id === d.districtId) hit = { x, y };
-      else dot(x, y, 3.2, C.dot);
-    }
-    if (hit) {
-      dot(hit.x, hit.y, 16, C.paper);
-      dot(hit.x, hit.y, 6.5, C.red);
-      ctx.strokeStyle = C.red;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(hit.x, hit.y, 14, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // the country in the soft land look, the donor's district raised and marked (red only with an open request there)
+    await drawSoftLand(ctx, CARD_MAP, d.districtId, Boolean(d.districtOpen));
 
     rule(396);
 

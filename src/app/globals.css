@@ -684,3 +684,53 @@
   }
 }
 /* end round 24 · hero map tour */
+
+/* round 25 · profile soft land */
+/* the profile maps (cover, your area, donor card) in the hero's soft land look. own district raised, one red at most */
+.soft-land {
+  overflow: visible;
+}
+.soft-land-shape {
+  fill: color-mix(in oklab, var(--map-land-b) 80%, var(--map-rim));
+  stroke: var(--map-rim);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 3px color-mix(in oklab, var(--map-shadow) 14%, transparent));
+}
+.soft-land-edges path {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.soft-land-drop {
+  fill: color-mix(in oklab, var(--map-shadow) 18%, transparent);
+}
+.soft-land-own {
+  fill: var(--map-land-a);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.soft-land-ring {
+  fill: var(--map-land-a);
+}
+/* the donor card keeps its light colours in both themes */
+.soft-land-card .soft-land-shape {
+  fill: #eef2ec;
+  stroke: #b9c5bc;
+  filter: drop-shadow(0 2px 3px rgba(19, 34, 30, 0.14));
+}
+.soft-land-card .soft-land-edges path {
+  stroke: #cfd8d0;
+}
+.soft-land-card .soft-land-drop {
+  fill: rgba(19, 34, 30, 0.16);
+}
+.soft-land-card .soft-land-own,
+.soft-land-card .soft-land-ring {
+  fill: #ffffff;
+}
+/* end round 25 · profile soft land */
