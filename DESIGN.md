@@ -536,9 +536,10 @@ band's Donations step can land and focus there).
 - **Seen by**: the band's `RangeSwitch` (radiogroup, arrows / Home / End move and choose), "Family · Donor · Everyone",
   default from the hook. The line under each title swaps with a 0.14s fade. No live region: the radio's own state is
   announced, and three lines changing at once would only be noise.
-- **Canceled**: a 1px dashed grey line (`muted-foreground/45`) leaves the steps in `cancel.from`. From `md` it drops
-  from the dots of steps 1 and 2 and meets in a grey ring under step 2, with "Canceled", `cancel.line` and the canceled
-  share beside it. On phones it runs down the left of the main line, past Done, to the same ring. Grey only.
+- **Canceled**: a 1px dashed grey line (`muted-foreground/45`) leaves the steps in `cancel.from`. From `md` it is one
+  short drop in the gap between steps 1 and 2, down to a small grey ring, and the branch reads as a 13px footnote under
+  the steps: "Canceled." in semibold ink, `cancel.line` and the canceled share. It wraps nothing, so it never frames a
+  step. On phones it runs down the left of the main line, past Done, to the same ring. Grey only.
 - **Timing**: 13px medium ink with a 12px grey clock, under the role line.
 - **Dev fixture**: `window.__flowFixture = { timing: {...} }` (any part of what `useFlow()` returns), then
   `window.dispatchEvent(new Event("flowfixture"))`. Read only when `NODE_ENV` is not production. No rule was needed in
