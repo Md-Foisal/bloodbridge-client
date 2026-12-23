@@ -54,10 +54,37 @@ A blocked user can still log in and look around, but can't create requests. A re
   - When someone posts a new request while you're on the page, a ripple spreads from that district.
   - Double-click or pinch to zoom into a division. In dark mode it becomes a night map with softly twinkling lights.
 - Hero extras: one search bar that drives the map, a live line (critical requests right now, the last donation), donor photos with the donor count, a "Need blood now?" link, and stats that count up as you scroll.
-- "Blood needed now": a need level for all 8 groups from the open requests, plus a "Just now" feed of recent activity shown without names.
-- "Can I donate?" quiz: five quick questions with a friendly answer. It's a general guide; the blood bank decides.
-- Sample stories (clearly marked as placeholders) and an FAQ.
+- Stats band under the hero, read as a story: donors → requests → donations → districts reached.
+  - Each number has a small 6-month line, a "+N this month" note and, when it went up, a comparison with last month. Switch between 7 days, 6 months and all time.
+  - Tap a number for a breakdown (requests by status, donors by blood group). Each step links to the matching page or section.
+  - On the minute refresh a changed number rolls to its new value. A tiny map shows which districts have donors, a bar shows the next milestone, and "Share impact" makes a picture of the numbers to download or share.
+- "Blood needed now": a card for each of the 8 groups, marked Short, Tight or Covered by comparing open requests with donors ready to give today.
+  - Each card shows the change since yesterday and who can give to that group, and has an "I can help" button. Logged out, it opens sign-up with your group already picked.
+  - Beside it, a "Just now" feed of new requests and donations, without names, that updates by itself.
+- Open requests on the home page and the full requests page refresh every minute and when you come back to the tab. Cards leave and arrive smoothly, without the page jumping.
+  - One red per card. The left edge and the dot follow urgency. Times read "Today, 6:30 PM" or "Tomorrow, 4:00 PM", and each card has a small map with the district marked.
+  - The requests page keeps its filters, sort and page in the address. It shows a "30 open · 4 critical" strip and splits critical requests from the rest.
+- "How a request moves": a sample request travels Pending → In progress → Done as you scroll (it plays by itself on phones).
+  - A "Family / Donor / Everyone" switch shows what each person sees at every step, written from the app's real rules, including the cancel branch.
+  - Under each step there's a real timing from the database, like "Usually 6 h to find a donor". It's hidden when there's too little data.
+- Stories: Donor, Family and Volunteer tabs with arrows. Each shows the story's path through the app and a button that fits it. It moves on by itself and picks up again 15 seconds after you stop clicking. The stories are clearly marked as samples.
+- FAQ in two groups (giving blood, privacy and requests) with live search and links to the right place. Every answer has its own link you can copy, and "Still unsure? Write to us" starts a message in the contact form.
+- Contact: pick a topic, see a short "Need blood right now?" shortcut to posting a request, and copy the phone or email in one tap. Your draft is kept while you browse, Ctrl/Cmd + Enter sends, and you get a clear thank-you.
+- Admin inbox at Dashboard → Messages: filter new and handled messages, open one to read it, reply by email or mark it handled. The sidebar shows how many are new.
+- Dashboard: the overview shows the last numbers at once while fresh ones load. Volunteers get a work queue. Tables turn into cards on phones.
+- Donor search can start from your location and suggests nearby districts.
+- About, privacy, terms and eligibility pages.
 - Motion is turned off for people who ask their system for reduced motion.
+
+## Can I donate?
+
+A short check on the home page, for anyone wondering if they can give today. It's a general guide; the blood bank always decides.
+
+- **Five quick questions**: age, weight, last donation, how you feel today, and recent tattoos or piercings. Answer with the buttons or the Y and N keys, and go Back to change an answer.
+- **A clear result**: yes or not yet, with the reason for each answer that matters and when you can try again (for example, once 90 days have passed since your last donation).
+- **Who can I give to?**: a second tab. Pick your blood group to see who your red cells can help, from the standard compatibility table.
+- **Join as a donor**: the button carries your blood group to sign-up, so it's already picked there.
+- **Three facts beside it**: about 10 minutes to give, one donation helps up to 3 people, and 90 days between donations.
 
 ## Demo roles
 
