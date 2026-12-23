@@ -640,7 +640,8 @@ Nothing new moves; a few moving things became easier to see.
 - **Phone / email cards**: the whole card calls or writes (stretched link). Hover lifts it 2px with an ink border;
   keyboard focus rings the card. A small "Copy" button sits on top (icon only on phones, "Copied" for 2s). Under them:
   "Usually replies within a day · 9 AM–9 PM (GMT+6)".
-- **Urgent shortcut** above the form, a dashed box: "Need blood right now? Posting a request is faster than writing to
+- **Urgent shortcut** (22b: in the left column under the cards and the reply line, so both columns end level on lg;
+  phones read intro, cards, this box, form), a dashed box: "Need blood right now? Posting a request is faster than writing to
   us." with an outline "Post a request" (/dashboard/create-donation-request).
 - **Topic**: optional pills Donating · A request · The site · Other, real radios (fieldset "What is it about?"), ink
   when on. Sent as `topic` (donating / request / site / other, "other" when none is picked).
@@ -650,3 +651,12 @@ Nothing new moves; a few moving things became easier to see.
 - **Sent**: the card turns into a thank-you state (green tick, "Thanks, <first name>.", "We'll reply to <email> within a
   day.", "Send another"), focus moves to its heading. The FAQ `contact:prefill` event still fills the message (and
   brings the form back if the thank-you state was showing).
+
+### Contact round 22b
+
+- The message placeholder follows the topic (donating / request / site; none for Other or no topic). Only the
+  placeholder changes, never the text.
+- Sending: "Sending…" with a spinner (still under reduced motion), the button is disabled and a second submit is
+  ignored. Ctrl / Cmd + Enter in the message sends.
+- Draft: name, email, topic and message are kept in sessionStorage (`bb:contact-draft`) and come back after the first
+  paint (the page stays static). It is removed after a send, or when the message is empty and no topic is picked.

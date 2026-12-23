@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Copy, Mail, Phone } from "lucide-react";
+import { ArrowRight, Check, Copy, Loader2, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,16 @@ const MESSAGE_MAX = 2000;
 // the same words the admin inbox shows (lib/messages)
 type Topic = MessageTopic;
 const TOPICS = (Object.keys(TOPIC_LABEL) as Topic[]).map((value) => ({ value, label: TOPIC_LABEL[value] }));
+
+// the message box hints at what helps us most for the chosen topic (placeholder only)
+const PLACEHOLDER: Partial<Record<Topic, string>> = {
+  donating: "Your question about giving blood (age, medicine, travel...)",
+  request: "Which request? The patient's name or hospital helps us find it.",
+  site: "Which page, and what did you expect to happen?",
+};
+
+// an unsent message survives a reload or a trip to another page in this tab
+const DRAFT_KEY = "bb:contact-draft";
 
 type Fields = { name: string; email: string; message: string };
 type Key = keyof Fields;
@@ -87,9 +97,26 @@ export default function Contact() {
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});
   const [sent, setSent] = useState<{ name: string; email: string } | null>(null);
   const thanksRef = useRef<HTMLHeadingElement>(null);
+  const restored = useRef(false);
+  // which of name / email the visitor has typed in (or brought back from a draft): the profile does not fill those
+  const [typed, setTyped] = useState<Partial<Record<Key, boolean>>>({});
+
+  // the draft comes back after the first paint (the page itself is static), then follows every change
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      restored.current = true;
+      try {
+        const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") as (Fields & { topic: Topic | null }) | null;
+        if (!d) return;
+        setValues((v) => ({ name: d.name || v.name, email: d.email || v.email, message: v.message || d.message || "" }));
+        setTyped({ name: !!d.name, email: !!d.email });
+        if (d.topic) setTopic(d.topic);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // logged in: name and email start filled from the profile until the visitor types in that field
-  const [typed, setTyped] = useState<Partial<Record<Key, boolean>>>({});
   const current: Fields = {
     name: typed.name ? values.name : values.name || user?.name || "",
     email: typed.email ? values.email : values.email || user?.email || "",
@@ -127,6 +154,15 @@ export default function Contact() {
     return () => window.removeEventListener("contact:prefill", fill);
   }, []);
 
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      // nothing worth keeping (or just sent): no draft
+      if (!values.message.trim() && !topic) sessionStorage.removeItem(DRAFT_KEY);
+      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...values, topic }));
+    } catch {}
+  }, [values, topic]);
+
   const set = (key: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const next = { ...current, [key]: e.target.value };
     setTyped((t) => ({ ...t, [key]: true }));
@@ -140,6 +176,7 @@ export default function Contact() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (send.isPending) return;
     const found = check(current);
     setErrors(found);
     setTouched({ name: true, email: true, message: true });
@@ -185,11 +222,8 @@ export default function Contact() {
           <p className="mt-4 max-w-md text-sm text-muted-foreground">
             Usually replies within a day <span aria-hidden>·</span> <span className="whitespace-nowrap">9 AM–9 PM (GMT+6)</span>
           </p>
-        </div>
-
-        <div className="grid min-w-0 content-start gap-4">
           {/* need blood now: a request reaches donors, a message reaches us */}
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-dashed px-5 py-4 sm:flex-nowrap">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mt-8 max-w-md rounded-xl border border-dashed px-5 py-4 sm:flex-nowrap lg:flex-wrap">
             <p className="max-w-sm text-[0.9375rem] leading-snug">
               <span className="font-semibold">Need blood right now?</span>{" "}
               <span className="text-muted-foreground">Posting a request is faster than writing to us.</span>
@@ -202,6 +236,9 @@ export default function Contact() {
             </Button>
           </div>
 
+        </div>
+
+        <div className="min-w-0">
           <div className="rounded-xl border bg-card p-6 sm:p-8">
             {sent ? (
               <div className="contact-thanks grid min-h-[22rem] place-content-center justify-items-center gap-4 text-center" role="status">
@@ -261,7 +298,20 @@ export default function Contact() {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="contact-message">Message</Label>
-                  <Textarea {...field("message")} rows={5} maxLength={MESSAGE_MAX} className="min-h-32" />
+                  <Textarea
+                    {...field("message")}
+                    rows={5}
+                    maxLength={MESSAGE_MAX}
+                    placeholder={topic ? PLACEHOLDER[topic] : undefined}
+                    aria-keyshortcuts="Control+Enter Meta+Enter"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                        e.preventDefault();
+                        e.currentTarget.form?.requestSubmit();
+                      }
+                    }}
+                    className="min-h-32"
+                  />
                   <div className="flex items-start justify-between gap-4">
                     <div>{errorLine("message")}</div>
                     <p
@@ -274,8 +324,9 @@ export default function Contact() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
-                  <Button type="submit" size="lg" disabled={send.isPending}>
-                    {send.isPending ? "Sending" : "Send message"}
+                  <Button type="submit" size="lg" disabled={send.isPending} aria-disabled={send.isPending}>
+                    {send.isPending && <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" />}
+                    {send.isPending ? "Sending…" : "Send message"}
                   </Button>
                   <p role="status" className="text-sm text-destructive">
                     {send.isError && `${errorMessage(send.error)}. You can also call or email us.`}
