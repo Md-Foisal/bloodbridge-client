@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { endpoints, errorMessage } from "@/lib/api";
+import { TOPIC_LABEL, type MessageTopic } from "@/lib/messages";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Section, SectionHeading } from "./section";
@@ -19,13 +20,9 @@ const NAME_MAX = 80;
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 2000;
 
-type Topic = "donating" | "request" | "site" | "other";
-const TOPICS: { value: Topic; label: string }[] = [
-  { value: "donating", label: "Donating" },
-  { value: "request", label: "A request" },
-  { value: "site", label: "The site" },
-  { value: "other", label: "Other" },
-];
+// the same words the admin inbox shows (lib/messages)
+type Topic = MessageTopic;
+const TOPICS = (Object.keys(TOPIC_LABEL) as Topic[]).map((value) => ({ value, label: TOPIC_LABEL[value] }));
 
 type Fields = { name: string; email: string; message: string };
 type Key = keyof Fields;
