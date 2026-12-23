@@ -80,6 +80,9 @@ section. Inner pages: `h1` can use `heading-section` when the page is a list or 
   - Time (`site/card-time.tsx`): "Today, 6:30 PM", "Tomorrow, 4:00 PM", else "in N days". A passed time is not shown.
   - `RequestCardSkeleton` has the same shape and is used while either list loads.
   - Home shows the three most pressing: most urgent first, then soonest. Empty: "No one is waiting right now".
+  - Live: the list (shared with the nearest map) refreshes every 60s and on tab focus. A request that left fades
+    out (0.35s), the rest slide into place, a new one rises in; the grid keeps its height. Reduced motion: it just
+    swaps. The time label re-reads the clock with the page (`useNow`), so "Tomorrow" turns into "Today" by itself.
 - **Inner page top**: `site/page-intro.tsx` (eyebrow, `h1` in `heading-section`, one line of text).
 - **Dashboard**: stat cards use `dashboard/stat-card.tsx` (eyebrow label, 36px number, outlined icon).
   `dashboard/region-coverage.tsx` shows open requests on the dot map.

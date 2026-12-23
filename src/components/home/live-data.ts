@@ -9,6 +9,12 @@ export function usePendingRequests() {
   return useQuery({
     queryKey: ["home", "pending"],
     queryFn: () => endpoints.pendingRequests({ page: 1, limit: 12 }),
+    // live like the map: every minute while the tab is open, and again when the visitor comes back to it.
+    // the open requests and the nearest map share this one answer, so they never disagree
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
 }
 

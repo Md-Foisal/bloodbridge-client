@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import RequestCard, { RequestCardSkeleton } from "@/components/site/request-card";
 import { donationMoment } from "@/lib/countdown";
@@ -22,6 +23,7 @@ function mostPressing(rows: DonationRequest[]) {
 export default function OpenRequests({ region }: { region: Region }) {
   const pending = usePendingRequests();
   const rows = mostPressing(pending.data?.data ?? []);
+  const reduce = useReducedMotion();
 
   return (
     <Section labelledBy="open-title">
@@ -41,12 +43,22 @@ export default function OpenRequests({ region }: { region: Region }) {
           ))}
         </div>
       ) : rows.length ? (
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {rows.map((r, i) => (
-            <li key={r._id} className={i === 2 ? "min-w-0 md:hidden lg:block" : "min-w-0"}>
-              <RequestCard request={r} region={region} index={i} headingLevel="h3" />
-            </li>
-          ))}
+        // on each refresh a request that was taken or canceled fades out, the others slide into place and a new one
+        // rises in (the card's own reveal). the grid keeps its height, so nothing under it jumps
+        <ul className="relative mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence initial={false} mode="popLayout">
+            {rows.map((r, i) => (
+              <motion.li
+                key={r._id}
+                layout={reduce ? false : "position"}
+                exit={{ opacity: 0, scale: reduce ? 1 : 0.97 }}
+                transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+                className={i === 2 ? "min-w-0 md:hidden lg:block" : "min-w-0"}
+              >
+                <RequestCard request={r} region={region} index={i} headingLevel="h3" />
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       ) : (
         <div className="mt-10 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
