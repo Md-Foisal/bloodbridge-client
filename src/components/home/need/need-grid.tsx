@@ -137,8 +137,17 @@ export default function NeedGrid({ cards, loading }: Props) {
         const action = g.action && (
           <span className="mt-auto block pt-3.5">
             {g.action.kind === "help" ? (
-              // the one red button: only on a group that needs blood. its full name carries the group
-              <Button asChild size="sm" className="h-9 w-full px-2">
+              // solid red only on a short group, so red means "blood is needed here right now";
+              // a tight group gets the same button in ink. its full name carries the group
+              <Button
+                asChild
+                size="sm"
+                variant={g.level === "short" ? "default" : "outline"}
+                className={cn(
+                  "h-9 w-full px-2",
+                  g.level !== "short" && "border-foreground/70 bg-transparent text-foreground hover:bg-foreground/5 dark:bg-transparent dark:hover:bg-foreground/10",
+                )}
+              >
                 <Link href={g.action.href} aria-label={g.action.label}>
                   I can help
                 </Link>

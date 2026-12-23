@@ -495,9 +495,10 @@ counts wrapped onto two lines, and the feed's last line was cut at 1024 to 1100p
 - **Level tint**: Short is a 5% `primary` wash over `card` with a `primary/25` border and a pill in red ink on
   `primary/10` (no fill in dark mode, where the fill would drop the word under AA). Tight is a 6% `warn` wash with a `warn/30` border and the amber outline pill. Covered is the plain
   card. The red left bar is gone. The word is always in the pill, so the level never leans on colour.
-- **Action**: one full-width 36px button on the bottom edge of every card, the same size in all eight. Short and
-  Tight: the filled `primary` button "I can help", with `aria-label` set to `action.label` ("I'm B−, I can help").
-  This is the card's only red fill, and red still means only "blood is needed here now". Covered: a quiet outline
+- **Action**: one full-width 36px button on the bottom edge of every card, the same size in all eight. Short: the
+  filled `primary` button "I can help"; Tight: the same button as an ink outline on its amber tint. Both carry
+  `aria-label` = `action.label` ("I'm B−, I can help") and the same href. Solid red is kept for Short only, so the
+  red cards on the page are exactly the groups the summary line names. Covered: a quiet outline
   button in muted ink, "See requests". Hrefs are the hook's, unchanged.
 - **Feed**: from `xl` it is laid over its cell at exactly the grid's height; the list scrolls inside, fades over its
   last 44px while there is more below, and "See all requests" stays pinned under a hairline.
