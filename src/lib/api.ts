@@ -1,5 +1,6 @@
 import type { StatsBand } from "./band";
 import type { FlowStats } from "./flow";
+import type { ContactMessage, MessageStatus, MessageTopic } from "./messages";
 import type {
   ActivityEvent,
   VolunteerOverview,
@@ -150,7 +151,7 @@ export const endpoints = {
   flowStats: () => api<{ data: FlowStats }>("/stats/flow"),
   statsBand: (range = "6m") => api<{ data: StatsBand }>(`/stats/band?range=${encodeURIComponent(range)}`),
   publicStats: () => api<{ data: PublicStats }>("/stats/public"),
-  contact: (body: { name: string; email: string; message: string }) => api("/contact", { method: "POST", body }),
+  contact: (body: { name: string; email: string; message: string; topic?: MessageTopic }) => api("/contact", { method: "POST", body }),
 
   // logged in
   me: () => api<One<Me>>("/users/me", { auth: true }),
@@ -195,6 +196,11 @@ export const endpoints = {
     api<One<Me>>(`/admin/users/${id}/status`, { method: "PATCH", body: { status }, auth: true }),
   setUserRole: (id: string, role: Role) =>
     api<One<Me>>(`/admin/users/${id}/role`, { method: "PATCH", body: { role }, auth: true }),
+  messages: (q: { status?: string; page?: number; limit?: number }) =>
+    api<Paged<ContactMessage> & { meta: { newCount?: number } }>("/contact", { query: q, auth: true }),
+  setMessageStatus: (id: string, status: MessageStatus) =>
+    api<One<ContactMessage>>(`/contact/${id}`, { method: "PATCH", body: { status }, auth: true }),
+  newMessageCount: () => api<{ data: { new: number } }>("/contact/count", { auth: true }),
 };
 
 export type { BloodGroup };
