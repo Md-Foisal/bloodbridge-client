@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRequestPins } from "@/hooks/use-map-data";
 import { endpoints } from "@/lib/api";
@@ -31,8 +32,21 @@ export function useRequestsPage() {
         limit: LIMIT,
       }),
     placeholderData: keepPreviousData,
+    // live like the home list: every minute while the tab is open, and again when the visitor comes back to it.
+    // filters and page stay in the key, so a refresh keeps them and the cards swap in place
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
   const rows = query.data?.data ?? [];
+  // a refresh can leave this page past the end (requests were taken), so step back to the last page that has any
+  const pages = query.data?.meta.pages ?? 0;
+  const pastEnd = !query.isPlaceholderData && pages > 0 && state.page > pages && !rows.length;
+  useEffect(() => {
+    if (pastEnd) router.replace(`${pathname}${page.requestsSearch(page.nextState(state, { page: pages }))}`, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per page that ran past the end
+  }, [pastEnd, pages]);
   // the open districts for the small map, from the same open-now list as the home map
   const pins = useRequestPins();
 
