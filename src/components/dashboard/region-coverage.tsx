@@ -12,7 +12,7 @@ import type { DashboardStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { NumberSkeleton } from "./skeletons";
 
-// where the open requests are, on the same dot map as the home page,
+// where the open requests are, on the same soft land map as the home page,
 // next to the donors counted by blood group
 // bloodGroups is undefined while the numbers load: the cards and their words are drawn at once.
 // openByGroup: open requests per group, read from the public need numbers when it is not passed
@@ -56,7 +56,7 @@ export default function RegionCoverage({
           Where the open requests are
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Each dot is one {region.unit.one}. Red means someone there is waiting for a donor.
+          A {region.unit.one} in red has someone there waiting for a donor.
         </p>
         <div className="mt-6 grid items-center gap-8 sm:grid-cols-[minmax(0,13rem)_1fr]">
           <MiniMap region={region} hits={busiest.map((b) => b.place!.id)} dot={7} className="mx-auto w-full max-w-52" />

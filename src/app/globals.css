@@ -734,3 +734,11 @@
   fill: #ffffff;
 }
 /* end round 25 · profile soft land */
+
+/* round 25b · mini map */
+/* the soft land mini map: a district where someone is waiting is filled red */
+.soft-land-edges path.mini-map-hit {
+  fill: color-mix(in oklab, var(--primary) 42%, transparent);
+  stroke: var(--primary);
+}
+/* end round 25b · mini map */

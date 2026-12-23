@@ -1,35 +1,65 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { LAND_BOX, loadDistrictPaths } from "@/components/profile/soft-land";
 import { cn } from "@/lib/utils";
+import { LAND } from "./bd-geo";
 import { makeProjection, type Region } from "./region";
 
 interface Props {
   region: Region;
-  // one marked place with a ring around it (request cards)
+  // one marked place, raised with a red mark (a place with an open request)
   hit?: string;
-  // or many marked places without rings (coverage views)
+  // or many marked places, filled red (coverage views: someone is waiting there)
   hits?: string[];
-  // dot size in map units, smaller when the map is drawn big
+  // the mark's size in map units, bigger when the map is drawn small
   dot?: number;
   className?: string;
 }
 
-// the whole region as small dots, with some of them marked in red
+// the country in the hero map's soft land look: pale land, thin district edges, and the marked places in red.
+// the edges arrive after first paint; until then the marked places show as red dots at their centres
 export default function MiniMap({ region, hit, hits = [], dot = 14, className }: Props) {
+  const [paths, setPaths] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let on = true;
+    void loadDistrictPaths()
+      .then((p) => on && setPaths(p))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, []);
   const view = makeProjection(region.points);
-  const marked = region.points.find((p) => p.id === hit);
-  const at = marked ? view.project(marked.lat, marked.lon) : null;
+  const marked = [...hits, ...(hit ? [hit] : [])];
+  const centre = (id: string) => {
+    const p = region.points.find((q) => q.id === id);
+    return p ? view.project(p.lat, p.lon) : null;
+  };
   return (
-    <svg viewBox={`0 0 ${view.width} ${view.height}`} aria-hidden className={cn("h-auto w-14 shrink-0", className)}>
-      {region.points.map((p) => {
-        const { x, y } = view.project(p.lat, p.lon);
-        const on = hits.includes(p.id);
-        return <circle key={p.id} cx={x} cy={y} r={on ? dot * 1.25 : dot} className={on ? "fill-primary" : "fill-dot"} />;
-      })}
-      {at && (
-        <>
-          <circle cx={at.x} cy={at.y} r={dot * 1.85} className="fill-primary" />
-          <circle cx={at.x} cy={at.y} r={dot * 3.6} fill="none" strokeWidth={dot * 0.57} className="stroke-primary" />
-        </>
+    <svg
+      viewBox={`${LAND_BOX.x} ${LAND_BOX.y} ${LAND_BOX.w} ${LAND_BOX.h}`}
+      aria-hidden
+      data-mini-map={marked.length}
+      className={cn("soft-land h-auto w-14 shrink-0", className)}
+    >
+      <path d={LAND} className="soft-land-shape" />
+      {paths && (
+        <g className="soft-land-edges">
+          {Object.entries(paths).map(([id, d]) => (
+            <path key={id} d={d} className={marked.includes(id) ? "mini-map-hit" : undefined} />
+          ))}
+        </g>
       )}
+      {marked.map((id) => {
+        const at = centre(id);
+        if (!at) return null;
+        return paths ? (
+          id === hit ? <circle key={id} cx={at.x} cy={at.y} r={dot} className="fill-primary" /> : null
+        ) : (
+          <circle key={id} cx={at.x} cy={at.y} r={dot * 1.2} className="fill-primary" />
+        );
+      })}
     </svg>
   );
 }

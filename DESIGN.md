@@ -701,3 +701,7 @@ Nothing new moves; a few moving things became easier to see.
 - Cover: the land three times the banner's height, slid so the own district sits on the middle line, on a plain green
   tint (the dot grid is gone). Card: fixed light colours in both themes; the png draws the same with Path2D
   (`drawSoftLand`), right-aligned in the card's map box. Your area: 15-unit mark so it still shows at 96px.
+- Round 25b: `MiniMap` itself (not-found, the login / register aside, dashboard "Where the open requests are") is now
+  the same soft land drawing: pale land, thin district edges, no dots. A place with an open request is filled red at
+  42% with a red edge (coverage), or gets a red centre mark (one hit); nothing else is red. Until the edges load the
+  marked places show as red dots at their centres.

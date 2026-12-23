@@ -4,7 +4,7 @@ import MiniMap from "@/components/home/map/mini-map";
 import { cn } from "@/lib/utils";
 import AuthStat from "./auth-stat";
 
-// the quiet panel beside the login and register forms on wide screens: the dot map, one live number
+// the quiet panel beside the login and register forms on wide screens: the soft land map, one live number
 // and one line on what other people can see. phones get the form alone
 export default function AuthAside({ pinned }: { pinned?: boolean }) {
   return (
