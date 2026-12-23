@@ -122,7 +122,7 @@ export function useMatchedDistricts() {
   const query = useQuery({
     queryKey: ["stats", "helped", 48],
     queryFn: async () => {
-      const res = await fetch(`${API_URL}/stats/helped?hours=48`);
+      const res = await fetch(`${API_URL}/api/stats/helped?hours=48`);
       if (!res.ok) return [] as string[];
       const body = (await res.json()) as { data?: unknown };
       const rows = Array.isArray(body.data) ? (body.data as { districtId?: unknown }[]) : [];
