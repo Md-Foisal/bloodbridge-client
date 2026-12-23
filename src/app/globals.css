@@ -667,3 +667,20 @@
   }
 }
 /* end round 22 · contact */
+
+/* round 24 · hero map tour */
+/* the caption's thin line fills over one stop; when it ends the tour moves on (nearest-map.tsx) */
+.tour-progress {
+  animation-name: tour-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* end round 24 · hero map tour */

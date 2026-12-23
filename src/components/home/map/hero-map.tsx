@@ -31,6 +31,9 @@ interface Props {
   // short pulse. fromId null: no place has them, so no drop. null: not known yet, the drop waits.
   // left out, the drop comes from the nearest place
   drop?: { local: boolean; fromId: string | null } | null;
+  // the tour's last stop: a small drop flies from there to the new one on a curve and leaves a fading trail,
+  // then the lines and the rest arrive. left out (or the same place): no flight
+  flightFrom?: string | null;
   // false stops the looping rings, for example while the map is off screen
   moving?: boolean;
   onPick?: (id: string) => void;
@@ -46,6 +49,31 @@ const FADE = 14;
 // the drop leaves once the first line has been drawn, and takes this long
 const DROP_START = LINE_START + LINE_DRAW + 0.1;
 const DROP_TIME = 2;
+// the tour's flight from stop to stop, in seconds
+const FLIGHT_S = 1;
+
+// the flight's curve: a quadratic bend to the upper side of the straight line, sampled for the drop's keyframes
+function flightPath(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  // the normal that points up the drawing, a fifth of the distance out
+  let nx = -dy / len;
+  let ny = dx / len;
+  if (ny > 0) [nx, ny] = [-nx, -ny];
+  const c = { x: (a.x + b.x) / 2 + nx * len * 0.22, y: (a.y + b.y) / 2 + ny * len * 0.22 };
+  const at = (t: number) => ({
+    x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t ** 2 * b.x,
+    y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t ** 2 * b.y,
+  });
+  const turn = (t: number) => {
+    const tx = 2 * (1 - t) * (c.x - a.x) + 2 * t * (b.x - c.x);
+    const ty = 2 * (1 - t) * (c.y - a.y) + 2 * t * (b.y - c.y);
+    return (Math.atan2(ty, tx) * 180) / Math.PI - 90;
+  };
+  const ts = Array.from({ length: 17 }, (_, i) => i / 16);
+  return { d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`, xs: ts.map((t) => at(t).x), ys: ts.map((t) => at(t).y), turns: ts.map(turn), ts };
+}
 
 // the note stays this long after a tap, where there is no pointer to leave the dot
 const NOTE_MS = 2600;
@@ -126,6 +154,7 @@ export default function HeroMap({
   pins,
   ripples = [],
   drop,
+  flightFrom,
   moving = true,
   onPick,
   onZoom,
@@ -136,7 +165,7 @@ export default function HeroMap({
   const live = hydrated && !reduce;
   const opening = useOpening();
   // lines and the drop wait for the opening to finish
-  const wait = opening ? OPEN_WAIT : 0;
+  const openWait = opening ? OPEN_WAIT : 0;
   // pin: the note is about one request glow, not the whole place
   const [note, setNote] = useState<{ id: string; byTap: boolean; pin?: string } | null>(null);
   // the place under a finger, for the short press state
@@ -202,6 +231,10 @@ export default function HeroMap({
   // red means blood is needed there right now, and nothing else. the ring, the pulse and the flash of the picked
   // place are red only when it has an open request, and ink otherwise
   const needHere = Boolean(focus && openIds.includes(focus.id));
+  // a tour hop: the flight goes first, everything that marks the new place waits for it
+  const flyFrom = live && moving && here && flightFrom && flightFrom !== focus?.id ? at(flightFrom) : null;
+  const flight = flyFrom && here ? flightPath(flyFrom, here) : null;
+  const wait = openWait + (flight ? FLIGHT_S : 0);
   const tone = needHere ? "stroke-primary" : "stroke-foreground";
 
   const divisionOf = (id?: string | null) =>
@@ -724,6 +757,50 @@ export default function HeroMap({
                 <Pin x={notedAt.x} y={notedAt.y}>
                   <circle cx={notedAt.x} cy={notedAt.y} r={notedSpot ? 5.5 : 7.5} fill="none" strokeWidth={1.2} className="pointer-events-none stroke-foreground" />
                 </Pin>
+              )}
+
+              {/* the tour's hop: a small drop flies on a curve from the last stop, its trail draws behind it and fades */}
+              {flight && focus && (
+                <g key={`flight-${flightFrom}-${focus.id}`} className="pointer-events-none" data-flight={`${flightFrom}-${focus.id}`}>
+                  <motion.path
+                    d={flight.d}
+                    fill="none"
+                    strokeWidth={1.6}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    className="stroke-primary"
+                    initial={{ pathLength: 0, opacity: 0.6 }}
+                    animate={{ pathLength: 1, opacity: [0.6, 0.6, 0] }}
+                    transition={{
+                      pathLength: { duration: FLIGHT_S, ease: "easeInOut" },
+                      opacity: { duration: FLIGHT_S + 1.2, times: [0, 0.45, 1], ease: "easeOut" },
+                    }}
+                  />
+                  <motion.g
+                    initial={{ x: flight.xs[0], y: flight.ys[0], opacity: 0 }}
+                    animate={{ x: flight.xs, y: flight.ys, opacity: [0, 1, 1, 0] }}
+                    transition={{
+                      x: { duration: FLIGHT_S, ease: "easeInOut", times: flight.ts },
+                      y: { duration: FLIGHT_S, ease: "easeInOut", times: flight.ts },
+                      opacity: { duration: FLIGHT_S + 0.15, times: [0, 0.1, 0.85, 1], ease: "linear" },
+                    }}
+                  >
+                    <g style={{ transform: "scale(var(--inv, 1))" }}>
+                      <motion.g
+                        initial={{ rotate: flight.turns[0] }}
+                        animate={{ rotate: flight.turns }}
+                        transition={{ duration: FLIGHT_S, ease: "easeInOut", times: flight.ts }}
+                      >
+                        <path
+                          d="M0 -6.2C2.3 -2.6 3.6 -0.8 3.6 1.4A3.6 3.6 0 0 1 -3.6 1.4C-3.6 -0.8 -2.3 -2.6 0 -6.2Z"
+                          strokeWidth={1}
+                          className="fill-primary"
+                          style={{ stroke: "var(--map-land-a)" }}
+                        />
+                      </motion.g>
+                    </g>
+                  </motion.g>
+                </g>
               )}
 
               {/* the journey: one drop of blood travels in from the nearest place, once for each pick */}

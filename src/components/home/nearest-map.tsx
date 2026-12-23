@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHeroDistrict } from "@/hooks/use-hero-district";
 import { useHeroGroup } from "./hero-group";
@@ -9,10 +10,12 @@ import { usePendingRequests } from "./live-data";
 import { LINE_DRAW, LINE_GAP, LINE_START, useHydrated } from "./map/motion";
 import HeroMap, { COVER_STEPS } from "./map/hero-map";
 import { findPoint, nearestTo, type Region } from "./map/region";
+import { nextStop } from "./map/tour-order";
 import { useMapData } from "./map/use-map-data";
 
-// how long the map stays on one place while it is showing them in turn
+// how long the map stays on one place while it is showing them in turn; the first move comes sooner
 const TOUR_MS = 6000;
+const FIRST_MS = 3000;
 
 // the hero map with its small panel. the picked place is the same one the hero search shows:
 // a dot picked here fills the search, a place picked in the search moves the map.
@@ -36,6 +39,11 @@ export default function NearestMap({ region }: { region: Region }) {
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { amount: 0.25 });
   const [zoomed, setZoomed] = useState(false);
+  const [hiddenTab, setHiddenTab] = useState(false);
+  // the stops shown so far (for far, fresh jumps), how many hops this run has made, and the stop the drop flies from
+  const history = useRef<string[]>([]);
+  const [hops, setHops] = useState(0);
+  const [flightFrom, setFlightFrom] = useState<string | null>(null);
   const pending = usePendingRequests();
   const group = useHeroGroup()?.group ?? "";
   const data = useMapData(group, districtId || null, region);
@@ -54,29 +62,51 @@ export default function NearestMap({ region }: { region: Region }) {
   const openHere = focus ? (openCounts[focus.id] ?? 0) : 0;
   const near = focus ? nearestTo(region, focus.id, 3) : [];
 
-  const tourKey = openIds.join(",");
   const canTour = live && openIds.length > 1;
   const onTour = tour.on && tour.at === districtId && canTour;
-  const moving = onTour && inView && !hovered && !focused && !zoomed;
+  const moving = onTour && inView && !hovered && !focused && !zoomed && !hiddenTab;
 
   useEffect(() => {
-    if (!moving) return;
-    const stops = tourKey.split(",");
-    const timer = window.setInterval(() => {
-      // wait while the tab is in the background
-      if (document.hidden) return;
-      const next = stops[(stops.indexOf(districtId) + 1) % stops.length];
-      setTour({ on: true, at: next });
-      setDistrictId(next);
-    }, TOUR_MS);
-    return () => window.clearInterval(timer);
-  }, [moving, tourKey, districtId, setDistrictId]);
+    const read = () => setHiddenTab(document.hidden);
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, []);
+
+  // the progress line under the caption is the clock: when it is full the map moves on. it pauses with the tour,
+  // so a pause on hover picks up where it stopped. the next stop is far away and in another division (tour-order.ts)
+  function advance() {
+    const next = nextStop(region, openIds, districtId, history.current);
+    if (!next) return;
+    history.current = [...history.current, districtId].slice(-64);
+    setFlightFrom(districtId);
+    setTour({ on: true, at: next });
+    setDistrictId(next);
+    setHops((h) => h + 1);
+  }
 
   // any choice by the visitor ends the tour, until they start it again
   function pick(id: string) {
     setTour((t) => ({ ...t, on: false }));
+    setFlightFrom(null);
     setDistrictId(id);
   }
+
+  function toggleTour() {
+    if (onTour) {
+      setTour({ on: false, at: districtId });
+      setFlightFrom(null);
+    } else {
+      setTour({ on: true, at: districtId });
+      setHops(0);
+    }
+  }
+
+  // "Now: Rangpur · 2 open requests · nearest donor 18 km", from the same numbers as the panel
+  const donorPart = !data.drop ? null : data.drop.local ? "donors here" : data.drop.from ? `nearest donor ${data.drop.km} km` : null;
+  const captionLine = [
+    openHere > 0 ? `${openHere} open ${openHere === 1 ? "request" : "requests"}` : null,
+    donorPart,
+  ].filter(Boolean);
 
   return (
     <div
@@ -99,11 +129,62 @@ export default function NearestMap({ region }: { region: Region }) {
             pins={data.requestsByDistrict}
             ripples={data.ripples}
             drop={data.drop && { local: data.drop.local, fromId: data.drop.from?.id ?? null }}
+            flightFrom={onTour ? flightFrom : null}
             moving={inView}
             onPick={pick}
             onZoom={setZoomed}
           />
         </div>
+        {/* the tour's caption and its one control: where the map is now, a thin line for the time left there, and
+            pause / play. phones: under the map; wider: in the empty top right corner of the map */}
+        {canTour && (
+          <div
+            data-tour-caption
+            className="relative mx-auto mt-2 flex max-w-[26rem] items-start gap-3 overflow-hidden rounded-xl border bg-card/95 px-3.5 pt-2.5 pb-3 text-sm sm:absolute sm:top-1 sm:right-0 sm:mt-0 sm:w-[14.5rem] sm:backdrop-blur-sm xl:right-0"
+          >
+            <div className="min-w-0 flex-1" aria-live={onTour ? "off" : "polite"}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={onTour ? `on-${districtId}` : "off"}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                >
+                  {onTour ? (
+                    <>
+                      <p className="truncate font-semibold">Now: {focus?.name}</p>
+                      <p className="min-h-5 text-muted-foreground sm:min-h-10">{captionLine.join(" · ")}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold">Map stopped</p>
+                      <p className="text-muted-foreground">Play to tour the open requests</p>
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <button
+              type="button"
+              onClick={toggleTour}
+              aria-label={onTour ? "Stop moving the map" : "Move the map again"}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-input text-foreground outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {onTour ? <Pause aria-hidden className="size-3.5" /> : <Play aria-hidden className="size-3.5" />}
+            </button>
+            {onTour && (
+              <span
+                key={`${districtId}-${hops}`}
+                aria-hidden
+                data-tour-progress={moving ? "running" : "paused"}
+                className="tour-progress absolute inset-x-0 bottom-0 h-[2px] origin-left bg-foreground/70"
+                style={{ animationDuration: `${hops ? TOUR_MS : FIRST_MS}ms`, animationPlayState: moving ? "running" : "paused" }}
+                onAnimationEnd={advance}
+              />
+            )}
+          </div>
+        )}
         {/* quiet for screen readers while it moves by itself, polite once the visitor is choosing */}
         <aside
           aria-label={`Nearest ${region.unit.many}`}
@@ -167,17 +248,6 @@ export default function NearestMap({ region }: { region: Region }) {
                 ))}
               </span>
               <span>many</span>
-            </li>
-          )}
-          {canTour && (
-            <li>
-              <button
-                type="button"
-                onClick={() => setTour({ on: !onTour, at: districtId })}
-                className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {onTour ? "Stop moving the map" : "Move the map again"}
-              </button>
             </li>
           )}
         </ul>

@@ -673,3 +673,20 @@ Nothing new moves; a few moving things became easier to see.
   and "Back to top" (smooth, instant under reduced motion; focus goes to the logo). The emergency note stays under them.
 - **Phones**: brand and socials on top, then the link groups two by two (Donate | Account, About | Contact); the email
   breaks after the @.
+
+## Hero map tour round 24
+
+- **Far jumps** (`map/tour-order.ts`): only places with an open request. The next stop is in another division than this
+  stop and the one before, and at least 120 km away; failing that, another division and far; then just far; then any.
+  Among those the place not shown for the longest goes first. Live: Dhaka → Rangamati → Sirajganj → Jashore →
+  Brahmanbaria → Pabna. `map/bd-division-of.ts` is a small generated id → division table, so this works before the shapes load.
+- **Timing**: the first move after 3s, then every 6s. The clock is the caption's 2px progress line: when it fills the map
+  moves on, and it pauses (not restarts) on hover, keyboard focus, off screen, zoom and a hidden tab.
+- **Flight**: a small red drop flies from the last stop to the new one on a curve bent upward (1s, ease in-out, turning
+  with the path) while its thin red trail draws and then fades; the nearest lines, the donor drop and the rest wait
+  for it.
+- **Caption + one control**: top right of the map from `sm` (the empty corner above Sylhet), under the map on phones.
+  "Now: Rangamati" / "1 open request · nearest donor 50 km" (the panel's own numbers), cross-fading per stop, with a
+  round pause / play button (aria "Stop moving the map" / "Move the map again"); it replaces the text link in the legend.
+  Stopped: "Map stopped · Play to tour the open requests". A pick on the map or in the search still stops it.
+- Reduced motion: no caption, no tour, no flight.
