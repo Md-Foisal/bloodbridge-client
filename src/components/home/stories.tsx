@@ -43,6 +43,8 @@ const stories = [
 
 // how long one story stays before the next, while nobody is reading or touching it
 const DWELL_S = 8;
+// after a tab, an arrow, a key or a swipe it waits this long with no new input, then moves on by itself again
+const RESUME_MS = 15_000;
 // a swipe this far sideways changes the story
 const SWIPE_PX = 50;
 
@@ -61,14 +63,14 @@ function useReduce() {
   );
 }
 
-// three stories behind named tabs. it moves on by itself, slowly, until the visitor picks a tab;
+// three stories behind named tabs. it moves on by itself, slowly; a tab, an arrow or a swipe holds it for 15s;
 // it waits while the pointer or the focus is in it and while the browser tab is hidden. never with reduced motion
 export default function Stories() {
   const uid = useId();
   const reduce = useReduce();
   const [index, setIndex] = useState(0);
-  // a tab, a key or a swipe hands control to the visitor for good
-  const [stopped, setStopped] = useState(false);
+  // a tab, an arrow, a key or a swipe holds it; each new one starts the wait again (the number changes)
+  const [held, setHeld] = useState(0);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -81,12 +83,18 @@ export default function Stories() {
     return () => document.removeEventListener("visibilitychange", on);
   }, []);
 
-  const auto = !reduce && !stopped;
+  useEffect(() => {
+    if (!held) return;
+    const t = setTimeout(() => setHeld(0), RESUME_MS);
+    return () => clearTimeout(t);
+  }, [held]);
+
+  const auto = !reduce && !held;
   const running = auto && !hover && !focus && visible;
 
   function pick(i: number, moveFocus = false) {
     const next = (i + stories.length) % stories.length;
-    setStopped(true);
+    setHeld((h) => h + 1);
     setIndex(next);
     if (moveFocus) tabs.current[next]?.focus();
   }
@@ -102,7 +110,8 @@ export default function Stories() {
     <div
       onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
       onPointerLeave={() => setHover(false)}
-      onFocus={() => setFocus(true)}
+      // only keyboard focus holds it: after a click the focus stays on the tab, and that alone should not stop it
+      onFocus={(e) => setFocus(e.target.matches(":focus-visible"))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocus(false)}
       className="relative overflow-hidden rounded-xl border bg-card"
     >
@@ -202,7 +211,7 @@ export default function Stories() {
         })}
       </div>
 
-      {/* the arrows from before the tabs: one story back or on, and the visitor has taken over.
+      {/* the arrows from before the tabs: one story back or on, which holds it for 15s like a tab.
           wide screens: in the empty corner under the path; narrower: a short row at the foot of the card */}
       <div className="-mt-2 flex justify-end gap-2 px-6 pb-6 sm:px-10 lg:absolute lg:right-10 lg:bottom-10 lg:m-0 lg:p-0">
         <Button type="button" variant="outline" size="icon" aria-label="Previous story" onClick={() => pick(index - 1)}>

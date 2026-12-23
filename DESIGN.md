@@ -583,8 +583,9 @@ above still holds; the separate compatibility section is gone.
 - **Tabs**: Donor · Family · Volunteer at the top of the card over a hairline (tablist; arrows, Home, End). The open tab
   is ink with a 2px line under it; the others are muted.
 - **Slow auto-advance**: the line under the open tab fills over 8s (`@keyframes story-fill`), then the next story
-  opens. It pauses under a mouse pointer, with the focus inside the card and while the browser tab is hidden. Any tab,
-  key or swipe stops it for good and the line stays full. Reduced motion (read straight from the browser): no advance.
+  opens. It pauses under a mouse pointer, with keyboard focus inside the card and while the browser tab is hidden. A tab,
+  arrow, key or swipe holds it for 15s with the line still and full; each new one starts the 15s again, then it fills
+  and moves on by itself (round 21b). Reduced motion (read straight from the browser): no advance.
 - **Story**: photo, quote, name and detail, then one outline button that fits it: Become a donor (/register), Post a
   request (/dashboard/create-donation-request), See open requests (/donation-requests). No red.
 - **In the app**: the story as three steps with the quiet line and dots of "How a request moves", in ink. The last step
@@ -619,7 +620,7 @@ Nothing new moves; a few moving things became easier to see.
 ## FAQ round 21 (with two corrections)
 
 - **Corrections**: Stories get the ← → arrows back (wide screens: the empty corner under the path; narrower: the foot
-  of the card); an arrow stops the auto-advance like a tab. "How a request moves" is scroll only again from `lg` (no
+  of the card); an arrow holds the auto-advance like a tab. "How a request moves" is scroll only again from `lg` (no
   play button there, hint "Scroll to follow the request"); phones keep autoplay and pause / play.
 - **Layout**: the faq lays out both columns itself. From `lg` the left column has the heading, a round "Search
   questions" box and "Still unsure? Write to us"; phones get the search above the list and the link under it.
