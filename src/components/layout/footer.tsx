@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
-import { CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME } from "@/lib/site";
+import { BUILT_BY, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { BackToTop, FooterLive } from "./footer-live";
 import Logo from "./logo";
-import XLogo, { FacebookIcon, LinkedinIcon } from "./x-logo";
+import XLogo, { FacebookIcon, GithubIcon, LinkedinIcon } from "./x-logo";
 
 const groups = [
   {
@@ -32,19 +33,17 @@ const groups = [
   },
 ];
 
-const socials = [
-  { href: "https://x.com", label: "X", Icon: XLogo },
-  { href: "https://facebook.com", label: "Facebook", Icon: FacebookIcon },
-  { href: "https://linkedin.com", label: "LinkedIn", Icon: LinkedinIcon },
-];
+const ICONS = { github: GithubIcon, linkedin: LinkedinIcon, facebook: FacebookIcon, x: XLogo };
+const socials = SOCIAL_LINKS.map((s) => ({ ...s, Icon: ICONS[s.key] }));
 
 const footLink = "underline-offset-4 hover:text-foreground hover:underline";
 
 export default function Footer() {
   return (
     <footer className="mt-auto border-t bg-card">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1.25fr] xl:gap-8">
-        <div className="space-y-4 sm:col-span-2 lg:col-span-4 xl:col-span-1">
+      {/* phones: brand and socials on top, then the link groups two by two (Donate | Account, About | Contact) */}
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-4 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1.25fr] xl:gap-8">
+        <div className="col-span-2 space-y-4 lg:col-span-4 xl:col-span-1">
           <Logo />
           <p className="max-w-xs text-muted-foreground">
             Blood requests and donors listed by group and area, so the nearest match is found first.
@@ -55,8 +54,8 @@ export default function Footer() {
                 <a
                   href={href}
                   target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${SITE_NAME} on ${label}`}
+                  rel="noopener noreferrer"
+                  aria-label={`${label} profile`}
                   className="flex size-10 items-center justify-center rounded-full border text-muted-foreground hover:border-foreground hover:text-foreground"
                 >
                   <Icon className="size-4" />
@@ -66,7 +65,7 @@ export default function Footer() {
           </ul>
         </div>
         {groups.map((g) => (
-          <nav key={g.title} aria-label={g.title} className="space-y-4">
+          <nav key={g.title} aria-label={g.title} className="min-w-0 space-y-4">
             <h2 className="eyebrow">{g.title}</h2>
             <ul className="space-y-2.5 text-muted-foreground">
               {g.links.map((l) => (
@@ -79,7 +78,7 @@ export default function Footer() {
             </ul>
           </nav>
         ))}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <h2 className="eyebrow">Contact</h2>
           <ul className="space-y-2.5 text-muted-foreground">
             <li>
@@ -89,7 +88,11 @@ export default function Footer() {
             </li>
             <li>
               <a href={`mailto:${CONTACT_EMAIL}`} className={`flex items-center gap-2 ${footLink}`}>
-                <Mail className="size-4 shrink-0" aria-hidden /> {CONTACT_EMAIL}
+                <Mail className="size-4 shrink-0" aria-hidden /> <span className="min-w-0">
+                  {/* a narrow column breaks the address after the @, not in the middle of a word */}
+                  {CONTACT_EMAIL.split("@")[0]}@<wbr />
+                  {CONTACT_EMAIL.split("@")[1]}
+                </span>
               </a>
             </li>
             <li>
@@ -101,11 +104,16 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t">
-        <div className="wrap flex flex-col gap-1 pt-5 pb-24 text-sm sm:pb-5 sm:pr-24 text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="wrap grid gap-3 pt-5 pb-24 text-sm text-muted-foreground sm:pr-24 sm:pb-5 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-8">
           <p>
-            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {SITE_NAME} <span aria-hidden>·</span> Built by{" "}
+            <a href={BUILT_BY.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">
+              {BUILT_BY.name}
+            </a>
           </p>
-          <p>For a medical emergency, call your local emergency number first.</p>
+          <FooterLive />
+          <BackToTop />
+          <p className="lg:col-span-3">For a medical emergency, call your local emergency number first.</p>
         </div>
       </div>
     </footer>

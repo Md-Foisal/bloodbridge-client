@@ -11,3 +11,12 @@ export const CONTACT_PHONE = process.env.NEXT_PUBLIC_CONTACT_PHONE || "+880 1700
 
 // funding page goal bar, in BDT per calendar month
 export const MONTHLY_FUNDING_GOAL = 50000;
+
+// the maker's profiles, in this order across the site (footer). open in a new tab
+export const SOCIAL_LINKS = [
+  { key: "github", label: "GitHub", href: "https://github.com/Md-Foisal" },
+  { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/md-foisal-395848142/" },
+  { key: "facebook", label: "Facebook", href: "https://www.facebook.com/foisal7475" },
+  { key: "x", label: "X", href: "https://x.com/mffoisal8" },
+] as const;
+export const BUILT_BY = { name: "MD. FOISAL", href: "https://github.com/Md-Foisal" };

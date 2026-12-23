@@ -660,3 +660,16 @@ Nothing new moves; a few moving things became easier to see.
   ignored. Ctrl / Cmd + Enter in the message sends.
 - Draft: name, email, topic and message are kept in sessionStorage (`bb:contact-draft`) and come back after the first
   paint (the page stays static). It is removed after a send, or when the message is empty and no topic is picked.
+
+## Footer round 23
+
+- **Closing call** (`layout/closing-call.tsx`, in SiteShell above the footer, not on /login or /register): "One
+  donation can help up to 3 people." with one red button ("Join as a donor" → /register, or "Post a request" when
+  logged in) and an outline "Find blood" → /search. Page colour with a top hairline, calm.
+- **Socials**: `SOCIAL_LINKS` in lib/site.ts, GitHub · LinkedIn · Facebook · X, new tab, `rel="noopener noreferrer"`,
+  aria-label "<Name> profile". Neutral rings as before.
+- **Bottom bar**: "© year BloodBridge · Built by MD. FOISAL" (GitHub), a live line "● n donors ready · m open requests"
+  (green dot; the stats band's own query key, so the home page asks once; every 60s; nothing while loading or on error),
+  and "Back to top" (smooth, instant under reduced motion; focus goes to the logo). The emergency note stays under them.
+- **Phones**: brand and socials on top, then the link groups two by two (Donate | Account, About | Contact); the email
+  breaks after the @.

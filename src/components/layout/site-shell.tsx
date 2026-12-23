@@ -1,4 +1,5 @@
 import ChatWidget from "@/components/chat/chat-widget";
+import ClosingCall from "./closing-call";
 import Footer from "./footer";
 import Navbar from "./navbar";
 
@@ -15,6 +16,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">
         {children}
       </main>
+      <ClosingCall />
       <Footer />
       <ChatWidget />
     </>
