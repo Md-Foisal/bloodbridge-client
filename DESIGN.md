@@ -503,3 +503,43 @@ counts wrapped onto two lines, and the feed's last line was cut at 1024 to 1100p
 - **Feed**: from `xl` it is laid over its cell at exactly the grid's height; the list scrolls inside, fades over its
   last 44px while there is more below, and "See all requests" stays pinned under a hairline.
 
+
+## How a request moves round 15
+
+One made-up request walks the three statuses while the line under it fills. The section lives in
+`src/components/home/flow/`; `request-steps.tsx` is only the section box (`id="how-it-works"`, `tabIndex={-1}`, so the
+band's Donations step can land and focus there).
+
+- **Data**: `flow/use-flow-data.ts` is the only file that meets `useFlow()`. The role lines (`lines[step][viewer]`),
+  `cancel.line` and the timings are printed verbatim: they are checked against the server rules, so they are never
+  reworded here. A timing that is `null` draws nothing, and the section reads fully without any. The step titles and the
+  example request (`FLOW_STEPS`, `FLOW_SAMPLE`) are constants in the same file.
+- **One red**: the progress line and its dots. Passed steps have a red ring, the current one a red dot, later ones a
+  grey ring. Everything else is ink or grey, the example card's blood group and status chip included.
+- **Example card** (`flow/sample-card.tsx`): `bg-background` on the section's `bg-card`, labelled "Example". Status chip
+  top right: Pending is a grey outline, In progress an ink outline, Done an ink fill with a check. Below a hairline:
+  a dashed ring and "Waiting for a donor", then a plain grey person and "Donor confirmed", then "Blood given". Never a
+  face or a name. The card's moving part is `aria-hidden`; one sr-only sentence says what it shows.
+- **Layout**: from `lg` the card (20rem, 22rem from `xl`) sits left, `sticky top-24`, and the steps right. Below `lg`
+  the card is above the steps (max 28rem). Steps are three columns from `md` (4-row subgrid, so status, title, line and
+  timing line up) and one column on phones with the line down the left. Measured section height: 710px at 1280 (734 with
+  Donor chosen), 687px at 1440, 755px at 1024.
+- **Motion, lg and up**: `useScroll` on the content box, offsets `start 430px` to `start -50px`. The status changes at
+  thirds of that range: Pending until the whole section is on screen (also where the band's link lands), then In
+  progress and Done within the next 320px of scroll. Nothing is pinned and the page is never held.
+- **Motion, below lg**: the card advances every 2.5s while 30% of the block is in view, and loops. A tap on the card
+  or the 36px pause / play button (bottom right, `aria-label` "Pause the example" / "Play the example") stops it.
+- **Reduced motion**: the card lists all three statuses at once, the whole line is drawn, and neither the timer nor
+  the scroll link runs. No pause button, because nothing moves.
+- **Line**: 2px, `border` grey with a `primary` fill that scales in over 0.5s (x from `md`, y on phones). Chip and
+  state text crossfade in 0.22s with a 4px rise.
+- **Seen by**: the band's `RangeSwitch` (radiogroup, arrows / Home / End move and choose), "Family · Donor · Everyone",
+  default from the hook. The line under each title swaps with a 0.14s fade. No live region: the radio's own state is
+  announced, and three lines changing at once would only be noise.
+- **Canceled**: a 1px dashed grey line (`muted-foreground/45`) leaves the steps in `cancel.from`. From `md` it drops
+  from the dots of steps 1 and 2 and meets in a grey ring under step 2, with "Canceled", `cancel.line` and the canceled
+  share beside it. On phones it runs down the left of the main line, past Done, to the same ring. Grey only.
+- **Timing**: 13px medium ink with a 12px grey clock, under the role line.
+- **Dev fixture**: `window.__flowFixture = { timing: {...} }` (any part of what `useFlow()` returns), then
+  `window.dispatchEvent(new Event("flowfixture"))`. Read only when `NODE_ENV` is not production. No rule was needed in
+  `globals.css` for this round.
