@@ -434,6 +434,8 @@ count next to a high request count never looks like failure.
 
 ## Blood needed now round 13
 
+Round 14 below replaces the card, the action and the layout breakpoint described here; the rest still holds.
+
 One rule, shared with the stats band: a group's level comes from open requests against donors ready to give today.
 The section lives in `src/components/home/need/` and prints what the hooks hand over, nothing else.
 
@@ -471,3 +473,32 @@ The section lives in `src/components/home/need/` and prints what the hooks hand 
   focusable and named "Recent activity". It ends with "See all requests" under a hairline.
 - **Dev fixture**: `window.__needFixture = { view, feed, seeAllHref }` in the hooks' own shapes, then
   `window.dispatchEvent(new Event("needfixture"))`. Read only when `NODE_ENV` is not production.
+
+## Blood needed now round 14
+
+Fewer pieces, each one needed. Fixes three live faults: the help button stuck out of the card at 640 to 700px, the
+counts wrapped onto two lines, and the feed's last line was cut at 1024 to 1100px.
+
+- **Layout**: the card grid is 2 columns below `md` and 4 from `md`. The cards-and-feed split (`2fr 1fr`) starts at
+  `xl`, not `lg`: at 1024 a split leaves each card 150px wide with 118px inside, too little for two numbers and an
+  arrow, and it wraps every feed line. Measured card widths: 157 (360), 172 (390), 288 (640), 318 (700), 170 (768),
+  203 (900), 234 (1024), 243 (1060), 192 (1280), 205 (1440). Below `xl` the feed sits under the line at its own height.
+- **Card**: group and level pill, then two stats on one line, "8 Open" and "17 Ready" (number 16px bold with tabular
+  figures, label 12px muted, `whitespace-nowrap`), then one 4px rounded bar in two parts, then the action. The old
+  "8 open · 17 ready" sentence and the fixed minimum height are gone. Padding is 12px wherever a card can be under
+  170px wide (below `sm`, and `md` up to `lg`), 16px elsewhere.
+- **Bar**: `flex` shares of `open` and `ready`, 2px apart. Need is `primary`; ready is `success` at 45%, muted on
+  purpose. A part with zero is not drawn. It repeats the two numbers, so it is `aria-hidden`.
+- **Trend**: the 14px arrow sits right after "Open". Grey; red only when `trend.alert`. It needs 140px inside the
+  card (`@[140px]`, the card is a container); on a narrower card (360px phones) it is not drawn, so two two-digit
+  numbers always keep one line. Its text stays for screen readers either way.
+- **Level tint**: Short is a 5% `primary` wash over `card` with a `primary/25` border and a pill in red ink on
+  `primary/10` (no fill in dark mode, where the fill would drop the word under AA). Tight is a 6% `warn` wash with a `warn/30` border and the amber outline pill. Covered is the plain
+  card. The red left bar is gone. The word is always in the pill, so the level never leans on colour.
+- **Action**: one full-width 36px button on the bottom edge of every card, the same size in all eight. Short and
+  Tight: the filled `primary` button "I can help", with `aria-label` set to `action.label` ("I'm B−, I can help").
+  This is the card's only red fill, and red still means only "blood is needed here now". Covered: a quiet outline
+  button in muted ink, "See requests". Hrefs are the hook's, unchanged.
+- **Feed**: from `xl` it is laid over its cell at exactly the grid's height; the list scrolls inside, fades over its
+  last 44px while there is more below, and "See all requests" stays pinned under a hairline.
+
