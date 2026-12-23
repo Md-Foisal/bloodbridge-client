@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronRight, Droplet, HandHeart, MapPinned, UsersRound, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { PopoverDescription, PopoverTitle } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCount, STEP_TARGETS } from "@/lib/band";
@@ -184,19 +184,25 @@ function Step({ index, step, icon: Icon, name, unit, value, outOf, loading, chan
       </div>
       {(roomy || note) && <p className="col-start-1 row-start-3 min-h-8 min-w-0 pt-2 pr-4 text-sm text-foreground sm:pr-6">{note}</p>}
       {milestone && (
-        <div data-band-milestone className="col-start-1 row-start-4 flex min-w-0 flex-col gap-1.5 pt-3 pr-4 sm:pr-6">
-          <span aria-hidden className="block h-0.5 max-w-44 overflow-hidden rounded-full bg-border">
-            <span
-              className="block h-full rounded-full bg-success transition-[width] duration-700 ease-out motion-reduce:transition-none"
-              style={{ width: `${cheer ? 100 : Math.round(milestone.pct * 100)}%` }}
-            />
-          </span>
+        // a quiet footnote, no bar: only two of the four numbers have a milestone, so it should not read as a row
+        <div data-band-milestone className="col-start-1 row-start-4 flex min-w-0 flex-col pt-1 pr-4 sm:pr-6">
           {cheer ? (
             <span key="cheer" className="band-swap text-[0.8125rem] leading-snug font-medium text-success">
               {cheer}
             </span>
           ) : (
-            <span className="text-[0.8125rem] leading-snug text-balance text-muted-foreground">{milestone.label}</span>
+            // "· 19 to go" stays in one piece when the line wraps on phones
+            <span className="text-[0.8125rem] leading-snug text-muted-foreground">
+              {milestone.label.split(" · ").map((part, i) => (
+                <Fragment key={part}>
+                  {i > 0 && " "}
+                  <span className="whitespace-nowrap">
+                    {i > 0 && "· "}
+                    {part}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
           )}
         </div>
       )}
@@ -214,8 +220,9 @@ interface TrendProps {
 }
 
 // the sparkline, then the "+N" line for the chosen range and how this month compares with the last.
-// every sentence is printed as the hook gives it
-function Trend({ points, growth, compare, label, series, delay }: TrendProps) {
+// every sentence is printed as the hook gives it; the month comparison only when it went up
+function Trend({ points, growth, compare: anyCompare, label, series, delay }: TrendProps) {
+  const compare = anyCompare?.direction === "up" ? anyCompare : null;
   return (
     <>
       <Sparkline points={points} label={label} series={series} delay={delay} />
@@ -227,7 +234,7 @@ function Trend({ points, growth, compare, label, series, delay }: TrendProps) {
             </span>
           )}
           {compare && (
-            <span data-band-compare={compare.direction} className={cn("text-[0.8125rem]", compare.tone === "positive" && "font-medium text-success")}>
+            <span data-band-compare={compare.direction} className="text-[0.8125rem] font-medium text-success">
               {compare.text}
             </span>
           )}
@@ -257,7 +264,6 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
     return () => window.clearTimeout(id);
   }, [cheerKey]);
   const shortage = view?.donors.shortage;
-  const hint = view?.donors.shortageHint;
   const most = Math.max(1, ...(shortage ?? []).flatMap((g) => [g.available, g.open]));
   const key = view?.changeKey;
   const missing = view?.reach.missing ?? [];
@@ -305,17 +311,8 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
             trend={view && <Trend points={view.donors.points} growth={view.donors.growth} compare={view.donors.compare} label={`New donors, ${rangeLabel.toLowerCase()}`} series={range} delay={0} />}
             milestone={view?.donors.milestone}
             cheer={cheer?.key === "donors" ? cheer.text : null}
-            note={
-              hint ? (
-                // red ink only when a group is short: red means blood is needed
-                <span data-band-short={hint.short} className={cn("inline-flex items-baseline gap-2", hint.short ? "text-primary" : "text-muted-foreground")}>
-                  {hint.short && <span aria-hidden className="size-1.5 shrink-0 -translate-y-0.5 rounded-full bg-primary" />}
-                  {hint.text}
-                </span>
-              ) : (
-                view && groups > 0 && (groups === 8 ? "Across all 8 blood groups" : `Across ${groups} of 8 blood groups`)
-              )
-            }
+            // which groups are short is said once, in "Blood needed now"; the band only counts the groups
+            note={view && groups > 0 && (groups === 8 ? "Across all 8 blood groups" : `Across ${groups} of 8 blood groups`)}
             popover={
               view && (
                 <>

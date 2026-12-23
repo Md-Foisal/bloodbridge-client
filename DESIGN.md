@@ -257,22 +257,20 @@ Three quiet additions. Nothing new is as loud as the four numbers, and each is o
 - **Data**: all of it is printed as `useStatsBand()` gives it (`shortage`, `shortageHint`, `milestone`, `share`, and
   `celebrate` beside the view). A part that is `null` is not drawn: without `shortage` the Donors step keeps
   "Across all 8 blood groups" and the popover keeps the eight mini bars.
-- **Short groups**: the sentence under Donors is now `shortageHint.text`. Short: `primary` red ink with a 6px red dot
-  ("O− is short right now"). Covered: muted grey, no dot ("All groups covered"). Red ink is allowed here only because
-  it means blood is needed; it is text, never a fill.
+- **Short groups**: said once on the page, in "Blood needed now". Since round 16 the band does not print
+  `shortageHint`; the sentence under Donors stays "Across all 8 blood groups", and the popover still marks short groups.
 - **Donors popover**: one row per group: the name, two 4px bars on one scale (donors ready in ink, open requests in
   grey), "58 · 3" and, for a short group only, the hook's `badge` ("Short") in red ink. Covered rows have no red at
   all. A legend line names the two bars; screen readers get "O−: 5 open · 3 donors ready, short".
-- **Next milestone**: the last row of the Donors and Donations steps: a 2px hairline (`success` on `border`, at most
-  176px wide, `pct` of the way) and `milestone.label` in 13px muted text. It sits under the sentence, not under the
-  number, so the two steps without a milestone only end a little earlier and no step has a hole in the middle.
+- **Next milestone**: the last row of the Donors and Donations steps: `milestone.label` as a 13px muted footnote, no
+  bar (round 16: two bars on four columns read as an uneven row). "· 19 to go" never breaks apart on phones.
 - **Rows that line up**: each step is a subgrid of four rows shared by the whole line (rail, numbers, sentence,
   milestone), so every kind of line sits level across the band however the words wrap, on phones too.
-- **Milestone reached**: when `celebrate.milestone` arrives and the band has been on screen, the bar fills, the label
+- **Milestone reached**: when `celebrate.milestone` arrives and the band has been on screen, the label
   becomes `celebrate.milestone.text` in `success` green, and one soft green ring opens around the number and fades
-  (`.band-cheer`, 1.2s, after the count-up). After 7.2s `celebrate.dismiss()` is called and the bar settles on the
+  (`.band-cheer`, 1.2s, after the count-up). After 7.2s `celebrate.dismiss()` is called and the line goes back to the
   next milestone. Once per browser is the hook's job (`band:milestones`); the band keeps no record. Reduced motion: no
-  ring and the bar does not slide; the line is simply there for the same time. It is also said once through a polite
+  ring; the line is simply there for the same time. It is also said once through a polite
   status region. No confetti.
 - **Share impact** (`stats/share-impact.tsx`): a text button with the share icon at the end of the header (13px, muted,
   `accent` on hover). On phones it shares the second row with the time switch. It asks for `stats/impact-card.ts` only
@@ -292,7 +290,7 @@ The same band, now alive and clickable. Calm first: the one red is still the "op
 
 - **Data**: `stats/use-band-data.ts` passes on `useStatsBand()` whole: the view, `range` / `ranges` / `setRange` and
   `goToStep`. Every sentence (`growth`, `compare.text`, `points[].text`, `change.text`, `target.label`) is printed as
-  the hook gives it, and every number goes through `formatCount` from `@/lib/band`. A part the hook leaves `null` or
+  the hook gives it (`compare` only when its `direction` is `up`: the band never shows a decline), and every number goes through `formatCount` from `@/lib/band`. A part the hook leaves `null` or
   empty is simply not drawn.
 - **Live change** (`stats/live-number.tsx`): the number counts up once on first sight. When a refresh brings
   `change`, only the digits that differ slide to the new value (0.7s, 60ms apart from the right; up for more, down for
