@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useRef } from "react";
 import { HeartHandshake, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { region } from "@/components/home/map/current";
 import { distanceKm, findPoint } from "@/components/home/map/region";
 import ErrorState from "@/components/shared/error-state";
@@ -176,11 +177,7 @@ function RequestsFromUrl() {
             <Lane id="lane-rest" title="Other open requests" rows={lanes.rest} />
           </div>
         ) : (
-          <div className={`${grid} ${query.isPlaceholderData ? "opacity-60" : ""}`}>
-            {rows.map((r, i) => (
-              <RequestCard key={r._id} request={r} index={i} />
-            ))}
-          </div>
+          <LiveGrid rows={rows} className={query.isPlaceholderData ? "opacity-60" : undefined} />
         )}
         <PaginationBar
           meta={meta}
@@ -191,6 +188,29 @@ function RequestsFromUrl() {
         />
       </div>
     </>
+  );
+}
+
+// the cards, kept live like the home page: on each refresh a request that was taken or canceled fades out, the others
+// slide into place and a new one rises in (the card's own reveal). reduced motion: a plain swap
+function LiveGrid({ rows, headingLevel, className }: { rows: DonationRequest[]; headingLevel?: "h2" | "h3"; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className={`relative ${grid} ${className ?? ""}`}>
+      <AnimatePresence initial={false} mode="popLayout">
+        {rows.map((r, i) => (
+          <motion.div
+            key={r._id}
+            layout={reduce ? false : "position"}
+            exit={{ opacity: 0, scale: reduce ? 1 : 0.97 }}
+            transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+            className="min-w-0"
+          >
+            <RequestCard request={r} index={i} headingLevel={headingLevel} />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -209,11 +229,7 @@ function Lane({ id, title, note, rows, critical }: { id: string; title: string; 
         </p>
         <span aria-hidden className="h-px flex-1 bg-border" />
       </div>
-      <div className={grid}>
-        {rows.map((r, i) => (
-          <RequestCard key={r._id} request={r} index={i} headingLevel="h3" />
-        ))}
-      </div>
+      <LiveGrid rows={rows} headingLevel="h3" />
     </section>
   );
 }
