@@ -19,7 +19,7 @@ import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { SoftLand } from "./soft-land";
-import { MARK_ARCH, MARK_ARCH_WIDTH, MARK_DECK, MARK_DECK_WIDTH, MARK_DROP, MARK_VIEWBOX } from "@/lib/logo-mark";
+import { MARK_BOX, MARK_CUTS, MARK_DROP, MARK_H } from "@/lib/logo-mark";
 
 // the card is drawn on an 856 x 540 grid and scales with its own width
 const u = (n: number) => `${(n / CARD_W) * 100}cqw`;
@@ -41,11 +41,12 @@ function Mark() {
   const mask = `card-mark-${useId().replace(/:/g, "")}`;
   return (
     <>
-      <svg viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} aria-hidden style={{ ...at(44, 40), width: u(40), height: u(40) }}>
-        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={MARK_VIEWBOX} height={MARK_VIEWBOX}>
-          <rect width={MARK_VIEWBOX} height={MARK_VIEWBOX} fill="white" />
-          <path d={MARK_ARCH} fill="none" stroke="black" strokeWidth={MARK_ARCH_WIDTH} />
-          <path d={MARK_DECK} fill="none" stroke="black" strokeWidth={MARK_DECK_WIDTH} />
+      <svg viewBox={MARK_BOX} aria-hidden style={{ ...at(44, 40), width: u(40), height: u(40) }}>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="-2" y="0" width={MARK_H} height={MARK_H}>
+          <rect x="-2" width={MARK_H} height={MARK_H} fill="white" />
+          {MARK_CUTS.map((cut) => (
+            <path key={cut.d} d={cut.d} fill="none" stroke="black" strokeWidth={cut.width} strokeLinecap="round" />
+          ))}
         </mask>
         <path d={MARK_DROP} mask={`url(#${mask})`} fill={C.red} />
       </svg>

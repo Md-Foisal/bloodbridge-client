@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { useId } from "react";
-import { MARK_ARCH, MARK_ARCH_WIDTH, MARK_DECK, MARK_DECK_WIDTH, MARK_DROP, MARK_VIEWBOX } from "@/lib/logo-mark";
+import { MARK_BOX, MARK_CUTS, MARK_DROP, MARK_H } from "@/lib/logo-mark";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-// the mark: a blood drop with a bridge cut out of it. the cut is a mask, so the page shows through on any background
+// the mark: a blood drop with a suspension bridge cut out of it. the cut is a mask, so the page shows through on any background
 export function LogoMark({ className }: { className?: string }) {
   const mask = `mark-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} aria-hidden className={cn("size-7 shrink-0", className)}>
-      <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={MARK_VIEWBOX} height={MARK_VIEWBOX}>
-        <rect width={MARK_VIEWBOX} height={MARK_VIEWBOX} fill="white" />
-        <path d={MARK_ARCH} fill="none" stroke="black" strokeWidth={MARK_ARCH_WIDTH} />
-        <path d={MARK_DECK} fill="none" stroke="black" strokeWidth={MARK_DECK_WIDTH} />
+    <svg viewBox={MARK_BOX} aria-hidden className={cn("size-7 shrink-0", className)}>
+      <mask id={mask} maskUnits="userSpaceOnUse" x="-2" y="0" width={MARK_H} height={MARK_H}>
+        <rect x="-2" width={MARK_H} height={MARK_H} fill="white" />
+        {MARK_CUTS.map((cut) => (
+          <path key={cut.d} d={cut.d} fill="none" stroke="black" strokeWidth={cut.width} strokeLinecap="round" />
+        ))}
       </mask>
       <path d={MARK_DROP} mask={`url(#${mask})`} className="fill-primary" />
     </svg>
