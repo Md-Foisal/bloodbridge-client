@@ -633,3 +633,20 @@ Nothing new moves; a few moving things became easier to see.
   and every open answer has "Copy link". Each question is `#faq-<slug>`: opening one writes it to the address bar
   without a jump, and a page opened with it opens that answer and scrolls to it.
 - Keyboard: radix accordion (Enter / Space, arrows between questions). Reduced motion: no animation.
+
+## Contact round 22
+
+- **One red**: the Send button is the only red in the section. The phone / email icon circles are neutral (`bg-muted`).
+- **Phone / email cards**: the whole card calls or writes (stretched link). Hover lifts it 2px with an ink border;
+  keyboard focus rings the card. A small "Copy" button sits on top (icon only on phones, "Copied" for 2s). Under them:
+  "Usually replies within a day · 9 AM–9 PM (GMT+6)".
+- **Urgent shortcut** above the form, a dashed box: "Need blood right now? Posting a request is faster than writing to
+  us." with an outline "Post a request" (/dashboard/create-donation-request).
+- **Topic**: optional pills Donating · A request · The site · Other, real radios (fieldset "What is it about?"), ink
+  when on. Sent as `topic` (donating / request / site / other, "other" when none is picked).
+- **Fields**: logged in, name and email start from the profile until the visitor types there. Errors show inline once a
+  field is left or after a send, and clear as the visitor fixes them. A send with errors focuses the first one. The
+  message has a "n / 2000" counter (amber past 90%); limits follow the server (name 80, message 10–2000).
+- **Sent**: the card turns into a thank-you state (green tick, "Thanks, <first name>.", "We'll reply to <email> within a
+  day.", "Send another"), focus moves to its heading. The FAQ `contact:prefill` event still fills the message (and
+  brings the form back if the thank-you state was showing).

@@ -649,3 +649,21 @@
   }
 }
 /* end round 21 · faq */
+
+/* round 22 · contact */
+/* the thank-you card settles in once; reduced motion: at once */
+.contact-thanks {
+  animation: contact-thanks 300ms ease-out;
+}
+@keyframes contact-thanks {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-thanks {
+    animation: none;
+  }
+}
+/* end round 22 · contact */
