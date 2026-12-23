@@ -1,4 +1,5 @@
 import type { BandView } from "./use-band-data";
+import { drawLogoMark } from "@/lib/logo-mark";
 
 // the "Share impact" card: a 1200x630 picture drawn in the browser. loaded only when the button is used.
 // always the light look, whatever theme the site is in: sage paper, a white sheet, ink, and the one red dot of the logo
@@ -10,7 +11,6 @@ const SHEET = "#ffffff";
 const INK = "#13221e";
 const MUTED = "#4a5953";
 const RULE = "#d3dbd4";
-const DOT = "#7e948b";
 const RED = "#b4121f";
 
 const EDGE = 36;
@@ -66,24 +66,11 @@ export async function drawImpactCard(share: Share, opts: { name: string; story: 
   c.stroke();
   c.textBaseline = "alphabetic";
 
-  // the mark (three small dots and the red one) and the name, as in the site header
+  // the mark (the drop with the bridge cut out) and the name, as in the site header
   const k = 1.5;
   const mx = LEFT;
   const my = 84;
-  for (const [x, y] of [
-    [6, 8],
-    [23, 6],
-    [24, 23],
-  ]) {
-    c.beginPath();
-    c.arc(mx + x * k, my + y * k, 2.6 * k, 0, Math.PI * 2);
-    c.fillStyle = DOT;
-    c.fill();
-  }
-  c.beginPath();
-  c.arc(mx + 13 * k, my + 17 * k, 5.4 * k, 0, Math.PI * 2);
-  c.fillStyle = RED;
-  c.fill();
+  drawLogoMark(c, mx, my, 30 * k, RED);
   c.fillStyle = INK;
   font(700, 34);
   spacing(-0.025, 34);

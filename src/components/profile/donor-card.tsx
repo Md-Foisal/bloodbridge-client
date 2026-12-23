@@ -2,7 +2,7 @@
 
 import QRCode from "qrcode";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   CARD_COLORS as C,
@@ -19,6 +19,7 @@ import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { SoftLand } from "./soft-land";
+import { MARK_ARCH, MARK_ARCH_WIDTH, MARK_DECK, MARK_DECK_WIDTH, MARK_DROP, MARK_VIEWBOX } from "@/lib/logo-mark";
 
 // the card is drawn on an 856 x 540 grid and scales with its own width
 const u = (n: number) => `${(n / CARD_W) * 100}cqw`;
@@ -37,13 +38,16 @@ function Small({ x, y, children }: { x: number; y: number; children: React.React
 }
 
 function Mark() {
+  const mask = `card-mark-${useId().replace(/:/g, "")}`;
   return (
     <>
-      <svg viewBox="0 0 30 30" aria-hidden style={{ ...at(44, 40), width: u(40), height: u(40) }}>
-        <circle cx="6" cy="8" r="2.6" fill={C.dot} />
-        <circle cx="23" cy="6" r="2.6" fill={C.dot} />
-        <circle cx="24" cy="23" r="2.6" fill={C.dot} />
-        <circle cx="13" cy="17" r="5.4" fill={C.red} />
+      <svg viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} aria-hidden style={{ ...at(44, 40), width: u(40), height: u(40) }}>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={MARK_VIEWBOX} height={MARK_VIEWBOX}>
+          <rect width={MARK_VIEWBOX} height={MARK_VIEWBOX} fill="white" />
+          <path d={MARK_ARCH} fill="none" stroke="black" strokeWidth={MARK_ARCH_WIDTH} />
+          <path d={MARK_DECK} fill="none" stroke="black" strokeWidth={MARK_DECK_WIDTH} />
+        </mask>
+        <path d={MARK_DROP} mask={`url(#${mask})`} fill={C.red} />
       </svg>
       <span style={{ ...at(96, 45), ...type(32, 700, C.ink, -0.015) }}>{SITE_NAME}</span>
     </>

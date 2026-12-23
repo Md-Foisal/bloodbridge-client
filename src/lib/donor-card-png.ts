@@ -2,6 +2,7 @@ import QRCode from "qrcode";
 import { drawSoftLand } from "@/components/profile/soft-land";
 import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
+import { drawLogoMark } from "./logo-mark";
 
 // everything the donor card shows, already formatted. the page and the png read the same object
 export interface DonorCardData {
@@ -154,11 +155,7 @@ export async function drawDonorCard(d: DonorCardData, side: "front" | "back" = "
   ctx.stroke();
 
   // the mark and the name, the same on both sides
-  const k = 40 / 30;
-  dot(44 + 6 * k, 40 + 8 * k, 2.6 * k, C.dot);
-  dot(44 + 23 * k, 40 + 6 * k, 2.6 * k, C.dot);
-  dot(44 + 24 * k, 40 + 23 * k, 2.6 * k, C.dot);
-  dot(44 + 13 * k, 40 + 17 * k, 5.4 * k, C.red);
+  drawLogoMark(ctx, 44, 40, 40, C.red);
   text(SITE_NAME, 96, 71, font(700, 32), C.ink, -0.5);
 
   if (side === "front") {

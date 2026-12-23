@@ -5,6 +5,7 @@ import { makeProjection } from "@/components/home/map/region";
 import { formatTime } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import type { DonationRequest } from "@/lib/types";
+import { drawLogoMark } from "./logo-mark";
 
 // the poster is always the light theme, so it prints and reads the same everywhere
 const PAPER = "#f1f4ee";
@@ -77,11 +78,7 @@ export async function drawPoster(r: DonationRequest, url: string) {
   ctx.textBaseline = "alphabetic";
 
   // 1. logo mark and name, the urgency on the right
-  const k = 56 / 30;
-  dot(P + 6 * k, 78 + 8 * k, 2.6 * k, DOT);
-  dot(P + 23 * k, 78 + 6 * k, 2.6 * k, DOT);
-  dot(P + 24 * k, 78 + 23 * k, 2.6 * k, DOT);
-  dot(P + 13 * k, 78 + 17 * k, 5.4 * k, RED);
+  drawLogoMark(ctx, P, 78, 56, RED);
   ctx.fillStyle = INK;
   ctx.font = font(700, 44);
   ctx.fillText(SITE_NAME, P + 72, 124);
