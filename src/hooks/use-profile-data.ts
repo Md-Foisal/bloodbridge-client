@@ -25,9 +25,7 @@ export function useSetAvailable() {
       if (ctx?.before) qc.setQueryData(["me"], ctx.before);
       toast.error(errorMessage(err));
     },
-    onSuccess: (res, available) => {
-      qc.setQueryData(["me"], res.data);
-      toast.success(available ? "You show up as available to donate" : "You show up as not available right now");
-    },
+    // the switch itself shows the change, no toast
+    onSuccess: (res) => qc.setQueryData(["me"], res.data),
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX, HandCoins, Loader2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,13 +27,13 @@ const MAX = 500000;
 const results = {
   success: { icon: CircleCheck, title: "Payment successful", text: "Thank you. Your fund is now in the list below.", tone: "border-success/40 bg-success/10 text-success" },
   failed: { icon: CircleX, title: "Payment failed", text: "Nothing was charged. Please try again or use another method.", tone: "border-destructive/40 bg-destructive/10 text-destructive" },
-  cancelled: { icon: Undo2, title: "Payment cancelled", text: "You cancelled the payment, nothing was charged.", tone: "border-warn/40 bg-warn/10 text-warn" },
+  cancelled: { icon: Undo2, title: "Payment canceled", text: "You canceled the payment, nothing was charged.", tone: "border-warn/40 bg-warn/10 text-warn" },
 } as const;
 
 export default function FundingView() {
   const params = useSearchParams();
-  const router = useRouter();
-  const payment = params.get("payment") as keyof typeof results | null;
+  // read once: the banner stays even after ?payment= is taken out of the address
+  const [payment, setPayment] = useState(() => params.get("payment") as keyof typeof results | null);
   const result = payment && results[payment] ? results[payment] : null;
 
   const [page, setPage] = useState(1);
@@ -46,11 +46,14 @@ export default function FundingView() {
     placeholderData: keepPreviousData,
   });
 
+  // the banner says how the payment went, so no toast. a reload should not show it again
   useEffect(() => {
-    if (!result) return;
-    if (payment === "success") toast.success(result.title);
-    else toast.error(result.title);
-  }, [payment, result]);
+    if (!payment) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("payment");
+    url.searchParams.delete("tran");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [payment]);
 
   const checkout = useMutation({
     mutationFn: (value: number) => endpoints.checkout(value),
@@ -84,7 +87,7 @@ export default function FundingView() {
             <p className="font-semibold">{result.title}</p>
             <p className="text-sm text-foreground">{result.text}</p>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => router.replace("/funding")}>
+          <Button variant="ghost" size="sm" onClick={() => setPayment(null)}>
             Dismiss
           </Button>
         </div>

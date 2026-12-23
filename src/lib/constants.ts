@@ -33,3 +33,8 @@ export const DONATION_GAP_DAYS = 90;
 
 // "Need blood now?" in the hero. a logged out visitor is sent to login by proxy.ts and comes back here after
 export const NEED_BLOOD_HREF = "/dashboard/create-donation-request";
+
+// the toast after a status change, same words on every page
+export function statusToast(status: RequestStatus) {
+  return status === "canceled" ? STATUS_LABEL.canceled : `Marked ${STATUS_LABEL[status].toLowerCase()}`;
+}

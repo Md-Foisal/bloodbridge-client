@@ -52,7 +52,7 @@ export default function EditRequest({ id }: { id: string }) {
             await endpoints.updateRequest(id, values);
             qc.invalidateQueries({ queryKey: ["requests"] });
             toast.success("Donation request updated");
-            router.back();
+            router.push("/dashboard/my-donation-requests");
           }}
         />
     </div>

@@ -35,9 +35,14 @@ export default function LoginForm() {
     const { error } = await signIn.email({ email: email.trim(), password });
     setLoading(false);
     if (error) {
-      const msg = error.status === 401 ? "Email or password is wrong" : error.message || "Login failed, try again";
-      setError(msg);
-      toast.error(msg);
+      // the box under the form shows it, no toast on top. never pass the raw auth message through
+      setError(
+        error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
+          ? "Wrong email or password."
+          : error.status === 429
+            ? "Too many tries. Please wait a minute and try again."
+            : "Couldn't log in. Please try again.",
+      );
       return;
     }
     clearToken();

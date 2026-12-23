@@ -28,7 +28,9 @@ export async function POST(request: Request) {
     const res = await fetch(`https://api.imgbb.com/1/upload?key=${key}`, { method: "POST", body });
     const data = await res.json();
     if (!res.ok || !data?.data?.url) {
-      return NextResponse.json({ message: data?.error?.message || "Upload failed, try another image" }, { status: 502 });
+      // imgbb's own error text is not for people
+      console.error("imgbb upload failed:", data?.error?.message);
+      return NextResponse.json({ message: "Couldn't upload the photo. Try a smaller image" }, { status: 502 });
     }
     return NextResponse.json({ url: (!full && data.data.display_url) || data.data.url });
   } catch {

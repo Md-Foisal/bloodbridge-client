@@ -56,8 +56,10 @@ export default function NotificationBell({ className, align = "end" }: { classNa
 
   const markOne = useMutation({
     mutationFn: (id: string) => endpoints.readNotification(id),
-    onMutate: (id) => {
+    onMutate: async (id) => {
       // the dot goes away at once, the server catches up behind it
+      await qc.cancelQueries({ queryKey: KEY });
+      const before = qc.getQueryData<List>(KEY);
       qc.setQueryData<List>(KEY, (old) =>
         old
           ? {
@@ -66,6 +68,11 @@ export default function NotificationBell({ className, align = "end" }: { classNa
             }
           : old,
       );
+      return { before };
+    },
+    onError: (_err, _id, ctx) => {
+      if (ctx?.before) qc.setQueryData(KEY, ctx.before);
+      toast.error("Couldn't update the notification");
     },
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -127,7 +134,7 @@ export default function NotificationBell({ className, align = "end" }: { classNa
           </div>
         ) : query.isError ? (
           <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
-            <p className="text-sm text-muted-foreground">Notifications could not be loaded.</p>
+            <p className="text-sm text-muted-foreground">Notifications couldn&apos;t be loaded.</p>
             <Button variant="ghost" size="sm" onClick={() => query.refetch()}>
               Try again
             </Button>

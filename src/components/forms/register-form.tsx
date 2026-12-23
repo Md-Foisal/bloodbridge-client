@@ -61,10 +61,8 @@ export default function RegisterForm({ initialBloodGroup = "" }: { initialBloodG
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
-    if (Object.keys(found).length) {
-      toast.error(Object.values(found)[0]);
-      return;
-    }
+    // field errors show under each field, no toast on top
+    if (Object.keys(found).length) return;
     setLoading(true);
     const { error } = await signUp.email({
       name: form.name.trim(),
@@ -82,7 +80,7 @@ export default function RegisterForm({ initialBloodGroup = "" }: { initialBloodG
       const msg =
         error.code === "USER_ALREADY_EXISTS" || error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
           ? "An account with this email already exists"
-          : error.message || "Registration failed, try again";
+          : "Couldn't create the account. Please try again";
       toast.error(msg);
       return;
     }

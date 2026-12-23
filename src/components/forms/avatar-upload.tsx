@@ -25,10 +25,10 @@ export default function AvatarUpload({ value, onChange, disabled, onUploadingCha
     onUploadingChange?.(true);
     try {
       const url = await uploadImage(file);
+      // the new photo shows in the circle, no toast
       onChange(url);
-      toast.success("Photo uploaded");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
+      toast.error(err instanceof Error ? err.message : "Couldn't upload the photo. Try a smaller image");
     } finally {
       setUploading(false);
       onUploadingChange?.(false);

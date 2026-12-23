@@ -97,10 +97,8 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
     e.preventDefault();
     const found = validate(values, !initial);
     setErrors(found);
-    if (Object.keys(found).length) {
-      toast.error(Object.values(found)[0]);
-      return;
-    }
+    // field errors show under each field, no toast on top
+    if (Object.keys(found).length) return;
     setSaving(true);
     try {
       await onSubmit({
@@ -115,8 +113,10 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
       });
     } catch (err) {
       // server side checks come back per field, show them under the inputs
-      setErrors(fieldErrors(err) as Errors);
-      toast.error(errorMessage(err));
+      const perField = fieldErrors(err) as Errors;
+      setErrors(perField);
+      // a toast only when there is nothing to show under a field
+      if (!Object.keys(perField).length) toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }

@@ -38,10 +38,8 @@ export function useCoverImage(me: Pick<Me, "coverImage">) {
       if (ctx?.before) qc.setQueryData(["me"], ctx.before);
       toast.error(errorMessage(err));
     },
-    onSuccess: (res, coverImage) => {
-      qc.setQueryData(["me"], res.data);
-      toast.success(coverImage ? "Cover photo updated" : "Cover photo removed");
-    },
+    // the new cover is right there on the page, no toast
+    onSuccess: (res) => qc.setQueryData(["me"], res.data),
     onSettled: () => showPreview(null),
   });
 

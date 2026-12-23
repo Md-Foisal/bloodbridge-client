@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useDashboardUser } from "@/components/dashboard/user-context";
 import { endpoints, errorMessage } from "@/lib/api";
-import type { RequestStatus } from "@/lib/constants";
+import { statusToast, type RequestStatus } from "@/lib/constants";
 import * as insights from "@/lib/dashboard-insights";
 import { saveSnapshot, snapshotKey, useSnapshot } from "@/lib/snapshot";
 import type { DashboardStats, DonationRequest, VolunteerOverview } from "@/lib/types";
@@ -74,7 +74,7 @@ export function useVolunteerOverview() {
       if (ctx?.before) qc.setQueryData(VOLUNTEER_KEY, ctx.before);
       toast.error(errorMessage(err));
     },
-    onSuccess: (_d, { status }) => toast.success(status === "inprogress" ? "Marked in progress" : status === "done" ? "Marked done" : "Request canceled"),
+    onSuccess: (_d, { status }) => toast.success(statusToast(status)),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: VOLUNTEER_KEY });
       qc.invalidateQueries({ queryKey: ["requests"] });

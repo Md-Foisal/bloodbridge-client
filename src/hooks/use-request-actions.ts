@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { endpoints, errorMessage } from "@/lib/api";
-import { STATUS_LABEL, type RequestStatus } from "@/lib/constants";
+import { statusToast, type RequestStatus } from "@/lib/constants";
 
 // status changes and delete, every request list refreshes after
 export function useRequestActions() {
@@ -16,7 +16,7 @@ export function useRequestActions() {
   const setStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: RequestStatus }) => endpoints.setRequestStatus(id, status),
     onSuccess: (_d, v) => {
-      toast.success(`Marked as ${STATUS_LABEL[v.status].toLowerCase()}`);
+      toast.success(statusToast(v.status));
       refresh();
     },
     onError: (err) => toast.error(errorMessage(err)),
