@@ -115,17 +115,18 @@ export function useMapData(bloodGroup: string, districtId: string | null, region
   return { coverage, ripples, requestsByDistrict, drop };
 }
 
-// districts where a request got a donor in the last 48 hours (it went to in progress or done): green on the hero map.
-// public, district ids only. refreshed every minute like the pins; an error or a server without it means no green
+// districts where a request got a donor in the last 48 hours and still has one (in progress or done): green on the
+// hero map. public, district ids and counts only. refreshed every minute like the pins; an empty list, an error or a
+// server without it all mean no green
 export function useMatchedDistricts() {
   const query = useQuery({
-    queryKey: ["stats", "matched", 48],
+    queryKey: ["stats", "helped", 48],
     queryFn: async () => {
-      const res = await fetch(`${API_URL}/stats/matched?hours=48`);
+      const res = await fetch(`${API_URL}/stats/helped?hours=48`);
       if (!res.ok) return [] as string[];
-      const body = (await res.json()) as { data?: { districtIds?: unknown } };
-      const ids = body.data?.districtIds;
-      return Array.isArray(ids) ? ids.map(String) : [];
+      const body = (await res.json()) as { data?: unknown };
+      const rows = Array.isArray(body.data) ? (body.data as { districtId?: unknown }[]) : [];
+      return [...new Set(rows.map((r) => r?.districtId).filter((id) => id != null && id !== "").map(String))];
     },
     staleTime: 30_000,
     refetchInterval: 60_000,

@@ -242,7 +242,7 @@ export default function NearestMap({ region }: { region: Region }) {
           <li className="flex items-center gap-2">
             <span aria-hidden className="size-2.5 rounded-full bg-primary" /> Open request
           </li>
-          {matched.length > 0 && !(group && data.coverage) && (
+          {matched.some((id) => !openIds.includes(id)) && !(group && data.coverage) && (
             <li data-matched-legend className="flex items-center gap-2">
               <span aria-hidden className="size-2.5 rounded-[3px] border border-success/60 bg-success/20" /> Donor found, last 48h
             </li>
