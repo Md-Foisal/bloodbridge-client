@@ -16,6 +16,8 @@ import type {
   PublicDonor,
   PublicStats,
   RequestInput,
+  RequestStatusCounts,
+  UserListCounts,
 } from "./types";
 import type { BloodGroup, RequestStatus, Role, UserStatus } from "./constants";
 
@@ -162,7 +164,7 @@ export const endpoints = {
 
   createRequest: (body: RequestInput) => api<One<DonationRequest>>("/requests", { method: "POST", body, auth: true }),
   myRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number }) =>
-    api<Paged<DonationRequest>>("/requests/mine", { query: q, auth: true }),
+    api<Paged<DonationRequest> & { meta: { counts?: RequestStatusCounts } }>("/requests/mine", { query: q, auth: true }),
   myRecentRequests: () => api<{ data: DonationRequest[] }>("/requests/mine/recent", { auth: true }),
   request: (id: string) => api<One<DonationRequest>>(`/requests/${id}`, { auth: true }),
   updateRequest: (id: string, body: Partial<RequestInput>) =>
@@ -185,13 +187,13 @@ export const endpoints = {
 
   // admin + volunteer
   allRequests: (q: { status?: string; urgency?: string; page?: number; limit?: number; search?: string }) =>
-    api<Paged<DonationRequest>>("/requests", { query: q, auth: true }),
+    api<Paged<DonationRequest> & { meta: { counts?: RequestStatusCounts } }>("/requests", { query: q, auth: true }),
   volunteerStats: () => api<One<VolunteerOverview>>("/stats/volunteer", { auth: true }),
   dashboardStats: () => api<One<DashboardStats> | DashboardStats>("/stats/dashboard", { auth: true }),
 
   // admin
   users: (q: { status?: string; role?: string; search?: string; page?: number; limit?: number }) =>
-    api<Paged<Me>>("/admin/users", { query: q, auth: true }),
+    api<Paged<Me> & { meta: { counts?: UserListCounts } }>("/admin/users", { query: q, auth: true }),
   setUserStatus: (id: string, status: UserStatus) =>
     api<One<Me>>(`/admin/users/${id}/status`, { method: "PATCH", body: { status }, auth: true }),
   setUserRole: (id: string, role: Role) =>

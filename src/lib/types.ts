@@ -99,6 +99,16 @@ export interface Paged<T> {
   meta: PageMeta & { counts?: { open: number; critical: number; urgent: number } };
 }
 
+// meta.counts on the dashboard lists: totals for the header chips, ignoring the status filter and the page
+export type RequestStatusCounts = Record<RequestStatus, number>;
+export interface UserListCounts {
+  active: number;
+  blocked: number;
+  donor: number;
+  volunteer: number;
+  admin: number;
+}
+
 export interface DashboardStats {
   totalDonors: number;
   totalFunding: number;

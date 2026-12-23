@@ -1,43 +1,38 @@
 "use client";
 
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { endpoints } from "@/lib/api";
 import { REQUEST_STATUSES, type RequestStatus } from "@/lib/constants";
 
-// totals for the dashboard headers, from the list endpoints with limit 1 (meta.total only).
+// totals for the dashboard headers, from meta.counts on one list call with limit 1.
 // the keys sit under "requests" / "users", so every change that refreshes a list refreshes these too
 
-export function useRequestCounts(scope: "mine" | "all") {
+function useRequestStatusCounts(scope: "mine" | "all") {
   const list = scope === "mine" ? endpoints.myRequests : endpoints.allRequests;
-  const keys = ["", ...REQUEST_STATUSES] as const;
-  return useQueries({
-    queries: keys.map((status) => ({
-      queryKey: ["requests", scope, "count", status],
-      queryFn: async () => (await list({ status, page: 1, limit: 1 })).meta.total,
-      staleTime: 30_000,
-    })),
-    combine: (rs) =>
-      rs.every((r) => typeof r.data === "number")
-        ? {
-            total: rs[0].data as number,
-            byStatus: Object.fromEntries(REQUEST_STATUSES.map((s, i) => [s, rs[i + 1].data as number])) as Record<RequestStatus, number>,
-          }
-        : undefined,
+  return useQuery({
+    queryKey: ["requests", scope, "counts"],
+    queryFn: async () => (await list({ page: 1, limit: 1 })).meta.counts ?? null,
+    staleTime: 30_000,
   });
 }
 
+export function useRequestCounts(scope: "mine" | "all") {
+  const c = useRequestStatusCounts(scope).data;
+  return c
+    ? {
+        total: REQUEST_STATUSES.reduce((n, s) => n + (c[s] ?? 0), 0),
+        byStatus: Object.fromEntries(REQUEST_STATUSES.map((s) => [s, c[s] ?? 0])) as Record<RequestStatus, number>,
+      }
+    : undefined;
+}
+
 export function useUserCounts() {
-  return useQueries({
-    queries: [{}, { status: "blocked" }, { role: "volunteer" }].map((q) => ({
-      queryKey: ["users", "count", q],
-      queryFn: async () => (await endpoints.users({ ...q, page: 1, limit: 1 })).meta.total,
-      staleTime: 30_000,
-    })),
-    combine: ([all, blocked, volunteers]) =>
-      typeof all.data === "number" && typeof blocked.data === "number" && typeof volunteers.data === "number"
-        ? { total: all.data, blocked: blocked.data, volunteers: volunteers.data }
-        : undefined,
+  const { data: c } = useQuery({
+    queryKey: ["users", "counts"],
+    queryFn: async () => (await endpoints.users({ page: 1, limit: 1 })).meta.counts ?? null,
+    staleTime: 30_000,
   });
+  return c ? { total: c.active + c.blocked, blocked: c.blocked, volunteers: c.volunteer } : undefined;
 }
 
 export function useMessageCounts() {
@@ -52,11 +47,8 @@ export function useMessageCounts() {
   });
 }
 
-// my requests a donor is on and I still have to close (done or cancel)
+// my requests a donor is on and I still have to close (done or cancel). shares the header's call
 export function useAwaitingMe() {
-  return useQuery({
-    queryKey: ["requests", "mine", "count", "inprogress"],
-    queryFn: async () => (await endpoints.myRequests({ status: "inprogress", page: 1, limit: 1 })).meta.total,
-    staleTime: 30_000,
-  });
+  const q = useRequestStatusCounts("mine");
+  return { isError: q.isError, data: q.data === undefined ? undefined : (q.data?.inprogress ?? 0) };
 }
