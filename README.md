@@ -72,6 +72,12 @@ A blocked user can still log in and look around, but can't create requests. A re
 - Contact: pick a topic, see a short "Need blood right now?" shortcut to posting a request, and copy the phone or email in one tap. Your draft is kept while you browse, Ctrl/Cmd + Enter sends, and you get a clear thank-you.
 - Admin inbox at Dashboard → Messages: filter new and handled messages, open one to read it, reply by email or mark it handled. The sidebar shows how many are new.
 - Dashboard: the overview shows the last numbers at once while fresh ones load. Volunteers get a work queue. Tables turn into cards on phones.
+- Dashboard headers have live count chips that also work as filters, and one main action per page. The overview says what needs you, like "2 requests need your confirmation".
+- Hero map tour: the view jumps between far districts, a drop flies from one to the next, and a "Now: …" caption follows along with a pause button.
+- Profile, donor card, login and register, the 404 page and the dashboard coverage maps all use the same soft land style. Red only shows where blood is needed now.
+- Feedback: one message per action. Form mistakes show under the field, errors are written for people (no raw server text), and toasts are small calm cards.
+- Footer: real social links, a closing call to join, a live "donors ready · open requests" line, who built it, and a back to top link.
+- New logo: a blood drop with a suspension bridge cut out of it.
 - Donor search can start from your location and suggests nearby districts.
 - About, privacy, terms and eligibility pages.
 - Motion is turned off for people who ask their system for reduced motion.
