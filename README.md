@@ -49,7 +49,7 @@ A blocked user can still log in and look around, but can't create requests. A re
   - On a first visit the outline draws itself, the land rises and the open requests light up one by one.
   - Hover a district and it lifts; click it to pick it. The search and the nearest-districts panel follow.
   - Pick a blood group and the districts shade by how many donors of that group live there.
-  - Districts with open requests glow. Hover one to see the group, the hospital and when blood is needed.
+  - Red where a request is open now, green where a donor was found in the last 48 hours (from the public `/api/stats/helped`). If a district is both, red wins. Hover a red one to see the group, the hospital and when blood is needed.
   - A red drop travels from the nearest district to the one you picked.
   - When someone posts a new request while you're on the page, a ripple spreads from that district.
   - Double-click or pinch to zoom into a division. In dark mode it becomes a night map with softly twinkling lights.
@@ -73,9 +73,10 @@ A blocked user can still log in and look around, but can't create requests. A re
 - Admin inbox at Dashboard → Messages: filter new and handled messages, open one to read it, reply by email or mark it handled. The sidebar shows how many are new.
 - Dashboard: the overview shows the last numbers at once while fresh ones load. Volunteers get a work queue. Tables turn into cards on phones.
 - Dashboard headers have live count chips that also work as filters, and one main action per page. The overview says what needs you, like "2 requests need your confirmation".
-- Hero map tour: the view jumps between far districts, a drop flies from one to the next, and a "Now: …" caption follows along with a pause button.
+- Hero map tour: the view jumps between far districts and the drop flies from the nearest matching donor's district to the patient's district. A "Now: …" caption says where the donor comes from ("donor from X") and has a pause button.
+- The demo data keeps the map calm: about 8 open requests and 5 recently helped districts at a time, with donors and past requests spread over all 64 districts.
 - Profile, donor card, login and register, the 404 page and the dashboard coverage maps all use the same soft land style. Red only shows where blood is needed now.
-- Feedback: one message per action. Form mistakes show under the field, errors are written for people (no raw server text), and toasts are small calm cards.
+- Feedback: one message per action. A short toast confirms saves, deletes, a new cover or photo and the availability switch. Form mistakes show under the field, errors are written for people (no raw server text), and toasts are small calm cards.
 - Footer: real social links, a closing call to join, a live "donors ready · open requests" line, who built it, and a back to top link.
 - New logo: a blood drop with a suspension bridge cut out of it.
 - Donor search can start from your location and suggests nearby districts.
