@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Mail,
   PlusCircle,
   UserRound,
   Users,
@@ -26,6 +27,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -33,6 +35,8 @@ import {
 import type { Role } from "@/lib/constants";
 import { initials } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
+import { useNewMessageCount } from "@/hooks/use-messages";
+import { badgeText } from "@/lib/messages";
 import { useDashboardUser } from "./user-context";
 
 interface Item {
@@ -40,6 +44,8 @@ interface Item {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   roles?: Role[];
+  // a small count beside the label (new contact messages)
+  badge?: "messages";
 }
 
 const main: Item[] = [
@@ -52,6 +58,7 @@ const main: Item[] = [
 const manage: Item[] = [
   { href: "/dashboard/all-users", label: "All Users", icon: Users, roles: ["admin"] },
   { href: "/dashboard/all-blood-donation-request", label: "All Blood Requests", icon: ListChecks, roles: ["admin", "volunteer"] },
+  { href: "/dashboard/messages", label: "Messages", icon: Mail, roles: ["admin"], badge: "messages" },
 ];
 
 const site: Item[] = [
@@ -64,6 +71,7 @@ export default function DashboardSidebar() {
   const pathname = usePathname();
   const logout = useLogout();
   const { setOpenMobile } = useSidebar();
+  const newMessages = badgeText(useNewMessageCount(user.role === "admin").data);
 
   // the overview and the website link only match their exact path, the rest match their sub pages too
   const isActive = (href: string) => (href === "/dashboard" || href === "/" ? pathname === href : pathname.startsWith(href));
@@ -83,6 +91,11 @@ export default function DashboardSidebar() {
             <span>{item.label}</span>
           </Link>
         </SidebarMenuButton>
+        {item.badge === "messages" && newMessages && (
+          <SidebarMenuBadge aria-label={`${newMessages} new messages`} className="rounded-full bg-muted tabular-nums">
+            {newMessages}
+          </SidebarMenuBadge>
+        )}
       </SidebarMenuItem>
     ));
 

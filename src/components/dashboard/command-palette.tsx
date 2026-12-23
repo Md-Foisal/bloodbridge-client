@@ -2,19 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import {
-  ClipboardList,
-  HandCoins,
-  House,
-  LayoutDashboard,
-  ListChecks,
-  PlusCircle,
-  Search,
-  SearchCheck,
-  UserRound,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { ClipboardList, HandCoins, House, LayoutDashboard, ListChecks, Mail, PlusCircle, Search, SearchCheck, UserRound, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -81,6 +69,13 @@ const groups: { heading: string; items: Entry[] }[] = [
         href: "/dashboard/all-blood-donation-request",
         icon: ListChecks,
         roles: ["admin", "volunteer"],
+      },
+      {
+        label: "Messages",
+        href: "/dashboard/messages",
+        icon: Mail,
+        roles: ["admin"],
+        keywords: ["contact", "inbox"],
       },
     ],
   },
