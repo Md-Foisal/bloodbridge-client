@@ -592,3 +592,26 @@ above still holds; the separate compatibility section is gone.
   quote over a hairline. The steps rise in one after another (0.1s + 0.18s each) when a story opens.
 - **Equal height**: all three stories share one grid cell, the closed ones invisible and inert, so switching never moves
   the page. A swipe of 50px on phones changes the story. The honesty note stays under the card.
+
+## How a request moves round 20
+
+- **One step, three ways to move it**: from `lg` the scroll moves it (each third of the short scroll); the play button
+  (now on every screen) moves it every 2.5s; a click on a step (each step is a button) jumps to it. The latest wins and
+  play keeps going from there. Phones start playing, wide screens start paused.
+- **The drop**: a small red blood drop (24px) rides the step line from dot to dot (0.6s, shared layout), and the red
+  line fills behind it in the same 0.6s. The drop and the filled line are the section's one red; the dots it has
+  reached turn ink.
+- **The card**: the status chip slides up, the donor row slides in from the left with a made-up name ("Example" card),
+  a green tick pops once on Done, and a 3px ink bar along the card foot shows the third it is in.
+- **Hint**: wide screens, while paused at step 1, "Scroll to follow the request, or press play" with a softly moving
+  arrow. It goes as soon as the request moves and does not come back in that visit.
+- Reduced motion: unchanged (all three statuses side by side, the whole line drawn, no drop, no timer, no buttons).
+
+## Motion pass round 20
+
+Nothing new moves; a few moving things became easier to see.
+
+- Map ripple for a new request: rings start stronger (opacity 0.8), stroke 2.2px, 1.8s.
+- Stats band "+N" beside a number that grew: 17px instead of 14px and stays 2.4s instead of 1.2s.
+- "Just now" list: a new line slides in over 0.6s instead of 0.42s.
+- Open requests, home and requests page: a card that leaves fades over 0.5s instead of 0.35s.

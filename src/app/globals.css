@@ -321,7 +321,7 @@
 @keyframes map-ripple {
   from {
     transform: scale(0.06);
-    opacity: 0.6;
+    opacity: 0.8;
   }
   to {
     transform: scale(1);
@@ -339,9 +339,9 @@
 .map-ripple {
   transform-box: fill-box;
   transform-origin: center;
-  stroke-width: 1.6;
+  stroke-width: 2.2;
   vector-effect: non-scaling-stroke;
-  animation: map-ripple 1.45s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  animation: map-ripple 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
 .map-ripple-late {
   animation-delay: 0.35s;

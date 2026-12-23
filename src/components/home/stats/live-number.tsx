@@ -75,12 +75,12 @@ export default function LiveNumber({ value, format, delay = 0, change, changeKey
             aria-hidden
             data-band-float
             className={cn(
-              "pointer-events-none absolute top-0 left-full z-10 ml-1.5 text-sm leading-none font-semibold tracking-normal whitespace-nowrap",
+              "pointer-events-none absolute top-0 left-full z-10 ml-1.5 text-base leading-none font-semibold tracking-normal whitespace-nowrap",
               rolling.delta > 0 ? "text-success" : "text-muted-foreground",
             )}
             initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: [0, 1, 1, 0], y: -12 }}
-            transition={{ duration: 1.2, times: [0, 0.18, 0.62, 1], ease: "easeOut" }}
+            animate={{ opacity: [0, 1, 1, 0], y: -14 }}
+            transition={{ duration: 2.4, times: [0, 0.12, 0.75, 1], ease: "easeOut" }}
             onAnimationComplete={() => setPlayed(changeKey)}
           >
             {rolling.text}

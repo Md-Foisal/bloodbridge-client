@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { Clock } from "lucide-react";
+import { ArrowDown, Clock } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import RangeSwitch from "../stats/range-switch";
@@ -9,6 +9,8 @@ import SampleCard from "./sample-card";
 import { FLOW_STEPS, useFlowData, type FlowViewer } from "./use-flow-data";
 
 const STEP_MS = 2500;
+// how long the drop takes from one step to the next; the red line fills behind it in the same time
+const TRAVEL_S = 0.6;
 const dash = "pointer-events-none absolute border-dashed border-muted-foreground/45";
 
 // 0, 1 or 2 from how far the page has scrolled through the section
@@ -34,15 +36,32 @@ function Timing({ text }: { text: string | null }) {
   );
 }
 
-// the example card, the three steps on one line that fills red, who sees what, and the grey way out
+// a small blood drop, the section's one red with the line it fills
+function Drop() {
+  return (
+    <svg viewBox="0 0 16 20" aria-hidden className="block h-[24px] w-[19px] drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]">
+      <path d="M8 1C8 1 2 8.2 2 12.6A6 6 0 0 0 14 12.6C14 8.2 8 1 8 1Z" className="fill-primary stroke-card" strokeWidth={1.5} />
+    </svg>
+  );
+}
+
+// the example card, the three steps on one line that fills red behind a travelling drop, who sees what, and the grey way out.
+// one step for everything: the scroll moves it (from lg), play moves it on a timer, a click on a step jumps to it
 export default function RequestFlow() {
   const flow = useFlowData();
   const [viewer, setViewer] = useState<FlowViewer>(flow.defaultViewer);
-  // below lg the card plays by itself; from lg it follows the scroll
-  const [played, setPlayed] = useState(0);
-  const [scrolled, setScrolled] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [step, setStep] = useState(0);
+  // null until the visitor presses the button: phones play by themselves, wide screens follow the scroll
+  const [choice, setChoice] = useState<boolean | null>(null);
+  // the "scroll to follow" hint goes once the request has moved, and stays gone for this visit
+  const [moved, setMoved] = useState(false);
+  const lastScrolled = useRef(0);
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  const playing = choice ?? !wide;
+  const go = (next: number) => {
+    setStep(next);
+    if (next > 0) setMoved(true);
+  };
   const ready = useSyncExternalStore(never, () => true, () => false);
   const reduce = useReducedMotion();
   // reduced motion: all three statuses side by side, the whole line drawn, nothing tied to time or scroll
@@ -50,29 +69,52 @@ export default function RequestFlow() {
 
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { amount: 0.3 });
-  // starts once the whole section is on screen and ends a short scroll later; the page itself is never held
+  // starts once the whole section is on screen and ends a short scroll later; the page itself is never held.
+  // from lg a scroll that crosses into another third moves the step, whether it is playing or not
   const { scrollYProgress } = useScroll({ target: box, offset: ["start 430px", "start -50px"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => setScrolled(stepAt(v)));
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const next = stepAt(v);
+    if (!wide || next === lastScrolled.current) return;
+    lastScrolled.current = next;
+    go(next);
+  });
 
   useEffect(() => {
-    if (wide || still || paused || !inView) return;
-    const t = setInterval(() => setPlayed((a) => (a + 1) % FLOW_STEPS.length), STEP_MS);
+    if (!playing || still || !inView) return;
+    const t = setInterval(() => {
+      setStep((a) => (a + 1) % FLOW_STEPS.length);
+      setMoved(true);
+    }, STEP_MS);
     return () => clearInterval(t);
-  }, [wide, still, paused, inView]);
+  }, [playing, still, inView]);
 
-  const active = wide ? scrolled : played;
+  const active = step;
   const at = still ? FLOW_STEPS.length - 1 : active;
   const firstOut = FLOW_STEPS.findIndex((s) => flow.cancel.from.includes(s.key));
 
   return (
     <div ref={box} data-flow className="mt-10 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-16">
-      <SampleCard
-        at={active}
-        still={still}
-        playing={!paused}
-        onToggle={() => !wide && setPaused((p) => !p)}
-        className="w-full max-w-md lg:sticky lg:top-24 lg:self-start"
-      />
+      <div className="w-full max-w-md lg:sticky lg:top-24 lg:self-start">
+        <SampleCard at={active} still={still} playing={playing} onToggle={() => setChoice(!playing)} />
+        {/* wide screens, once: the card answers to the scroll */}
+        <AnimatePresence initial={false}>
+          {wide && !still && !moved && !playing && (
+            <motion.p
+              key="hint"
+              data-flow-hint
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.3 } }}
+              className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
+            >
+              <motion.span aria-hidden animate={{ y: [0, 3, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} className="inline-flex">
+                <ArrowDown className="size-4" />
+              </motion.span>
+              Scroll to follow the request, or press play
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
 
       <div className="min-w-0">
         <div className="flex items-center gap-3">
@@ -96,7 +138,7 @@ export default function RequestFlow() {
                     <span
                       data-flow-fill={i < at}
                       className={cn(
-                        "absolute inset-0 origin-top bg-primary transition-transform duration-500 ease-out motion-reduce:transition-none md:origin-left",
+                        "absolute inset-0 origin-top bg-primary transition-transform duration-[600ms] ease-in-out motion-reduce:transition-none md:origin-left",
                         i < at ? "scale-100" : "scale-y-0 md:scale-x-0 md:scale-y-100",
                       )}
                     />
@@ -117,11 +159,33 @@ export default function RequestFlow() {
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute top-[3px] left-[14px] size-3.5 rounded-full border-2 transition-colors duration-300 md:top-0 md:left-0",
-                    i < at ? "border-primary bg-card" : i === at ? "border-primary bg-primary" : "border-muted-foreground/50 bg-card",
+                    "absolute top-[3px] left-[14px] size-3.5 rounded-full border-2 transition-colors duration-300 motion-reduce:transition-none md:top-0 md:left-0",
+                    i <= at ? "border-foreground bg-foreground" : "border-muted-foreground/50 bg-card",
                   )}
                 />
-                <p className={cn("eyebrow transition-colors", i === at && !still && "text-foreground")}>
+                {/* the drop rides from step to step; motion carries it between the dots */}
+                {!still && i === at && (
+                  <motion.span
+                    layoutId="flow-drop"
+                    data-flow-drop
+                    aria-hidden
+                    transition={{ duration: reduce ? 0 : TRAVEL_S, ease: "easeInOut" }}
+                    className="absolute top-[-8px] left-[11px] z-[2] md:top-[-12px] md:left-[-2.5px]"
+                  >
+                    <Drop />
+                  </motion.span>
+                )}
+                {/* the whole step is a button that shows it on the card */}
+                {!still && (
+                  <button
+                    type="button"
+                    onClick={() => go(i)}
+                    aria-label={`Show step ${i + 1}, ${step.status}, on the example`}
+                    aria-pressed={i === at}
+                    className="absolute inset-0 z-[1] cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3"
+                  />
+                )}
+                <p className={cn("eyebrow transition-colors duration-300", i === at && !still && "text-foreground")}>
                   <span className="tabular-nums">{i + 1}</span> {step.status}
                 </p>
                 <h3 className="heading-card mt-2">{step.title}</h3>

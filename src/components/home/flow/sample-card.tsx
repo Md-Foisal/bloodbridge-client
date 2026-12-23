@@ -5,7 +5,7 @@ import { Check, Pause, Play, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FLOW_SAMPLE, FLOW_STEPS } from "./use-flow-data";
 
-// ink and grey only: the section's one red is the progress line
+// ink and grey only: the section's one red is the drop and the line it fills
 const chipLook = [
   "border-border text-muted-foreground",
   "border-foreground/45 text-foreground",
@@ -21,25 +21,39 @@ function Chip({ at }: { at: number }) {
   );
 }
 
-// nobody yet: a dashed ring. then a plain grey person, never a face or a name
-function Avatar({ at }: { at: number }) {
+// nobody yet: a dashed ring. then a plain grey person (never a face). on Done a green tick pops on it once
+function Avatar({ at, live }: { at: number; live: boolean }) {
   return (
     <span
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full",
         at === 0 ? "border border-dashed border-muted-foreground/60" : "bg-muted text-muted-foreground",
       )}
     >
       {at > 0 && <UserRound className="size-4" />}
+      {at === 2 && (
+        <motion.span
+          data-flow-tick
+          initial={live ? { scale: 0.4, opacity: 0 } : false}
+          animate={{ scale: [0.4, 1.25, 1], opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
+          className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-success text-white ring-2 ring-background"
+        >
+          <Check className="size-2.5" strokeWidth={3.5} />
+        </motion.span>
+      )}
     </span>
   );
 }
 
-function StateRow({ at }: { at: number }) {
+function StateRow({ at, live = false }: { at: number; live?: boolean }) {
   return (
     <span className="flex items-center gap-3">
-      <Avatar at={at} />
-      <span className={cn("text-[0.9375rem] leading-tight font-medium", at === 0 && "text-muted-foreground")}>{FLOW_SAMPLE.states[at]}</span>
+      <Avatar at={at} live={live} />
+      <span className="flex min-w-0 flex-col">
+        <span className={cn("text-[0.9375rem] leading-tight font-medium", at === 0 && "text-muted-foreground")}>{FLOW_SAMPLE.states[at]}</span>
+        {at > 0 && <span className="mt-0.5 text-[0.8125rem] leading-tight text-muted-foreground">{FLOW_SAMPLE.donor}</span>}
+      </span>
     </span>
   );
 }
@@ -49,17 +63,18 @@ interface Props {
   at: number;
   // every status at once, nothing moving (reduced motion)
   still: boolean;
-  // phones: the card plays by itself, so it carries a pause / play control
+  // the card can play by itself on every screen, so it carries a pause / play control
   playing: boolean;
   onToggle: () => void;
   className?: string;
 }
 
-// one made-up request, labelled "Example", walking through the three statuses
+// one made-up request, labelled "Example", walking through the three statuses. each change slides in so it is seen
 export default function SampleCard({ at, still, playing, onToggle, className }: Props) {
-  const fade = { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: 0.22 } };
+  const fade = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.3, ease: "easeOut" } } as const;
+  const slide = { initial: { opacity: 0, x: -14 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: 14 }, transition: { duration: 0.35, ease: "easeOut" } } as const;
   return (
-    <div data-flow-card data-state={still ? "all" : FLOW_STEPS[at].key} className={cn("relative rounded-xl border bg-background", className)}>
+    <div data-flow-card data-state={still ? "all" : FLOW_STEPS[at].key} className={cn("relative overflow-hidden rounded-xl border bg-background", className)}>
       <p className="sr-only">
         Example request: {FLOW_SAMPLE.group}, {FLOW_SAMPLE.hospital}, {FLOW_SAMPLE.when}. It goes from Pending to In progress when a donor confirms,
         and then to Done.
@@ -95,21 +110,31 @@ export default function SampleCard({ at, still, playing, onToggle, className }: 
             ))}
           </ul>
         ) : (
-          <div className="mt-4 flex h-12 items-end border-t">
+          <div className="mt-4 flex h-14 items-end border-t pr-12">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={at} {...fade} className="inline-flex">
-                <StateRow at={at} />
+              <motion.span key={at} {...slide} className="inline-flex">
+                <StateRow at={at} live />
               </motion.span>
             </AnimatePresence>
           </div>
         )}
       </div>
+      {/* how far along the example is, in ink: thirds, the same steps as the line beside it */}
+      {!still && (
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-border">
+          <span
+            data-flow-bar
+            className="block h-full origin-left bg-foreground/70 transition-transform duration-[600ms] ease-in-out motion-reduce:transition-none"
+            style={{ transform: `scaleX(${(at + 1) / FLOW_STEPS.length})` }}
+          />
+        </span>
+      )}
       {!still && (
         <button
           type="button"
           onClick={onToggle}
           aria-label={playing ? "Pause the example" : "Play the example"}
-          className="absolute right-4 bottom-4 flex size-9 cursor-pointer items-center justify-center rounded-full border text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background lg:hidden"
+          className="absolute right-4 bottom-4 flex size-9 cursor-pointer items-center justify-center rounded-full border text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         >
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>

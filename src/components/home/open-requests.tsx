@@ -52,7 +52,7 @@ export default function OpenRequests({ region }: { region: Region }) {
                 key={r._id}
                 layout={reduce ? false : "position"}
                 exit={{ opacity: 0, scale: reduce ? 1 : 0.97 }}
-                transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+                transition={{ duration: reduce ? 0 : 0.5, ease: [0.22, 0.61, 0.36, 1] }}
                 className={i === 2 ? "min-w-0 md:hidden lg:block" : "min-w-0"}
               >
                 <RequestCard request={r} region={region} index={i} headingLevel="h3" />

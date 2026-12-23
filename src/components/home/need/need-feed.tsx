@@ -47,7 +47,7 @@ export default function NeedFeed({ items, seeAllHref, loading, failed, className
     };
   }, [loading, items?.length]);
 
-  const slide = { duration: reduce ? 0 : 0.42, ease: EASE };
+  const slide = { duration: reduce ? 0 : 0.6, ease: EASE };
 
   return (
     <div className={cn("flex flex-col rounded-xl border bg-card", className)}>
