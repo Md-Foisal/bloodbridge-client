@@ -73,15 +73,15 @@ export function StoriesSection() {
 export function FaqSection() {
   return (
     <Section id="faq" labelledBy="faq-title" className="bg-card">
-      <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <SectionHeading id="faq-title" title="Questions people ask first">
-          Short answers about giving blood and about what this site shows of you. If yours is not here, write to us
-          below.
-        </SectionHeading>
-        <Reveal>
-          <Faq />
-        </Reveal>
-      </div>
+      {/* round 21: the faq lays out both columns itself, so its search can sit under the heading */}
+      <Faq
+        intro={
+          <SectionHeading id="faq-title" title="Questions people ask first">
+            Short answers about giving blood and about what this site shows of you. If yours is not here, write to us
+            below.
+          </SectionHeading>
+        }
+      />
     </Section>
   );
 }

@@ -63,7 +63,7 @@ interface Props {
   at: number;
   // every status at once, nothing moving (reduced motion)
   still: boolean;
-  // the card can play by itself on every screen, so it carries a pause / play control
+  // phones: the card plays by itself, so it carries a pause / play control (wide screens follow the scroll)
   playing: boolean;
   onToggle: () => void;
   className?: string;
@@ -134,7 +134,7 @@ export default function SampleCard({ at, still, playing, onToggle, className }: 
           type="button"
           onClick={onToggle}
           aria-label={playing ? "Pause the example" : "Play the example"}
-          className="absolute right-4 bottom-4 flex size-9 cursor-pointer items-center justify-center rounded-full border text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+          className="absolute right-4 bottom-4 flex size-9 cursor-pointer items-center justify-center rounded-full border text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background lg:hidden"
         >
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>

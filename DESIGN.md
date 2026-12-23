@@ -615,3 +615,20 @@ Nothing new moves; a few moving things became easier to see.
 - Stats band "+N" beside a number that grew: 17px instead of 14px and stays 2.4s instead of 1.2s.
 - "Just now" list: a new line slides in over 0.6s instead of 0.42s.
 - Open requests, home and requests page: a card that leaves fades over 0.5s instead of 0.35s.
+
+## FAQ round 21 (with two corrections)
+
+- **Corrections**: Stories get the ← → arrows back (wide screens: the empty corner under the path; narrower: the foot
+  of the card); an arrow stops the auto-advance like a tab. "How a request moves" is scroll only again from `lg` (no
+  play button there, hint "Scroll to follow the request"); phones keep autoplay and pause / play.
+- **Layout**: the faq lays out both columns itself. From `lg` the left column has the heading, a round "Search
+  questions" box and "Still unsure? Write to us"; phones get the search above the list and the link under it.
+- **Groups**: All | Giving blood | Your privacy & requests, as pressed pills (ink when on). The search filters live on
+  question and answer, inside the chosen group; no match shows a dashed "No match. Write to us below." box.
+- **Write to us**: scrolls to Contact and starts the message with "Question: " plus the search words, cursor at the end
+  (a `contact:prefill` window event that contact.tsx listens for).
+- **Answers**: several can be open. They open with height and fade (250ms, `.faq-content`), the + turns to × on an ink
+  disc. Where it fits an answer ends with one ink link (the quiz `#can-i-donate`, `#how-it-works`, /dashboard/my-donation-requests)
+  and every open answer has "Copy link". Each question is `#faq-<slug>`: opening one writes it to the address bar
+  without a jump, and a page opened with it opens that answer and scrolls to it.
+- Keyboard: radix accordion (Enter / Space, arrows between questions). Reduced motion: no animation.

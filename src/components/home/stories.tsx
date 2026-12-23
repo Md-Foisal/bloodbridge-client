@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +104,7 @@ export default function Stories() {
       onPointerLeave={() => setHover(false)}
       onFocus={() => setFocus(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocus(false)}
-      className="overflow-hidden rounded-xl border bg-card"
+      className="relative overflow-hidden rounded-xl border bg-card"
     >
       <div role="tablist" aria-label="Stories" onKeyDown={onTabKey} className="flex border-b px-3 sm:px-6 md:px-8">
         {stories.map((s, i) => {
@@ -200,6 +200,17 @@ export default function Stories() {
             </figure>
           );
         })}
+      </div>
+
+      {/* the arrows from before the tabs: one story back or on, and the visitor has taken over.
+          wide screens: in the empty corner under the path; narrower: a short row at the foot of the card */}
+      <div className="-mt-2 flex justify-end gap-2 px-6 pb-6 sm:px-10 lg:absolute lg:right-10 lg:bottom-10 lg:m-0 lg:p-0">
+        <Button type="button" variant="outline" size="icon" aria-label="Previous story" onClick={() => pick(index - 1)}>
+          <ArrowLeft aria-hidden />
+        </Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Next story" onClick={() => pick(index + 1)}>
+          <ArrowRight aria-hidden />
+        </Button>
       </div>
     </div>
   );

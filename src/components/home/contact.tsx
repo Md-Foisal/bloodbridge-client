@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,22 @@ export default function Contact() {
       setValues(empty);
     },
   });
+
+  // "Still unsure? Write to us" in the faq starts the message for the visitor and puts the cursor in it
+  useEffect(() => {
+    const fill = (e: Event) => {
+      const start = (e as CustomEvent<string>).detail;
+      setValues((v) => ({ ...v, message: !v.message.trim() || v.message.startsWith("Question:") ? start : v.message }));
+      setTimeout(() => {
+        const box = document.getElementById("contact-message") as HTMLTextAreaElement | null;
+        if (!box) return;
+        box.focus({ preventScroll: true });
+        box.setSelectionRange(box.value.length, box.value.length);
+      }, 60);
+    };
+    window.addEventListener("contact:prefill", fill);
+    return () => window.removeEventListener("contact:prefill", fill);
+  }, []);
 
   const set = (key: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [key]: e.target.value }));

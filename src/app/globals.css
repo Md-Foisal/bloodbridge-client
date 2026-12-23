@@ -614,3 +614,38 @@
   }
 }
 /* end round 19 · stories */
+
+/* round 21 · faq */
+/* an answer opens and closes with its height and a fade, 250ms; reduced motion: at once */
+.faq-content[data-state="open"] {
+  animation: faq-open 250ms ease-out;
+}
+.faq-content[data-state="closed"] {
+  animation: faq-close 200ms ease-in;
+}
+@keyframes faq-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes faq-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-content[data-state] {
+    animation: none;
+  }
+}
+/* end round 21 · faq */

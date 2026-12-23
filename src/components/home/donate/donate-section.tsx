@@ -30,7 +30,7 @@ export default function DonateSection({ quiz, note }: { quiz: QuizState; note: s
   const receivers = receiversOf(mine);
 
   return (
-    <Section labelledBy="quiz-title" className="bg-card">
+    <Section id="can-i-donate" labelledBy="quiz-title" className="bg-card">
       <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div>
           <SectionHeading id="quiz-title" title="Can I donate?">

@@ -46,18 +46,18 @@ function Drop() {
 }
 
 // the example card, the three steps on one line that fills red behind a travelling drop, who sees what, and the grey way out.
-// one step for everything: the scroll moves it (from lg), play moves it on a timer, a click on a step jumps to it
+// one step for everything: the scroll moves it (from lg), the timer moves it on phones, a click on a step jumps to it
 export default function RequestFlow() {
   const flow = useFlowData();
   const [viewer, setViewer] = useState<FlowViewer>(flow.defaultViewer);
   const [step, setStep] = useState(0);
-  // null until the visitor presses the button: phones play by themselves, wide screens follow the scroll
-  const [choice, setChoice] = useState<boolean | null>(null);
+  // phones play by themselves until the visitor presses pause; wide screens only follow the scroll
+  const [paused, setPaused] = useState(false);
   // the "scroll to follow" hint goes once the request has moved, and stays gone for this visit
   const [moved, setMoved] = useState(false);
   const lastScrolled = useRef(0);
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
-  const playing = choice ?? !wide;
+  const playing = !wide && !paused;
   const go = (next: number) => {
     setStep(next);
     if (next > 0) setMoved(true);
@@ -95,10 +95,10 @@ export default function RequestFlow() {
   return (
     <div ref={box} data-flow className="mt-10 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-16">
       <div className="w-full max-w-md lg:sticky lg:top-24 lg:self-start">
-        <SampleCard at={active} still={still} playing={playing} onToggle={() => setChoice(!playing)} />
+        <SampleCard at={active} still={still} playing={playing} onToggle={() => !wide && setPaused((p) => !p)} />
         {/* wide screens, once: the card answers to the scroll */}
         <AnimatePresence initial={false}>
-          {wide && !still && !moved && !playing && (
+          {wide && !still && !moved && (
             <motion.p
               key="hint"
               data-flow-hint
@@ -110,7 +110,7 @@ export default function RequestFlow() {
               <motion.span aria-hidden animate={{ y: [0, 3, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} className="inline-flex">
                 <ArrowDown className="size-4" />
               </motion.span>
-              Scroll to follow the request, or press play
+              Scroll to follow the request
             </motion.p>
           )}
         </AnimatePresence>
