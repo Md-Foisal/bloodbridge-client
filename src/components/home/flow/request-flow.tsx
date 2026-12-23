@@ -27,7 +27,8 @@ function Timing({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <p data-flow-timing className="mt-2.5 flex items-start gap-1.5 text-[0.8125rem] leading-snug font-medium tabular-nums">
-      <Clock aria-hidden className="mt-[0.1875rem] size-3 shrink-0 text-muted-foreground" />
+      {/* the clock only marks a duration; a share like "29% end canceled" stands as plain text */}
+      {/^Usually /.test(text) && <Clock aria-hidden className="mt-[0.1875rem] size-3 shrink-0 text-muted-foreground" />}
       {text}
     </p>
   );
