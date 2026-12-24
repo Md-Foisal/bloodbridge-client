@@ -8,15 +8,14 @@ export interface PublicStory {
   id: string;
   role: StoryRole;
   quote: string;
-  name: string;
-  image?: string | null;
-  bloodGroup?: string | null;
-  district?: string | null;
+  publishedAt?: string | null;
+  user: { name: string; image?: string | null; bloodGroup?: string | null; district?: string | null };
   // donor: finished donations
-  donations?: number;
+  donations?: number | null;
   // family: the request the story is about
   request?: { recipientName?: string; hospital?: string; district?: string; status?: string } | null;
-  createdAt?: string;
+  // volunteer: requests they moved along
+  requestsHandled?: number | null;
 }
 
 // what the signed-in person may write, and what they already sent
@@ -39,7 +38,8 @@ export interface MyStoryState {
 
 // a row on the admin page
 export interface AdminStory extends MyStory {
-  user: { id?: string; name: string; image?: string | null; email?: string };
+  publishedAt?: string | null;
+  user: { id?: string; name: string; image?: string | null; email?: string | null };
 }
 
 export const STORY_ROLES: StoryRole[] = ["donor", "family", "volunteer"];
@@ -60,7 +60,7 @@ const STATUS_WORD: Record<string, string> = { done: "done", inprogress: "in prog
 // the small line under the name, from live data
 export function storyDetail(s: PublicStory) {
   if (s.role === "donor") {
-    const group = s.bloodGroup ? `${s.bloodGroup.replace("-", "−")} donor` : "Donor";
+    const group = s.user.bloodGroup ? `${s.user.bloodGroup.replace("-", "−")} donor` : "Donor";
     const n = s.donations ?? 0;
     return n > 0 ? `${group}, ${n} ${n === 1 ? "donation" : "donations"}` : group;
   }
@@ -71,12 +71,14 @@ export function storyDetail(s: PublicStory) {
     const state = r.status ? `, ${STATUS_WORD[r.status] ?? r.status}` : "";
     return `Request for ${r.recipientName}${at}${state}`;
   }
-  return s.district ? `Volunteer in ${s.district}` : "Volunteer";
+  const where = s.user.district ? `Volunteer in ${s.user.district}` : "Volunteer";
+  const n = s.requestsHandled ?? 0;
+  return n > 0 ? `${where}, ${n} ${n === 1 ? "request" : "requests"} handled` : where;
 }
 
 // one tab per role in a fixed order, the newest story for each; roles with none are left out
 export function storyTabs(stories: PublicStory[]) {
-  const newest = (a: PublicStory, b: PublicStory) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
+  const newest = (a: PublicStory, b: PublicStory) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
   return STORY_ROLES.map((role) => [...stories].filter((s) => s.role === role).sort(newest)[0]).filter((s): s is PublicStory => Boolean(s));
 }
 

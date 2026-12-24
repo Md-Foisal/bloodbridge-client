@@ -177,11 +177,11 @@ export default function Stories({ items }: { items: PublicStory[] }) {
                 on ? "opacity-100" : "invisible opacity-0",
               )}
             >
-              <StoryFace name={s.name} photo={s.image} />
+              <StoryFace name={s.user.name} photo={s.user.image} />
               <div className="flex min-w-0 flex-col">
                 <blockquote className="max-w-3xl text-[1.125rem] leading-[1.55] text-pretty md:text-[1.3125rem] md:leading-[1.5]">{s.quote}</blockquote>
                 <figcaption className="mt-5">
-                  <span className="block font-semibold">{s.name}</span>
+                  <span className="block font-semibold">{s.user.name}</span>
                   <span className="block text-sm text-muted-foreground">{storyDetail(s)}</span>
                 </figcaption>
                 <div className="mt-6 lg:mt-auto lg:pt-6">
