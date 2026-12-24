@@ -35,7 +35,7 @@ export default function HelpNearby() {
           <p className="mt-1 text-[0.9375rem] text-muted-foreground">Open requests your blood group can give to, closest to you first</p>
           <ul className="mt-4 divide-y overflow-hidden rounded-xl border bg-card">
             {rows.map((r) => (
-              <li key={r._id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap sm:px-5">
+              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap sm:px-5">
                 <span
                   aria-label={`Blood group ${r.bloodGroup}`}
                   className="flex size-11 shrink-0 items-center justify-center rounded-full border text-[0.9375rem] font-semibold"
@@ -51,7 +51,7 @@ export default function HelpNearby() {
                   </span>
                 </span>
                 <Link
-                  href={`/donation-requests/${r._id}`}
+                  href={`/donation-requests/${r.id}`}
                   className="inline-flex shrink-0 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
                   aria-label={`View the request at ${r.hospitalName}`}
                 >

@@ -15,6 +15,7 @@ import type {
   Paged,
   PublicDonor,
   ForMeMeta,
+  ForMeRequest,
   ReportReason,
   WithdrawReason,
   PublicStats,
@@ -177,7 +178,7 @@ export const endpoints = {
   setRequestStatus: (id: string, status: RequestStatus, note?: string) =>
     api<One<DonationRequest>>(`/requests/${id}/status`, { method: "PATCH", body: { status, note: note || undefined }, auth: true }),
   // up to 3 open requests this donor can give to, nearest first
-  requestsForMe: () => api<{ data: DonationRequest[]; meta?: ForMeMeta }>("/requests/for-me", { auth: true }),
+  requestsForMe: () => api<{ data: ForMeRequest[]; meta?: ForMeMeta }>("/requests/for-me", { auth: true }),
   reportRequest: (id: string, reason: ReportReason, note?: string) =>
     api(`/requests/${id}/report`, { method: "POST", body: { reason, note: note || undefined }, auth: true }),
   donate: (id: string) => api<One<DonationRequest>>(`/requests/${id}/donate`, { method: "POST", auth: true }),

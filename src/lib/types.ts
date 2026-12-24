@@ -83,10 +83,26 @@ export interface RequestDonor {
 }
 
 // why "Requests you can help" is empty for this donor
-export type ForMeReason = "unavailable" | "not_eligible" | "no_group";
+export type ForMeReason = "unavailable" | "not_eligible" | "no_blood_group";
 export interface ForMeMeta {
-  reason?: ForMeReason;
-  nextEligibleAt?: string | null;
+  reason?: ForMeReason | null;
+  nextEligibleDate?: string | null;
+}
+// one row of "Requests you can help": only what the list shows
+export interface ForMeRequest {
+  id: string;
+  bloodGroup: string;
+  unitsNeeded: number;
+  confirmedCount: number;
+  bagsStillNeeded?: number;
+  hospitalName: string;
+  recipientDistrict: string;
+  recipientUpazila?: string;
+  donationDate: string;
+  donationTime: string;
+  urgency?: string;
+  status: RequestStatus;
+  near?: "district" | "division" | "other";
 }
 export type ReportReason = "money" | "fake" | "filled" | "other";
 export type WithdrawReason = "not_well" | "cant_travel" | "schedule" | "other";
