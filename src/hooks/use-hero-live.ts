@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useActivity, useBloodNeed } from "@/hooks/use-home-data";
 import { endpoints } from "@/lib/api";
+import { ownPhoto } from "@/lib/own-photo";
 
 // the small facts in the hero, all from live data:
 // "● 3 critical requests now · last donation 2h ago" and "43 donors registered" with five photos
@@ -31,7 +32,7 @@ export function useHeroLive() {
     lastDonationAgo: lastDonation ? lastDonation.ago : null,
     lastDonationAt: lastDonation?.at ?? null,
     donors: stats.data?.donors ?? null,
-    faces: (faces.data ?? []).filter((u) => /^https:\/\//.test(u)).slice(0, 5),
+    faces: (faces.data ?? []).filter((u) => /^https:\/\//.test(u) && ownPhoto(u)).slice(0, 5),
     loading: need.isPending || activity.isPending || stats.isPending,
   };
 }

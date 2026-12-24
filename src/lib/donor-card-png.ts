@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { drawSoftLand } from "@/components/profile/soft-land";
 import { initials } from "@/lib/format";
+import { ownPhoto } from "@/lib/own-photo";
 import { SITE_NAME } from "@/lib/site";
 import { drawLogoMark } from "./logo-mark";
 
@@ -186,7 +187,8 @@ export async function drawDonorCard(d: DonorCardData, side: "front" | "back" = "
     rule(396);
 
     // photo, name and place
-    const photo = d.image ? await loadImage(d.image) : null;
+    const own = ownPhoto(d.image);
+    const photo = own ? await loadImage(own) : null;
     ctx.save();
     ctx.beginPath();
     ctx.arc(84, 456, 36, 0, Math.PI * 2);

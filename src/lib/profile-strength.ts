@@ -1,3 +1,4 @@
+import { ownPhoto } from "./own-photo";
 import type { Me } from "./types";
 
 export interface StrengthStep {
@@ -16,7 +17,7 @@ export interface ProfileStrength {
 
 export function profileStrength(me: Me): ProfileStrength {
   const steps: StrengthStep[] = [
-    { id: "photo", label: "Add a profile photo", done: Boolean(me.image), href: "#profile-form" },
+    { id: "photo", label: "Add a profile photo", done: Boolean(ownPhoto(me.image)), href: "#profile-form" },
     { id: "bloodGroup", label: "Set your blood group", done: Boolean(me.bloodGroup), href: "#profile-form" },
     { id: "location", label: "Set your district and upazila", done: Boolean(me.districtId && me.upazilaId), href: "#profile-form" },
     { id: "lastDonation", label: "Add your last donation date", done: Boolean(me.lastDonatedAt), href: "#lastDonatedAt" },

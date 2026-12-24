@@ -10,6 +10,7 @@ import { LIVES_PER_DONATION } from "@/lib/badges";
 import { memberSince } from "@/lib/donor-id";
 import { initials } from "@/lib/format";
 import { openProfileEdit } from "@/lib/profile-edit";
+import { ownPhoto } from "@/lib/own-photo";
 import type { Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ interface Props {
 export default function ProfileHeader({ me, chip, onDownload, downloading, className }: Props) {
   // the photo that failed to load, so a new upload gets its own try
   const [broken, setBroken] = useState<string | null>(null);
+  const photo = ownPhoto(me.image);
   const c = useCoverImage(me);
   const count = me.donationsCount ?? 0;
   const requests = me.requestsCreated ?? 0;
@@ -87,13 +89,13 @@ export default function ProfileHeader({ me, chip, onDownload, downloading, class
           <div className="relative -mt-12 shrink-0 @3xl:-mt-16">
             <Avatar className="size-24 ring-4 ring-card after:hidden @3xl:size-32">
               {/* a plain img, not the avatar primitive, so the photo is in the server html and paints first */}
-              {me.image && me.image !== broken ? (
+              {photo && photo !== broken ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={me.image}
+                  src={photo}
                   alt={me.name}
                   fetchPriority="high"
-                  onError={() => setBroken(me.image)}
+                  onError={() => setBroken(photo)}
                   className="aspect-square size-full rounded-full object-cover"
                 />
               ) : (
