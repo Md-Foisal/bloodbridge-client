@@ -29,6 +29,8 @@ const URGENCY_HINT: Record<Urgency, string> = {
 const UNITS = [1, 2, 3, 4] as const;
 
 const today = () => new Date().toLocaleDateString("en-CA");
+// "14:05", the same shape as the time input
+const nowTime = () => new Date().toTimeString().slice(0, 5);
 
 function fromRequest(r?: DonationRequest): Values {
   return {
@@ -57,6 +59,8 @@ function validate(v: Values, isNew: boolean): Errors {
   if (!v.donationDate) e.donationDate = "Pick a date";
   else if (isNew && v.donationDate < today()) e.donationDate = "The date can't be in the past";
   if (!v.donationTime) e.donationTime = "Pick a time";
+  // today with a time that has already gone by would be off the list at once
+  else if (v.donationDate === today() && v.donationTime < nowTime()) e.donationTime = "Pick a time later than now";
   if (v.requestMessage.trim().length < 10) e.requestMessage = "Tell donors why the blood is needed (at least 10 characters)";
   return e;
 }
@@ -228,6 +232,7 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
             <Input
               id="donationTime"
               type="time"
+              min={values.donationDate === today() ? nowTime() : undefined}
               value={values.donationTime}
               onChange={(e) => set({ donationTime: e.target.value })}
               aria-invalid={Boolean(errors.donationTime) || undefined}
