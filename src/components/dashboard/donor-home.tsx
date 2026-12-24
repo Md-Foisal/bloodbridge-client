@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { endpoints, errorMessage } from "@/lib/api";
 import { ImpactRow } from "./eligibility-card";
 import HelpNearby from "./help-nearby";
+import ShareStory from "./share-story";
 import RequestTable from "./request-table";
 import { ListSkeleton } from "./skeletons";
 import Welcome from "./welcome";
@@ -72,6 +73,7 @@ export default function DonorHome() {
         </div>
       )}
       <HelpNearby />
+      <ShareStory />
     </>
   );
 }

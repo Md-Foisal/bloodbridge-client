@@ -9,6 +9,7 @@ import { formatTaka } from "@/lib/format";
 import type { DashboardStats } from "@/lib/types";
 import RegionCoverage from "./region-coverage";
 import RequestCharts from "./request-charts";
+import ShareStory from "./share-story";
 import StatCard from "./stat-card";
 import { useDashboardUser } from "./user-context";
 import VolunteerOverview from "./volunteer-overview";
@@ -72,6 +73,7 @@ export default function StaffHome() {
       ) : (
         <StaffNumbers stats={stats.data} peak={stats.peak} lowest={stats.lowest} />
       )}
+      <ShareStory />
     </>
   );
 }
