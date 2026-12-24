@@ -139,7 +139,7 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
       <div className="grid items-start gap-5 @3xl:grid-cols-12">
         <div className="grid min-w-0 gap-5 @3xl:col-span-7">
           <ProfileForm me={me} />
-          {loadingDonations ? <Skeleton className="h-64 rounded-xl" /> : <DonationTimeline donations={donations} />}
+          {loadingDonations ? <Skeleton className="h-64 rounded-xl" /> : <DonationTimeline donations={donations} donorName={me.name} />}
         </div>
         <div className="@container grid min-w-0 gap-5 @3xl:col-span-5">
           <StrengthMeter strength={profileStrength(me)} />

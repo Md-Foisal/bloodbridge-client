@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Award, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import Panel from "@/components/shared/panel";
 import StatusBadge from "@/components/shared/status-badge";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import { Button } from "@/components/ui/button";
+import { certificateData, drawCertificate, saveBlob } from "@/lib/certificate";
 import { formatDate, formatTime } from "@/lib/format";
 import type { MyDonation } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,8 +16,22 @@ import { cn } from "@/lib/utils";
 const FIRST = 4;
 
 // every donation the user gave or is about to give, newest first
-export default function DonationTimeline({ donations, className }: { donations: MyDonation[]; className?: string }) {
+export default function DonationTimeline({ donations, donorName = "", className }: { donations: MyDonation[]; donorName?: string; className?: string }) {
   const [all, setAll] = useState(false);
+  const [drawing, setDrawing] = useState<string | null>(null);
+
+  // a thank-you certificate for a finished donation, drawn in the browser
+  async function certificate(d: MyDonation) {
+    setDrawing(d.requestId);
+    try {
+      const data = certificateData(d, donorName);
+      saveBlob(await drawCertificate(data), data.fileName);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't make the certificate");
+    } finally {
+      setDrawing(null);
+    }
+  }
   const shown = all ? donations : donations.slice(0, FIRST);
   return (
     <Panel
@@ -67,6 +83,11 @@ export default function DonationTimeline({ donations, className }: { donations: 
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {d.bloodGroup.replace("-", "−")} for {d.recipientFirstName} · {[d.recipientUpazila, d.recipientDistrict].filter(Boolean).join(", ")}
                   </p>
+                  {d.status === "done" && (
+                    <Button variant="ghost" size="sm" className="mt-1.5 -ml-2.5" disabled={drawing !== null} onClick={() => certificate(d)}>
+                      {drawing === d.requestId ? <Loader2 className="animate-spin" /> : <Award />} Download certificate
+                    </Button>
+                  )}
                 </div>
               </li>
             ))}
