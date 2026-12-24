@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Ban, Check, CheckCircle2, Eye, HandHeart, MoreHorizontal, Pencil, ShieldCheck, Trash2, X, type LucideIcon } from "lucide-react";
+import { Ban, Check, CheckCircle2, Eye, EyeOff, HandHeart, MoreHorizontal, Pencil, ShieldCheck, Trash2, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,6 +27,8 @@ const icons: Record<string, LucideIcon> = {
   unblock: CheckCircle2,
   "make-volunteer": HandHeart,
   "make-admin": ShieldCheck,
+  publish: CheckCircle2,
+  hide: EyeOff,
 };
 
 function Icon({ name }: { name: string }) {

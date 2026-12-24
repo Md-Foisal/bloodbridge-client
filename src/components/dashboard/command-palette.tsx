@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ClipboardList, HandCoins, House, LayoutDashboard, ListChecks, Mail, PlusCircle, Search, SearchCheck, UserRound, Users, type LucideIcon } from "lucide-react";
+import { ClipboardList, HandCoins, House, LayoutDashboard, ListChecks, Mail, PlusCircle, Quote, Search, SearchCheck, UserRound, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -76,6 +76,13 @@ const groups: { heading: string; items: Entry[] }[] = [
         icon: Mail,
         roles: ["admin"],
         keywords: ["contact", "inbox"],
+      },
+      {
+        label: "Stories",
+        href: "/dashboard/stories",
+        icon: Quote,
+        roles: ["admin"],
+        keywords: ["publish", "review", "home page"],
       },
     ],
   },

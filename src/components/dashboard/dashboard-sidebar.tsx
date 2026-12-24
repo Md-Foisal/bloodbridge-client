@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   PlusCircle,
+  Quote,
   UserRound,
   Users,
 } from "lucide-react";
@@ -59,6 +60,7 @@ const manage: Item[] = [
   { href: "/dashboard/all-users", label: "All Users", icon: Users, roles: ["admin"] },
   { href: "/dashboard/all-blood-donation-request", label: "All Blood Requests", icon: ListChecks, roles: ["admin", "volunteer"] },
   { href: "/dashboard/messages", label: "Messages", icon: Mail, roles: ["admin"], badge: "messages" },
+  { href: "/dashboard/stories", label: "Stories", icon: Quote, roles: ["admin"] },
 ];
 
 const site: Item[] = [
