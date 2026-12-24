@@ -11,4 +11,8 @@ describe("ownPhoto", () => {
     assert.equal(ownPhoto(null), undefined);
     assert.equal(ownPhoto("not a url"), undefined);
   });
+  it("serves the site's own demo portraits from this site", () => {
+    assert.equal(ownPhoto("https://joinbloodbridge.vercel.app/demo-avatars/amina.webp"), "/demo-avatars/amina.webp");
+    assert.equal(ownPhoto("https://joinbloodbridge.vercel.app/other/x.webp"), "https://joinbloodbridge.vercel.app/other/x.webp");
+  });
 });

@@ -32,7 +32,11 @@ export function useHeroLive() {
     lastDonationAgo: lastDonation ? lastDonation.ago : null,
     lastDonationAt: lastDonation?.at ?? null,
     donors: stats.data?.donors ?? null,
-    faces: (faces.data ?? []).filter((u) => /^https:\/\//.test(u) && ownPhoto(u)).slice(0, 5),
+    faces: (faces.data ?? [])
+      .filter((u) => /^https:\/\//.test(u))
+      .map((u) => ownPhoto(u))
+      .filter((u): u is string => Boolean(u))
+      .slice(0, 5),
     loading: need.isPending || activity.isPending || stats.isPending,
   };
 }

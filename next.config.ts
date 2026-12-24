@@ -6,8 +6,16 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.ibb.co" },
-      { protocol: "https", hostname: "randomuser.me" },
     ],
+  },
+  async headers() {
+    return [
+      {
+        // demo portraits are small and rarely change: keep them a week, refresh quietly after
+        source: "/demo-avatars/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
+    ];
   },
   turbopack: {
     rules: {
