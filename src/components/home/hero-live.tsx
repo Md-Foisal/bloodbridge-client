@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimize } from "@/lib/own-photo";
 import { useState } from "react";
 import { useHydrated } from "./map/motion";
 
@@ -72,6 +73,7 @@ export function DonorFaces({ donors, faces }: DonorFacesProps) {
                   width={34}
                   height={34}
                   className="-ml-2.5 size-[2.125rem] rounded-full border-2 border-background bg-muted object-cover first:ml-0"
+                  unoptimized={!canOptimize(src)}
                   onError={() => setBroken((b) => [...b, src])}
                 />
               ))}

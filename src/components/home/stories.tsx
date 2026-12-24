@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ownPhoto } from "@/lib/own-photo";
+import { canOptimize, ownPhoto } from "@/lib/own-photo";
 import { STORY_ROLE_LABEL, storyDetail, storyInitials, storyTabs, type PublicStory, type StoryRole } from "@/lib/stories";
 import { cn } from "@/lib/utils";
 
@@ -232,6 +232,7 @@ function StoryFace({ name, photo }: { name: string; photo?: string | null }) {
   return (
     <Image
       src={src}
+      unoptimized={!canOptimize(src)}
       alt={name}
       width={112}
       height={112}
