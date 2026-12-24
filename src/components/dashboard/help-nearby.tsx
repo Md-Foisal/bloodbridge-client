@@ -32,7 +32,7 @@ export default function HelpNearby() {
         <p className="mt-1.5 text-[0.9375rem] text-muted-foreground">No open requests match your blood group right now. We&apos;ll show them here when they come in.</p>
       ) : (
         <>
-          <p className="mt-1 text-[0.9375rem] text-muted-foreground">Open requests your blood group can give to, closest to you first</p>
+          <p className="mt-1 text-[0.9375rem] text-muted-foreground">Open requests your blood group can give to. Your own district comes first.</p>
           <ul className="mt-4 divide-y overflow-hidden rounded-xl border bg-card">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap sm:px-5">
@@ -47,7 +47,7 @@ export default function HelpNearby() {
                     {r.hospitalName}, {r.recipientDistrict}
                   </span>
                   <span className="block text-sm text-muted-foreground">
-                    {formatDate(r.donationDate)}, {formatTime(r.donationTime)} · {bagsLabel(bagsLeft(r))}
+                    {formatDate(r.donationDate)}, {formatTime(r.donationTime)} · <span className="whitespace-nowrap">{bagsLabel(bagsLeft(r))}</span>
                   </span>
                 </span>
                 <Link
