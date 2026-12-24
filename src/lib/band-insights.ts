@@ -1,7 +1,7 @@
 import { BLOOD_GROUPS } from "./constants";
 import { byPressure, needLevel, shortLine } from "./need";
 
-// round 11 of the stats band: which groups are short, the next milestone, and the share card.
+// stats band insights: which groups are short, the next milestone, and the share card.
 // plain functions, no react and no browser, so they are easy to test
 
 const fmt = new Intl.NumberFormat("en");

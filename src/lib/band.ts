@@ -14,16 +14,16 @@ export interface Series {
   thisMonth: number;
   thisWeek: number;
   monthly: MonthCount[];
-  // round 10, from ?range=: the previous full month, the chosen range's points and their sum
+  // from ?range=: the previous full month, the chosen range's points and their sum
   lastMonth?: number;
   series?: { key: string; count: number }[];
   rangeCount?: number;
 }
 
 export interface StatsBand {
-  // availableByGroup: donors who could give today (round 11)
+  // availableByGroup: donors who could give today
   donors: Series & { byGroup: { bloodGroup: string; count: number }[]; availableByGroup?: { bloodGroup: string; count: number }[] };
-  // openByGroup: current open requests per group (round 11)
+  // openByGroup: current open requests per group
   requests: Series & {
     open: number;
     byStatus: { pending: number; inprogress: number; done: number; canceled: number };
@@ -120,7 +120,7 @@ export function updatedLabel(updatedAt: string | null | undefined, now: number |
   return `Updated ${Math.floor(mins / 60)}h ago`;
 }
 
-// ---------- round 10: range switch, month comparison, live change, click-through ----------
+// ---------- range switch, month comparison, live change, click-through ----------
 
 export type BandRange = "7d" | "6m" | "all";
 export const BAND_RANGES: { value: BandRange; label: string }[] = [
