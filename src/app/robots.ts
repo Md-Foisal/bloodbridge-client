@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/dashboard", "/api/", "/funding", "/complete-profile", "/donation-requests/", "/r/", "/offline"],
+      // /r/ stays crawlable so chat apps can read the share preview; the page itself is noindex
+      disallow: ["/dashboard", "/api/", "/funding", "/complete-profile", "/donation-requests/", "/offline"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
