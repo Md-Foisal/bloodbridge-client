@@ -112,7 +112,7 @@ export default function StoriesAdmin() {
                   title={<span className="truncate">{s.user.name}</span>}
                   subtitle={formatDate(s.updatedAt ?? s.createdAt)}
                   chips={<Badge variant="outline" className="font-normal">{STORY_ROLE_LABEL[s.role]}</Badge>}
-                  note={<span className="line-clamp-4 text-foreground">{s.quote}</span>}
+                  text={s.quote}
                   menu={<RowMenu label={`Actions for ${s.user.name}'s story`} actions={storyActions(s.status)} onAction={(key) => act(s, key as StoryActionKey)} />}
                 />
               ))}

@@ -25,10 +25,12 @@ interface Props {
   meta?: React.ReactNode;
   // one more line (the donor)
   note?: React.ReactNode;
+  // a longer text that wraps, up to four lines (a story)
+  text?: React.ReactNode;
 }
 
 // one table row as a card: title, blood group and menu on the first line, then the chips, then one or two quiet lines
-export default function RowCard({ title, subtitle, leading, bloodGroup, menu, chips, meta, note }: Props) {
+export default function RowCard({ title, subtitle, leading, bloodGroup, menu, chips, meta, note, text }: Props) {
   return (
     <li className="border-b p-4 last:border-b-0" data-row-card>
       <div className="flex items-start gap-3">
@@ -43,6 +45,7 @@ export default function RowCard({ title, subtitle, leading, bloodGroup, menu, ch
       <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">{chips}</div>
       {meta && <p className="mt-2.5 text-sm leading-snug text-muted-foreground tabular-nums">{meta}</p>}
       {note && <p className="mt-1 truncate text-sm text-muted-foreground">{note}</p>}
+      {text && <p className="mt-2 line-clamp-4 text-sm leading-relaxed">{text}</p>}
     </li>
   );
 }
