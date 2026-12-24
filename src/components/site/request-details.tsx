@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mail, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mail, MapPin, Phone, TriangleAlert, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
 import Countdown from "@/components/shared/countdown";
 import StatusBadge from "@/components/shared/status-badge";
 import UrgencyBadge from "@/components/shared/urgency-badge";
+import { DonorList, ThankYouButton, UnitsLine, WithdrawButton } from "@/components/site/request-donors";
 import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
+import { hasRoom, isDonorOf, mapsUrl, statusHeading, withdrawLabel } from "@/lib/request-donors";
 import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import { cn } from "@/lib/utils";
 import type { DonationRequest } from "@/lib/types";
@@ -84,7 +86,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
     onSuccess: (res) => {
       qc.setQueryData(["requests", "one", id], res.data);
       qc.invalidateQueries({ queryKey: ["requests"] });
-      toast.success("Thank you. The requester can now see you are coming");
+      toast.success("Thank you. The requester can now see you're coming");
       setOpen(false);
     },
     onError: (err) => toast.error(errorMessage(err)),
@@ -117,7 +119,12 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
 
   const r = query.data;
   const isOwner = r.requesterId === viewer.id;
-  const canDonate = r.status === "pending" && !r.datePassed && !isOwner && viewer.status === "active";
+  const amDonor = isDonorOf(r, viewer.id);
+  // pending, or in progress with bags still to fill; the first donor still makes it in progress
+  const room = hasRoom(r);
+  const canDonate = room && !isOwner && !amDonor && viewer.status === "active";
+  const showDonate = r.status === "pending" || (room && !isOwner && !amDonor);
+  const active = r.status === "pending" || r.status === "inprogress";
 
   return (
     <div className="space-y-5">
@@ -149,6 +156,15 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
           <dl className="grid gap-px border-y bg-border sm:grid-cols-2">
             <Row icon={<Building2 className="size-4" />} label="Hospital">
               {r.hospitalName}
+              <a
+                href={mapsUrl(r)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-0.5 flex w-fit items-center gap-1 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Open in Maps <ArrowUpRight className="size-3.5" aria-hidden />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
             </Row>
             <Row icon={<MapPin className="size-4" />} label="Address">
               {r.fullAddress}
@@ -177,10 +193,22 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
 
         <aside className="space-y-5">
           <section aria-labelledby="donate-title" className="rounded-xl border bg-card p-5 sm:p-6">
-            {r.status === "pending" ? (
+            {amDonor && active ? (
               <>
                 <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
-                  Can you give?
+                  You&apos;re giving blood
+                </h2>
+                <p className="mt-1.5 text-[0.9375rem] leading-normal text-muted-foreground">
+                  {r.requesterName} can see your name and email. Please be at {r.hospitalName} on {formatDate(r.donationDate)} at{" "}
+                  {formatTime(r.donationTime)}.
+                </p>
+                <UnitsLine r={r} className="mt-4" />
+                <WithdrawButton r={r} />
+              </>
+            ) : showDonate ? (
+              <>
+                <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
+                  {r.status === "inprogress" ? "One more donor needed" : "Can you give?"}
                 </h2>
                 <p className="mt-1.5 text-[0.9375rem] leading-normal text-muted-foreground">
                   {r.datePassed
@@ -193,6 +221,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
                       ? "Your account is blocked, so you can't confirm a donation right now."
                       : "Can you reach the hospital on time? Confirm and the requester will see your name and email."}
                 </p>
+                <UnitsLine r={r} className="mt-4" />
                 {isOwner && r.datePassed ? (
                   <Button asChild variant="outline" className="mt-5 w-full" size="lg">
                     <Link href={`/dashboard/donation-requests/${r._id}/edit#donationDate`}>Update date</Link>
@@ -206,12 +235,28 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
             ) : (
               <>
                 <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
-                  A donor has already responded
+                  {statusHeading(r)}
                 </h2>
-                {r.donor && (
-                  <p className="mt-1.5 text-[0.9375rem] leading-normal break-words text-muted-foreground">
-                    {r.donor.name} ({r.donor.email})
-                  </p>
+                <UnitsLine r={r} className="mt-3" />
+                <DonorList r={r} className="mt-3 text-[0.9375rem]" />
+                {r.status === "done" && r.confirmedByRequester && (
+                  <div className="mt-4 border-t pt-4">
+                    <p className="eyebrow text-[0.75rem]">Confirmed by the requester</p>
+                    {r.thankYouNote && <blockquote className="mt-2 border-l-2 pl-3 text-[0.9375rem] leading-relaxed">{r.thankYouNote}</blockquote>}
+                  </div>
+                )}
+                {isOwner && r.status === "done" && !(r.confirmedByRequester && r.thankYouNote) && <ThankYouButton r={r} />}
+                {isOwner && active && Boolean(r.withdrawals?.length) && (
+                  <div className="mt-4 border-t pt-4">
+                    <p className="eyebrow text-[0.75rem]">Stepped back</p>
+                    <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                      {r.withdrawals!.map((w) => (
+                        <li key={w.donorId + w.at}>
+                          {w.name} · {withdrawLabel(w.reason)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </>
             )}
@@ -226,11 +271,23 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
                 <dt className="sr-only">Name</dt>
                 <dd className="min-w-0 font-semibold break-words">{r.requesterName}</dd>
               </div>
-              <div className="flex items-center gap-3 py-3">
+              <div className={cn("flex items-center gap-3 py-3", r.requesterPhone && "border-b")}>
                 <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <dt className="sr-only">Email</dt>
                 <dd className="min-w-0 break-all text-muted-foreground">{r.requesterEmail}</dd>
               </div>
+              {/* only the request's own donors get the phone */}
+              {r.requesterPhone && (
+                <div className="flex items-center gap-3 py-3">
+                  <Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <dt className="sr-only">Phone</dt>
+                  <dd className="min-w-0">
+                    <a href={`tel:${r.requesterPhone.replace(/\s/g, "")}`} className="font-semibold underline-offset-4 hover:underline">
+                      {r.requesterPhone}
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </section>
         </aside>
@@ -251,6 +308,17 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
               donate.mutate();
             }}
           >
+            {Boolean(r.warnings?.length) && (
+              <div role="note" className="flex gap-3 rounded-lg border border-warn/35 bg-warn/8 p-3.5 text-[0.9375rem] leading-snug">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+                <div className="space-y-1.5">
+                  {r.warnings!.map((w) => (
+                    <p key={w.code}>{w.message}</p>
+                  ))}
+                  <p className="text-sm text-muted-foreground">You can still confirm. The blood bank checks every donor before giving.</p>
+                </div>
+              </div>
+            )}
             <div className="grid gap-0.5 border-b pb-2">
               <Label htmlFor="donorName" className={fieldLabel}>
                 Donor name
