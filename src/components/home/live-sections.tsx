@@ -11,6 +11,7 @@ import NeedNowSection from "./need/need-now";
 import QuickSearch from "./quick-search";
 import Reveal from "./reveal";
 import { SITE_NAME } from "@/lib/site";
+import { storyTabs, type PublicStory } from "@/lib/stories";
 import { Section, SectionHeading } from "./section";
 
 // this file is the only place where the home page meets the data hooks.
@@ -56,15 +57,16 @@ export function DonateQuiz() {
   return <DonateSection quiz={quiz} note={QUIZ_NOTE} />;
 }
 
-export function StoriesSection() {
+// stories people wrote and an admin published; with none, the section stays out
+export function StoriesSection({ stories }: { stories: PublicStory[] }) {
+  if (!storyTabs(stories).length) return null;
   return (
     <Section labelledBy="stories-title">
       <SectionHeading id="stories-title" title="How it plays out">
-        How a donor, a family and a volunteer use {SITE_NAME}.
+        In their own words: people who give, ask and help on {SITE_NAME}.
       </SectionHeading>
       <Reveal className="mt-10">
-        <p className="mb-4 text-sm text-muted-foreground">Sample stories. The names are placeholders.</p>
-        <Stories />
+        <Stories items={stories} />
       </Reveal>
     </Section>
   );

@@ -6,40 +6,25 @@ import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ownPhoto } from "@/lib/own-photo";
+import { STORY_ROLE_LABEL, storyDetail, storyInitials, storyTabs, type PublicStory, type StoryRole } from "@/lib/stories";
 import { cn } from "@/lib/utils";
 
-const stories = [
-  {
-    tab: "Donor",
-    name: "Mostafizur Rahman",
-    photo: "/demo-avatars/mostafizur.rahman.webp",
-    detail: "O− donor, 11 donations",
-    quote:
-      "I used to wait for a blood drive at work. Now a request shows up when someone close by needs my group, and I can be at the hospital within the hour.",
+// what each kind of story leads to in the app, and where to go next. the people and their words come from the api
+const ROLE_PART: Record<StoryRole, { path: string[]; action: { label: string; href: string } }> = {
+  donor: {
     path: ["Saw a request near me", "Confirmed I can donate", "Donated, status Done"],
     action: { label: "Become a donor", href: "/register" },
   },
-  {
-    tab: "Family",
-    name: "Ayesha Siddiqua",
-    photo: "/demo-avatars/ayesha.siddiqua.webp",
-    detail: "Her father needed two units before surgery",
-    quote:
-      "We posted the request at night and expected to spend the next day on the phone. By morning two donors had confirmed, both from our side of town.",
-    path: ["Posted a request", "Two donors confirmed", "Request done"],
+  family: {
+    path: ["Posted a request", "Donors confirmed", "Request done"],
     action: { label: "Post a request", href: "/dashboard/create-donation-request" },
   },
-  {
-    tab: "Volunteer",
-    name: "Sourav Saha",
-    photo: "/demo-avatars/sourav.saha.webp",
-    detail: "Helps requests in his area find a donor",
-    quote:
-      "My part is small. I check new requests, make sure the details are complete, and keep the status right. Then the request can move to done.",
+  volunteer: {
     path: ["Checked new requests", "Checked the details", "Updated the status"],
     action: { label: "See open requests", href: "/donation-requests" },
   },
-];
+};
 
 // how long one story stays before the next, while nobody is reading or touching it
 const DWELL_S = 8;
@@ -65,7 +50,8 @@ function useReduce() {
 
 // three stories behind named tabs. it moves on by itself, slowly; a tab, an arrow or a swipe holds it for 15s;
 // it waits while the pointer or the focus is in it and while the browser tab is hidden. never with reduced motion
-export default function Stories() {
+export default function Stories({ items }: { items: PublicStory[] }) {
+  const stories = storyTabs(items);
   const uid = useId();
   const reduce = useReduce();
   const [index, setIndex] = useState(0);
@@ -89,7 +75,9 @@ export default function Stories() {
     return () => clearTimeout(t);
   }, [held]);
 
-  const auto = !reduce && !held;
+  // one story has nothing to move on to
+  const many = stories.length > 1;
+  const auto = many && !reduce && !held;
   const running = auto && !hover && !focus && visible;
 
   function pick(i: number, moveFocus = false) {
@@ -120,7 +108,7 @@ export default function Stories() {
           const on = i === index;
           return (
             <button
-              key={s.tab}
+              key={s.role}
               ref={(el) => {
                 tabs.current[i] = el;
               }}
@@ -136,7 +124,7 @@ export default function Stories() {
                 on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {s.tab}
+              {STORY_ROLE_LABEL[s.role]}
               {/* under the open tab: a hairline that fills over the time this story stays, or a plain full line */}
               {on && (
                 <span aria-hidden className="absolute inset-x-3 -bottom-px h-0.5 overflow-hidden rounded-full bg-border sm:inset-x-4">
@@ -178,7 +166,7 @@ export default function Stories() {
           const on = i === index;
           return (
             <figure
-              key={s.tab}
+              key={s.role}
               id={`${uid}-panel-${i}`}
               role="tabpanel"
               aria-labelledby={`${uid}-tab-${i}`}
@@ -189,23 +177,23 @@ export default function Stories() {
                 on ? "opacity-100" : "invisible opacity-0",
               )}
             >
-              <StoryFace name={s.name} photo={s.photo} />
+              <StoryFace name={s.name} photo={s.image} />
               <div className="flex min-w-0 flex-col">
                 <blockquote className="max-w-3xl text-[1.125rem] leading-[1.55] text-pretty md:text-[1.3125rem] md:leading-[1.5]">{s.quote}</blockquote>
                 <figcaption className="mt-5">
                   <span className="block font-semibold">{s.name}</span>
-                  <span className="block text-sm text-muted-foreground">{s.detail}</span>
+                  <span className="block text-sm text-muted-foreground">{storyDetail(s)}</span>
                 </figcaption>
                 <div className="mt-6 lg:mt-auto lg:pt-6">
                   <Button asChild variant="outline">
-                    <Link href={s.action.href}>
-                      {s.action.label}
+                    <Link href={ROLE_PART[s.role].action.href}>
+                      {ROLE_PART[s.role].action.label}
                       <ArrowRight aria-hidden data-icon="inline-end" />
                     </Link>
                   </Button>
                 </div>
               </div>
-              <Path key={on ? `on-${index}` : "off"} steps={s.path} play={on && !reduce} />
+              <Path key={on ? `on-${index}` : "off"} steps={ROLE_PART[s.role].path} play={on && !reduce} />
             </figure>
           );
         })}
@@ -213,37 +201,37 @@ export default function Stories() {
 
       {/* the arrows from before the tabs: one story back or on, which holds it for 15s like a tab.
           wide screens: in the empty corner under the path; narrower: a short row at the foot of the card */}
-      <div className="-mt-2 flex justify-end gap-2 px-6 pb-6 sm:px-10 lg:absolute lg:right-10 lg:bottom-10 lg:m-0 lg:p-0">
-        <Button type="button" variant="outline" size="icon" aria-label="Previous story" onClick={() => pick(index - 1)}>
-          <ArrowLeft aria-hidden />
-        </Button>
-        <Button type="button" variant="outline" size="icon" aria-label="Next story" onClick={() => pick(index + 1)}>
-          <ArrowRight aria-hidden />
-        </Button>
-      </div>
+      {many && (
+        <div className="-mt-2 flex justify-end gap-2 px-6 pb-6 sm:px-10 lg:absolute lg:right-10 lg:bottom-10 lg:m-0 lg:p-0">
+          <Button type="button" variant="outline" size="icon" aria-label="Previous story" onClick={() => pick(index - 1)}>
+            <ArrowLeft aria-hidden />
+          </Button>
+          <Button type="button" variant="outline" size="icon" aria-label="Next story" onClick={() => pick(index + 1)}>
+            <ArrowRight aria-hidden />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
 // the person's photo, round; their initials only if the photo can't load
-function StoryFace({ name, photo }: { name: string; photo: string }) {
+function StoryFace({ name, photo }: { name: string; photo?: string | null }) {
   const [broken, setBroken] = useState(false);
-  if (broken) {
+  const src = ownPhoto(photo);
+  if (broken || !src) {
     return (
       <span
         aria-hidden
         className="font-heading flex size-20 items-center justify-center rounded-full border bg-muted text-2xl font-semibold text-muted-foreground md:size-28 md:text-3xl"
       >
-        {name
-          .split(" ")
-          .map((w) => w[0])
-          .join("")}
+        {storyInitials(name)}
       </span>
     );
   }
   return (
     <Image
-      src={photo}
+      src={src}
       alt={name}
       width={112}
       height={112}

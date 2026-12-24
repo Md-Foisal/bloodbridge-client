@@ -7,9 +7,13 @@ import RequestSteps from "@/components/home/request-steps";
 import StatsStrip from "@/components/home/stats-strip";
 import SiteShell from "@/components/layout/site-shell";
 import HydrateLater from "@/components/shared/hydrate-later";
+import { publicGet } from "@/lib/public-api";
+import type { PublicStory } from "@/lib/stories";
 
 // the sections alternate between the page colour and the card colour
-export default function Home() {
+export default async function Home() {
+  // published stories, read again at most once a minute
+  const stories = (await publicGet<PublicStory[]>("/stories")) ?? [];
   return (
     <SiteShell>
       <Hero region={region} />
@@ -30,7 +34,7 @@ export default function Home() {
         <DonateQuiz />
       </HydrateLater>
       <HydrateLater>
-        <StoriesSection />
+        <StoriesSection stories={stories} />
       </HydrateLater>
       <HydrateLater>
         <FaqSection />
