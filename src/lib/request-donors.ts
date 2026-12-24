@@ -19,6 +19,12 @@ export function isDonorOf(r: Pick<DonationRequest, "donors" | "donor">, userId: 
   return donorList(r).some((d) => d.id === userId);
 }
 
+// "One more donor is needed" or "2 more donors are needed"
+export function moreNeeded(r: { unitsNeeded?: number; confirmedCount?: number }) {
+  const left = Math.max(1, (r.unitsNeeded ?? 1) - (r.confirmedCount ?? 0));
+  return left === 1 ? "One more donor is needed" : `${left} more donors are needed`;
+}
+
 // open for one more donor: pending, or in progress with bags still to fill, and the date still ahead
 export function hasRoom(r: Pick<DonationRequest, "status" | "unitsNeeded" | "confirmedCount" | "datePassed" | "donors" | "donor">) {
   if (r.datePassed) return false;

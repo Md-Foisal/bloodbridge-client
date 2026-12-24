@@ -1,4 +1,5 @@
 import { formatDate } from "./format";
+import { moreNeeded } from "./request-donors";
 
 // the public part of a request: what a share card and the share text may show. never names or contacts
 export interface RequestCard {
@@ -29,7 +30,7 @@ export function shareText(c: Pick<RequestCard, "bloodGroup" | "hospitalName" | "
 // the line under the hospital on the card and the share page
 export function cardState(c: Pick<RequestCard, "status" | "datePassed" | "unitsNeeded" | "confirmedCount">) {
   if (c.status === "done") return "A donor gave blood. Thank you.";
-  if (c.status === "inprogress" && cardOpen(c)) return `${c.confirmedCount} of ${c.unitsNeeded} donors confirmed. One more is needed.`;
+  if (c.status === "inprogress" && cardOpen(c)) return `${c.confirmedCount} of ${c.unitsNeeded} donors confirmed. ${moreNeeded(c)}.`;
   if (c.status === "inprogress") return "A donor is on the way.";
   if (c.datePassed) return "The date has passed.";
   return "Still looking for a donor.";

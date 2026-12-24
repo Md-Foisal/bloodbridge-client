@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
-import { hasRoom, isDonorOf, mapsUrl, statusHeading, withdrawLabel } from "@/lib/request-donors";
+import { hasRoom, isDonorOf, mapsUrl, moreNeeded, statusHeading, withdrawLabel } from "@/lib/request-donors";
 import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import { cn } from "@/lib/utils";
 import type { DonationRequest } from "@/lib/types";
@@ -216,7 +216,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
             ) : showDonate ? (
               <>
                 <h2 id="donate-title" className="text-[1.0625rem] leading-snug font-semibold tracking-tight">
-                  {r.status === "inprogress" ? "One more donor needed" : "Can you give?"}
+                  {r.status === "inprogress" ? moreNeeded(r) : "Can you give?"}
                 </h2>
                 <p className="mt-1.5 text-[0.9375rem] leading-normal text-muted-foreground">
                   {r.datePassed

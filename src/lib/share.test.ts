@@ -12,7 +12,10 @@ describe("share", () => {
     assert.equal(cardState({ status: "pending", datePassed: true }), "The date has passed.");
     assert.equal(cardState({ status: "done" }), "A donor gave blood. Thank you.");
     assert.equal(cardState({ status: "inprogress" }), "A donor is on the way.");
-    assert.equal(cardState({ status: "inprogress", unitsNeeded: 2, confirmedCount: 1 }), "1 of 2 donors confirmed. One more is needed.");
+    assert.equal(cardState({ status: "inprogress", unitsNeeded: 2, confirmedCount: 1 }), "1 of 2 donors confirmed. One more donor is needed.");
+  });
+  it("says how many donors are still needed", () => {
+    assert.equal(cardState({ status: "inprogress", unitsNeeded: 4, confirmedCount: 2 }), "2 of 4 donors confirmed. 2 more donors are needed.");
   });
   it("stays open while bags are left", () => {
     assert.equal(cardOpen({ status: "pending" }), true);
