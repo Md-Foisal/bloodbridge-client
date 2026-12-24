@@ -65,6 +65,10 @@ export interface DonationRequest {
   // removed from the lists; only its donors can still open it
   deleted?: boolean;
   statusHistory?: { status: RequestStatus; at: string; by: string }[];
+  // when each step of the request happened; older requests may not have them
+  doneAt?: string | null;
+  thankedAt?: string | null;
+  canceledAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

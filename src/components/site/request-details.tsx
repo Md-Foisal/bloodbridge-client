@@ -11,6 +11,7 @@ import Countdown from "@/components/shared/countdown";
 import StatusBadge from "@/components/shared/status-badge";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import { DonorList, ThankYouButton, UnitsLine, WithdrawButton } from "@/components/site/request-donors";
+import { RequestProgress } from "./request-progress";
 import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -144,6 +145,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
           This request was removed from the lists. You can still see it because you were one of its donors.
         </p>
       )}
+      <RequestProgress r={r} />
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <article className="overflow-hidden rounded-xl border bg-card lg:col-span-2">
           <header className="flex items-start justify-between gap-5 p-5 sm:p-7">
