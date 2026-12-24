@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Pause, Play, UserRound } from "lucide-react";
+import Image from "next/image";
+import { Check, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FLOW_SAMPLE, FLOW_STEPS } from "./use-flow-data";
 
@@ -21,16 +22,16 @@ function Chip({ at }: { at: number }) {
   );
 }
 
-// nobody yet: a dashed ring. then a plain grey person (never a face). on Done a green tick pops on it once
+// nobody yet: a dashed ring. then the donor's face. on Done a green tick pops on it once
 function Avatar({ at, live }: { at: number; live: boolean }) {
   return (
     <span
       className={cn(
         "relative flex size-8 shrink-0 items-center justify-center rounded-full",
-        at === 0 ? "border border-dashed border-muted-foreground/60" : "bg-muted text-muted-foreground",
+        at === 0 ? "border border-dashed border-muted-foreground/60" : "bg-muted",
       )}
     >
-      {at > 0 && <UserRound className="size-4" />}
+      {at > 0 && <Image src={FLOW_SAMPLE.donorPhoto} alt="" width={32} height={32} className="size-8 rounded-full object-cover" />}
       {at === 2 && (
         <motion.span
           data-flow-tick

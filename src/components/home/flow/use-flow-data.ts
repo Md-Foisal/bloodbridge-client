@@ -24,8 +24,9 @@ export const FLOW_SAMPLE = {
   hospital: "Dhaka Medical College Hospital",
   when: "24 Dec, 10:30 AM",
   states: ["Waiting for a donor", "Donor confirmed", "Blood given"],
-  // made up like the rest of the card, and only ever shown on it
-  donor: "Nadia K.",
+  // made up like the rest of the card, and only ever shown on it. the face is one of the demo portraits
+  donor: "Nadia S.",
+  donorPhoto: "/demo-avatars/nadia.sultana.webp",
 };
 
 // dev only: lets a screenshot run feed the section without a server. set any part of what useFlow() returns,
