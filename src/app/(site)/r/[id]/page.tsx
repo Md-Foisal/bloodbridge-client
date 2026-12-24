@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { URGENCY_LABEL } from "@/lib/constants";
 import { formatDate, formatTime } from "@/lib/format";
-import { cardState, shareText } from "@/lib/share";
+import { cardOpen, cardState, shareText } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import { getCard } from "./data";
 
@@ -23,7 +23,7 @@ export default async function SharedRequestPage({ params }: Props) {
   const { id } = await params;
   const card = await getCard(id);
   if (!card) notFound();
-  const open = card.status === "pending" && !card.datePassed;
+  const open = cardOpen(card);
   return (
     <section className="wrap py-14 md:py-20">
       <div className="mx-auto max-w-xl rounded-2xl border bg-card p-6 sm:p-8">

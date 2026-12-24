@@ -12,6 +12,9 @@ export interface RequestCard {
   urgency?: "critical" | "urgent" | "normal";
   status: string;
   datePassed?: boolean;
+  // bags (donors) needed and how many have confirmed
+  unitsNeeded?: number;
+  confirmedCount?: number;
 }
 
 export const shareUrl = (siteUrl: string, id: string) => `${siteUrl.replace(/\/$/, "")}/r/${id}`;
@@ -24,9 +27,17 @@ export function shareText(c: Pick<RequestCard, "bloodGroup" | "hospitalName" | "
 }
 
 // the line under the hospital on the card and the share page
-export function cardState(c: Pick<RequestCard, "status" | "datePassed">) {
+export function cardState(c: Pick<RequestCard, "status" | "datePassed" | "unitsNeeded" | "confirmedCount">) {
   if (c.status === "done") return "A donor gave blood. Thank you.";
+  if (c.status === "inprogress" && cardOpen(c)) return `${c.confirmedCount} of ${c.unitsNeeded} donors confirmed. One more is needed.`;
   if (c.status === "inprogress") return "A donor is on the way.";
   if (c.datePassed) return "The date has passed.";
   return "Still looking for a donor.";
+}
+
+// still taking donors: pending, or in progress with bags left to fill, and the date still ahead
+export function cardOpen(c: Pick<RequestCard, "status" | "datePassed" | "unitsNeeded" | "confirmedCount">) {
+  if (c.datePassed) return false;
+  if (c.status === "pending") return true;
+  return c.status === "inprogress" && (c.confirmedCount ?? 1) < (c.unitsNeeded ?? 1);
 }
