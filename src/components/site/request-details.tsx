@@ -20,6 +20,7 @@ import { ApiError, endpoints, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
 import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import { cn } from "@/lib/utils";
+import type { DonationRequest } from "@/lib/types";
 
 interface Viewer {
   id: string;
@@ -28,16 +29,17 @@ interface Viewer {
   status: string;
 }
 
+// a dl group may hold only dt and dd, so the icon sits inside the dt and is placed in the padding
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3.5 bg-card p-5">
-      <div aria-hidden className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border text-muted-foreground">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <dt className="eyebrow text-[0.75rem]">{label}</dt>
-        <dd className="mt-1 leading-snug font-semibold break-words">{children}</dd>
-      </div>
+    <div className="relative min-w-0 bg-card p-5 pl-[4.375rem]">
+      <dt className="eyebrow text-[0.75rem]">
+        <span aria-hidden className="absolute top-5 left-5 mt-0.5 flex size-9 items-center justify-center rounded-lg border text-muted-foreground">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="mt-1 leading-snug font-semibold break-words">{children}</dd>
     </div>
   );
 }
@@ -71,10 +73,11 @@ function StatusLine({ status }: { status: string }) {
   );
 }
 
-export default function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
+export default function RequestDetails({ id, initial, viewer }: { id: string; initial?: DonationRequest; viewer: Viewer }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const query = useQuery({ queryKey: ["requests", "one", id], queryFn: async () => (await endpoints.request(id)).data });
+  // initial is the server's read of the same request; it is checked again in the browser right away
+  const query = useQuery({ queryKey: ["requests", "one", id], queryFn: async () => (await endpoints.request(id)).data, initialData: initial });
 
   const donate = useMutation({
     mutationFn: () => endpoints.donate(id),
