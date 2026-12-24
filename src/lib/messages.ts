@@ -3,6 +3,8 @@ import { SITE_NAME } from "./site";
 // contact messages from the home page, read by admins at /dashboard/messages
 
 export type MessageTopic = "donating" | "request" | "site" | "other";
+// "report" comes from the report link on a request, not from the contact form
+export type InboxTopic = MessageTopic | "report";
 export type MessageStatus = "new" | "handled";
 
 export interface ContactMessage {
@@ -10,8 +12,11 @@ export interface ContactMessage {
   name: string;
   email: string;
   message: string;
-  topic?: MessageTopic;
+  topic?: InboxTopic;
   status?: MessageStatus;
+  // set on reports
+  requestId?: string | null;
+  reason?: string | null;
   createdAt: string;
   handledAt?: string | null;
   handledBy?: string | null;
@@ -24,6 +29,9 @@ export const TOPIC_LABEL: Record<MessageTopic, string> = {
   other: "Other",
 };
 
+// the contact form's topics plus reports, for the admin inbox
+export const INBOX_TOPIC_LABEL: Record<InboxTopic, string> = { ...TOPIC_LABEL, report: "Report" };
+
 export const MESSAGE_FILTERS = [
   { value: "", label: "All" },
   { value: "new", label: "New" },
@@ -32,7 +40,7 @@ export const MESSAGE_FILTERS = [
 export type MessageFilter = (typeof MESSAGE_FILTERS)[number]["value"];
 
 // older messages were saved before topic and status existed
-export const topicOf = (m: Pick<ContactMessage, "topic">): MessageTopic => (m.topic && m.topic in TOPIC_LABEL ? m.topic : "other");
+export const topicOf = (m: Pick<ContactMessage, "topic">): InboxTopic => (m.topic && m.topic in INBOX_TOPIC_LABEL ? m.topic : "other");
 export const statusOf = (m: Pick<ContactMessage, "status">): MessageStatus => (m.status === "handled" ? "handled" : "new");
 
 // the first lines of the message for the closed row, cut at a word

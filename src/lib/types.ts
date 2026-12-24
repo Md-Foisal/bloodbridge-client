@@ -82,6 +82,13 @@ export interface RequestDonor {
   phone?: string | null;
 }
 
+// why "Requests you can help" is empty for this donor
+export type ForMeReason = "unavailable" | "not_eligible" | "no_group";
+export interface ForMeMeta {
+  reason?: ForMeReason;
+  nextEligibleAt?: string | null;
+}
+export type ReportReason = "money" | "fake" | "filled" | "other";
 export type WithdrawReason = "not_well" | "cant_travel" | "schedule" | "other";
 
 export interface DonateWarning {

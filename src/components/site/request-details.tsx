@@ -11,6 +11,7 @@ import Countdown from "@/components/shared/countdown";
 import StatusBadge from "@/components/shared/status-badge";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import { DonorList, ThankYouButton, UnitsLine, WithdrawButton } from "@/components/site/request-donors";
+import { ReportRequest } from "./report-request";
 import { RequestProgress } from "./request-progress";
 import ShareRequest from "@/components/site/share-request";
 import { Button } from "@/components/ui/button";
@@ -198,6 +199,11 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
               <p className="mt-2 max-w-prose leading-relaxed whitespace-pre-line">{r.requestMessage}</p>
             </div>
             <StatusLine status={r.status} />
+            {!isOwner && !r.deleted && (
+              <div className="border-t pt-5">
+                <ReportRequest id={r._id} />
+              </div>
+            )}
           </div>
         </article>
 

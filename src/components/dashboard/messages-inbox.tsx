@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, Mail, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronDown, ExternalLink, Mail, RotateCcw } from "lucide-react";
 import RangeSwitch from "@/components/home/stats/range-switch";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
@@ -22,7 +23,7 @@ import {
   replyHref,
   sentAt,
   statusOf,
-  TOPIC_LABEL,
+  INBOX_TOPIC_LABEL,
   topicOf,
 } from "@/lib/messages";
 import { cn } from "@/lib/utils";
@@ -113,7 +114,7 @@ function MessageRow({ m, open, onToggle }: { m: ContactMessage; open: boolean; o
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="font-normal">
-              {TOPIC_LABEL[topicOf(m)]}
+              {INBOX_TOPIC_LABEL[topicOf(m)]}
             </Badge>
             {!isNew && <span className="text-xs text-muted-foreground">Handled</span>}
             {isNew && <span className="sr-only">New</span>}
@@ -133,6 +134,13 @@ function MessageRow({ m, open, onToggle }: { m: ContactMessage; open: boolean; o
           <p className="text-[0.9375rem] leading-relaxed break-words whitespace-pre-line">{m.message}</p>
           <p className="mt-2 text-xs text-muted-foreground">Sent {sentAt(m.createdAt)}</p>
           <div className="mt-3 flex flex-wrap gap-2">
+            {m.requestId && (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/donation-requests/${m.requestId}`}>
+                  <ExternalLink aria-hidden /> View request
+                </Link>
+              </Button>
+            )}
             <Button asChild size="sm">
               <a href={replyHref(m)}>
                 <Mail aria-hidden /> Reply by email

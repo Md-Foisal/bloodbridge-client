@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { badgeText, inboxEmpty, preview, replyHref, sentAt, statusOf, topicOf } from "./messages";
+import { INBOX_TOPIC_LABEL, TOPIC_LABEL, badgeText, inboxEmpty, preview, replyHref, sentAt, statusOf, topicOf } from "./messages";
 import { SITE_NAME } from "./site";
 
 describe("messages inbox", () => {
@@ -34,5 +34,10 @@ describe("messages inbox", () => {
   it("shows the sent time in Dhaka time", () => {
     assert.equal(sentAt("2026-12-23T04:04:01.154Z"), "23 Dec 2026, 10:04 AM");
     assert.equal(sentAt("nope"), "");
+  });
+  it("tags reports in the inbox but keeps them out of the contact form", () => {
+    assert.equal(topicOf({ topic: "report" }), "report");
+    assert.equal(INBOX_TOPIC_LABEL.report, "Report");
+    assert.equal("report" in TOPIC_LABEL, false);
   });
 });
