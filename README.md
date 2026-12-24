@@ -10,52 +10,27 @@ This repo is the website (Next.js). The API is a separate Express app.
 
 ## What you can do
 
-**Without an account**
-- See every request that still needs a donor, filter by blood group and district.
-- Search donors by blood group, district and upazila, and download the list as a PDF.
-- Ask the chat assistant general questions about giving blood.
-- Register with your name, email, photo, blood group, district, upazila and a password.
+- **Anyone:** browse open requests by blood group and district, search donors by group, district and upazila (PDF download), and register.
+- **Donors:** press Donate on a request, create and manage their own requests, and edit their profile (the email never changes).
+- **Volunteers:** a dashboard with request charts, and all requests with a status change.
+- **Admins:** everything volunteers have, plus all users (block, unblock, make volunteer or admin) and full control of requests.
+- **Funding:** give through SSLCommerz and see every fund in a table.
+- **Home map:** red where a request is open, green where a donor was found in the last 48 hours.
+- **Requests:** urgency, a countdown to the donation time, a share link and a printable poster.
+- **Profile:** a donor card with a QR code and a countdown to the next eligible date.
+- **Notifications** when someone donates to your request, a request closes or your role changes.
+- **Accessible:** reduced motion is respected, and Lighthouse gives 100 for accessibility, best practices and SEO on desktop.
 
-**As a donor**
-- Open a request and press Donate. The request moves to "in progress" and the requester sees your name and email.
-- Create a request (requester name and email are filled in for you and can't be changed).
-- Your dashboard shows your 3 newest requests. Mark them done or canceled while they are in progress, edit, delete (with a confirm step) or view them.
-- My Donation Requests lists all of them with a status filter and pages.
-- Profile page: read only until you press Edit, then Save. Your email never changes.
-- Give money to the platform through SSLCommerz and see every fund in a table.
+A blocked user can still log in and look around, but can't create requests.
 
-**As a volunteer**
-- Dashboard with totals and daily, weekly and monthly request charts.
-- See all requests with a filter and change their status. Nothing else.
-
-**As an admin**
-- The same dashboard as volunteers.
-- All users: filter by status or role, search, and block, unblock, make volunteer or make admin from a 3 dot menu.
-- All requests with full control.
-
-A blocked user can still log in and look around, but can't create requests. A reload on any private page keeps you logged in.
-
-**More features**
-- A live map of Bangladesh on the home page: red where a request is open, green where a donor was found in the last 48 hours, and a short tour from the donor's district to the patient's.
-- Stats under the hero with 7 day, 6 month and all time ranges, and a "Blood needed now" card for each blood group.
-- Open requests refresh every minute, with urgency (critical, urgent, normal) and a countdown to the donation time.
-- Donor card on the profile with a QR code, downloadable as a PNG, and a countdown to the next eligible date.
-- Notifications when someone donates to your request, a request closes or your role changes.
-- Share a request by link or as a printable poster; the link opens a public card without names or contacts.
-- FAQ with search, a contact form with topics, and an admin inbox for the messages.
-- Continue with Google or Facebook, and install the site like an app with an offline page.
-- Ctrl/Cmd + K to jump to any dashboard page; tables turn into cards on phones.
-- Reduced motion is respected everywhere, and Lighthouse gives 100 for accessibility, best practices and SEO on desktop.
-
-**New this round**
-- Donate checks: the 90 day rest and blood group compatibility are checked before you can donate, with the reason shown.
-- "I can't make it": the confirmed donor can step back, and the request returns to pending.
+**Recent additions**
+- Donate warns you when your 90 day rest is not over or your blood group doesn't match, and says why.
+- A confirmed donor can withdraw with "I can't make it", and the requester is told.
+- Requests can ask for 1 to 4 units; several donors can confirm until it is filled.
 - The requester confirms the donation and can leave a short thank-you note.
-- Requests can ask for 1 to 4 units, and several donors can confirm until it is filled.
-- An optional phone number, shown only to the requester and the confirmed donor.
-- "Include compatible groups" in donor search, and real paging there.
-- A "You can donate again" email when your 90 days are over.
-- "Open in Maps" on the request details page.
+- An optional phone number, shown only to the requester and that request's confirmed donors.
+- "Include compatible groups" and real paging in donor search, and "Open in Maps" on a request.
+- A daily reminder email when a donor can give again (needs CRON_SECRET).
 
 ## Can I donate?
 

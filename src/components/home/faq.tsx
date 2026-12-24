@@ -41,7 +41,7 @@ const faqs: { id: string; group: Group; q: string; a: string; action?: Action }[
     id: "phone-number",
     group: "privacy",
     q: "Is my phone number public?",
-    a: "No. We do not ask for a phone number when you register, and the donor search shows only your photo, name, blood group and area. If you write a number into a request yourself, the people who open that request can read it.",
+    a: "No. A phone number is optional. If you add one to your profile, only the person who posted a request and that request's confirmed donors see it. The donor search shows only your photo, name, blood group and area.",
   },
   {
     id: "who-sees",

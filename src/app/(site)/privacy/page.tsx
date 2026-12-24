@@ -18,7 +18,8 @@ export default function PrivacyPage() {
         <DocList>
           <li>
             <strong className="font-semibold">Your account:</strong> name, email, profile photo, blood group, district and upazila. Your password is
-            stored as a hash, never as plain text. No phone number is asked for.
+            stored as a hash, never as plain text. A phone number is optional. If you add one, only the person who posted a request and that
+            request&apos;s confirmed donors can see it.
           </li>
           <li>
             <strong className="font-semibold">Optional profile details:</strong> a cover photo, the date of your last donation and whether you are
@@ -52,8 +53,9 @@ export default function PrivacyPage() {
             message.
           </li>
           <li>
-            <strong className="font-semibold">Logged in members:</strong> the full page of a request, including the donor&apos;s name and email once
-            someone has taken it, and the funding list with names and amounts but no emails.
+            <strong className="font-semibold">Logged in members:</strong> the full page of a request and the funding list with names and amounts but no
+            emails. Once a donor confirms, their name and email show only to the person who posted the request, the donors on it, and volunteers
+            and admins.
           </li>
           <li>
             <strong className="font-semibold">Volunteers and admins:</strong> volunteers see all requests. Admins also see the list of accounts and the

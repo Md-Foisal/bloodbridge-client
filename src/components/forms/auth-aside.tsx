@@ -15,7 +15,7 @@ export default function AuthAside({ pinned }: { pinned?: boolean }) {
       </div>
       <p className="mt-8 flex max-w-[21rem] gap-3 border-t pt-6 leading-relaxed text-muted-foreground">
         <ShieldCheck aria-hidden className="mt-1 size-5 shrink-0 text-foreground" />
-        <span>No phone number is asked for. The donor search shows only your photo, name, blood group and area.</span>
+        <span>A phone number is optional and only shown to the people on a request with you. The donor search shows only your photo, name, blood group and area.</span>
       </p>
     </aside>
   );

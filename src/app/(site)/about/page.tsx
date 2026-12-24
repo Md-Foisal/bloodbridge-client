@@ -22,7 +22,7 @@ export default function AboutPage() {
       <DocSection title="What it does">
         <p>
           When a patient needs blood, the family usually starts by calling everyone they know. {SITE_NAME} puts that search in one place. Requests and
-          donors are listed by blood group and area, so the people closest to the hospital are found first.
+          donors are listed by blood group and area, and exact blood group matches show first.
         </p>
       </DocSection>
 

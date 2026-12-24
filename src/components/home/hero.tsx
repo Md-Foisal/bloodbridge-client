@@ -26,7 +26,7 @@ export default function Hero({ region }: { region: Region }) {
               Find a blood donor <span className="hero-underline">near the patient.</span>
             </h1>
             <p className="mt-4 max-w-xl text-lg leading-[1.55] text-muted-foreground sm:mt-6">
-              Search donors by blood group and area, or post a request. The nearest matches show first.
+              Search donors by blood group and area, or post a request. Exact blood group matches show first.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
               <Button asChild size="lg">

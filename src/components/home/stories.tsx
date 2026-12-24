@@ -20,9 +20,9 @@ const stories = [
   {
     tab: "Family",
     name: "Sara Lindqvist",
-    detail: "Her father needed three units before surgery",
+    detail: "Her father needed two units before surgery",
     quote:
-      "We posted the request at night and expected to spend the next day on the phone. By morning two donors had confirmed, both from our side of town. Both live in our area.",
+      "We posted the request at night and expected to spend the next day on the phone. By morning two donors had confirmed, both from our side of town.",
     path: ["Posted a request", "Two donors confirmed", "Request done"],
     action: { label: "Post a request", href: "/dashboard/create-donation-request" },
   },
@@ -31,8 +31,8 @@ const stories = [
     name: "Imran Chowdhury",
     detail: "Helps requests in his area find a donor",
     quote:
-      "My part is small. I check new requests, call the family to confirm the details, and make sure the status is right. Then the request can move to done.",
-    path: ["Checked new requests", "Called the family", "Updated the status"],
+      "My part is small. I check new requests, make sure the details are complete, and keep the status right. Then the request can move to done.",
+    path: ["Checked new requests", "Checked the details", "Updated the status"],
     action: { label: "See open requests", href: "/donation-requests" },
   },
 ];

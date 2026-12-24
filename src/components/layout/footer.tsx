@@ -46,7 +46,7 @@ export default function Footer() {
         <div className="col-span-2 space-y-4 lg:col-span-4 xl:col-span-1">
           <Logo />
           <p className="max-w-xs text-muted-foreground">
-            Blood requests and donors listed by group and area, so the nearest match is found first.
+            Blood requests and donors listed by blood group and area. Exact group matches show first.
           </p>
           <ul className="flex gap-2">
             {socials.map(({ href, label, Icon }) => (
