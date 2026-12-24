@@ -70,7 +70,6 @@ export default function CompleteProfileForm({ initial, next }: { initial: { name
           <FieldError msg={errors.name} />
         </div>
         <div className="grid content-start gap-2">
-          <Label>Blood group</Label>
           <BloodGroupSelect value={form.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} />
           <FieldError msg={errors.bloodGroup} />
         </div>
