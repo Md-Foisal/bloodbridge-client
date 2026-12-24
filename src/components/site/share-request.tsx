@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatDate } from "@/lib/format";
+import { shareText, shareUrl } from "@/lib/share";
 import { SITE_NAME } from "@/lib/site";
 import type { DonationRequest } from "@/lib/types";
 
@@ -21,12 +21,14 @@ export default function ShareRequest({ request }: { request: DonationRequest }) 
   const [busy, setBusy] = useState(false);
   const [canShare, setCanShare] = useState(false);
 
-  const text = `${request.bloodGroup} blood needed for ${request.recipientName} at ${request.hospitalName} on ${formatDate(request.donationDate)}. Can you help?`;
+  // the public card's words: group, hospital, district and date, no names
+  const text = shareText(request);
 
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) return;
-    const link = `${window.location.origin}/donation-requests/${request._id}`;
+    // the public card page: it opens without a login and shows a preview in chat apps
+    const link = shareUrl(window.location.origin, request._id);
     setUrl(link);
     setCanShare(typeof navigator.share === "function");
     QRCode.toDataURL(link, { width: 320, margin: 1 }).then(setQr, () => setQr(""));
