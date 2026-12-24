@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mail, MapPin, Phone, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, Clock, HeartHandshake, Loader2, Mail, MapPin, Phone, TriangleAlert } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import EmptyState from "@/components/shared/empty-state";
 import ErrorState from "@/components/shared/error-state";
@@ -20,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime, initials } from "@/lib/format";
 import { hasRoom, isDonorOf, mapsUrl, moreNeeded, statusHeading, withdrawLabel } from "@/lib/request-donors";
 import { fieldLabel, readOnlyField } from "@/components/shared/field-look";
 import { cn } from "@/lib/utils";
@@ -284,7 +285,10 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
             </h2>
             <dl className="mt-2 px-5 pb-3 sm:px-6">
               <div className="flex items-center gap-3 border-b py-3">
-                <UserRound className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Avatar className="size-9 shrink-0">
+                  <AvatarImage src={r.requesterImage ?? undefined} alt="" className="object-cover" />
+                  <AvatarFallback className="text-xs">{initials(r.requesterName)}</AvatarFallback>
+                </Avatar>
                 <dt className="sr-only">Name</dt>
                 <dd className="min-w-0 font-semibold break-words">{r.requesterName}</dd>
               </div>

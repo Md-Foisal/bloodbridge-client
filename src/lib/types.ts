@@ -32,6 +32,8 @@ export interface DonationRequest {
   _id: string;
   requesterId: string;
   requesterName: string;
+  // the requester's photo, when the api sends it
+  requesterImage?: string | null;
   requesterEmail: string;
   recipientName: string;
   recipientDistrictId: string;
