@@ -26,6 +26,8 @@ const URGENCY_HINT: Record<Urgency, string> = {
   normal: " (planned)",
 };
 
+const UNITS = [1, 2, 3, 4] as const;
+
 const today = () => new Date().toLocaleDateString("en-CA");
 
 function fromRequest(r?: DonationRequest): Values {
@@ -40,6 +42,7 @@ function fromRequest(r?: DonationRequest): Values {
     donationTime: r?.donationTime ?? "",
     requestMessage: r?.requestMessage ?? "",
     urgency: r?.urgency ?? "normal",
+    unitsNeeded: r?.unitsNeeded ?? 1,
   };
 }
 
@@ -92,6 +95,8 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));
+  // can't ask for fewer donors than have already confirmed
+  const minUnits = Math.max(1, initial?.confirmedCount ?? 0);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -149,6 +154,22 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
           <div className="grid content-start gap-2">
             <BloodGroupSelect value={values.bloodGroup} onChange={(bloodGroup) => set({ bloodGroup })} disabled={disabled} />
             <Err msg={errors.bloodGroup} />
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="unitsNeeded">Donors needed</Label>
+            <Select value={String(values.unitsNeeded ?? 1)} onValueChange={(v) => set({ unitsNeeded: Number(v) })} disabled={disabled}>
+              <SelectTrigger id="unitsNeeded" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {UNITS.map((n) => (
+                  <SelectItem key={n} value={String(n)} disabled={n < minUnits}>
+                    {n === 1 ? "1 donor (one bag)" : `${n} donors (${n} bags)`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Err msg={errors.unitsNeeded} />
           </div>
         </Part>
 
