@@ -55,6 +55,11 @@ export default function HydrateLater({ children }: { children: React.ReactNode }
   useEffect(() => {
     pageUp = true;
     if (on) return;
+    // nothing from the server to keep (the content came in the browser): show it now
+    if (!ref.current?.firstChild) {
+      setOn(true);
+      return;
+    }
     let closed = false;
     let started = false;
     const go = () => {

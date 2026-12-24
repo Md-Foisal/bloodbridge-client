@@ -9,6 +9,7 @@ import AvailabilitySwitch from "@/components/dashboard/profile/availability-swit
 import EmailNearbySwitch from "@/components/dashboard/profile/email-nearby-switch";
 import ReminderActions from "@/components/dashboard/profile/reminder-actions";
 import ProfileForm from "@/components/dashboard/profile-form";
+import HydrateLater from "@/components/shared/hydrate-later";
 import ErrorState from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +108,7 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
       <ProfileHeader me={me} chip={card.chip} onDownload={download} downloading={drawing} />
 
       {/* the card, and next to it whether they can give right now */}
+      <HydrateLater>
       <section aria-label="Donor card" className="grid overflow-hidden rounded-xl border bg-card @3xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
         <div className="flex flex-col justify-center gap-4 border-b bg-muted/45 p-4 sm:p-7 @3xl:border-r @3xl:border-b-0">
           <DonorCard data={card} flipped={flipped} className="mx-auto max-w-[30rem]" />
@@ -137,18 +139,24 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
           </dl>
         </div>
       </section>
+      </HydrateLater>
 
+      {/* below the card: each column wakes when it comes near the screen, so the first load stays light */}
       <div className="grid items-start gap-5 @3xl:grid-cols-12">
+        <HydrateLater>
         <div className="grid min-w-0 gap-5 @3xl:col-span-7">
           <ProfileForm me={me} />
           {loadingDonations ? <Skeleton className="h-64 rounded-xl" /> : <DonationTimeline donations={donations} donorName={me.name} />}
         </div>
+        </HydrateLater>
+        <HydrateLater>
         <div className="@container grid min-w-0 gap-5 @3xl:col-span-5">
           <StrengthMeter strength={profileStrength(me)} />
           {me.bloodGroup && <CompatibilityGrid group={me.bloodGroup} />}
           <Badges badges={computeBadges(donations)} />
           <DistrictBand districtId={me.districtId} district={me.district} upazila={me.upazila} />
         </div>
+        </HydrateLater>
       </div>
     </div>
   );
