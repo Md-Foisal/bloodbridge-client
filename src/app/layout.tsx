@@ -27,6 +27,10 @@ export const viewport: Viewport = {
 
 const REVEAL_NOW = `try{Object.defineProperty(window,"$RT",{configurable:true,get:function(){},set:function(){}})}catch(e){}`;
 
+// before the first paint: mark <html> if this browser was signed in last time, so the header draws the
+// right placeholder while the session is checked (see the navbar)
+const SIGNED_IN_HINT = `try{if(localStorage.getItem("signed-in")==="1")document.documentElement.setAttribute("data-signed-in","")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${anek.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
@@ -34,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* react holds streamed content back until 300 ms after the loading skeleton was painted.
             the skeleton still shows while data loads; this only lets the page appear the moment it arrives */}
         <script dangerouslySetInnerHTML={{ __html: REVEAL_NOW }} />
+        <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HINT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>

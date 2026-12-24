@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { Menu } from "lucide-react";
 import NotificationBell from "@/components/shared/notification-bell";
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,30 @@ import UserMenu, { useLogout } from "./user-menu";
 
 const sheetLink = "rounded-md px-3 py-2.5 text-left text-base font-medium hover:bg-muted";
 
+// whether this browser was signed in last time ("signed-in" in localStorage, copied onto <html> as
+// data-signed-in before the first paint by the root layout). while the session is checked a visitor keeps
+// the Log in button and only a returning user sees a placeholder, so the header does not swap and jump
+const SIGNED_IN_KEY = "signed-in";
+function useRememberSignedIn(user: unknown, isPending: boolean) {
+  useEffect(() => {
+    if (isPending) return;
+    const root = document.documentElement;
+    if (user) {
+      window.localStorage.setItem(SIGNED_IN_KEY, "1");
+      root.setAttribute("data-signed-in", "");
+    } else {
+      window.localStorage.removeItem(SIGNED_IN_KEY);
+      root.removeAttribute("data-signed-in");
+    }
+  }, [user, isPending]);
+}
+
 export default function Navbar() {
   const { data: session, isPending } = useSession();
   const pathname = usePathname();
   const logout = useLogout();
   const user = session?.user;
+  useRememberSignedIn(user, isPending);
 
   // logged in users get Funding, visitors get Search Donors
   const links = user
@@ -57,7 +77,12 @@ export default function Navbar() {
         <div className="ml-auto flex items-center gap-2 md:ml-3">
           <ThemeToggle />
           {isPending ? (
-            <Skeleton className="h-9 w-20 rounded-md" />
+            <>
+              <Skeleton className="hidden h-9 w-20 rounded-md [[data-signed-in]_&]:block" />
+              <Button asChild variant="outline" className="hidden sm:inline-flex [[data-signed-in]_&]:hidden">
+                <Link href="/login">Log in</Link>
+              </Button>
+            </>
           ) : user ? (
             <>
               <NotificationBell />
