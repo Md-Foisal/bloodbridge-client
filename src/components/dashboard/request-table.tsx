@@ -23,7 +23,7 @@ import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/consta
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { requestRowCard } from "@/lib/row-cards";
+import { canDeleteRequest, canEditRequest, requestRowCard } from "@/lib/row-cards";
 import RowCard, { RowCardList } from "./row-cards";
 import RowMenu from "./row-menu";
 
@@ -79,7 +79,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                   status={r.status}
                   onStatus={(status) => setStatus.mutate({ id: r._id, status })}
                   onAction={(key) => {
-                    if (key === "done") setStatus.mutate({ id: r._id, status: "done" });
+                    if (key === "done") setStatus.mutate({ id: r._id, status: "done", thanks: mode === "owner" });
                     if (key === "cancel") setStatus.mutate({ id: r._id, status: "canceled" });
                     if (key === "delete") setToDelete(r);
                   }}
@@ -149,6 +149,11 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                         <p className="max-w-28 truncate text-sm text-muted-foreground" title={r.donor.email}>
                           {r.donor.email}
                         </p>
+                        {(r.unitsNeeded ?? 1) > 1 && (
+                          <p className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+                            {Math.min(r.confirmedCount ?? 1, r.unitsNeeded ?? 1)} of {r.unitsNeeded} donors
+                          </p>
+                        )}
                       </>
                     ) : (
                       <span className="text-muted-foreground" aria-label="No donor yet">
@@ -166,7 +171,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                             disabled={busy}
                             aria-label="Done"
                             title="Mark as done"
-                            onClick={() => setStatus.mutate({ id: r._id, status: "done" })}
+                            onClick={() => setStatus.mutate({ id: r._id, status: "done", thanks: true })}
                           >
                             <Check />
                           </Button>
@@ -193,14 +198,22 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                       )}
                       {mode !== "volunteer" && (
                         <>
-                          <IconAction label="Edit" asChild>
-                            <Link href={`/dashboard/donation-requests/${r._id}/edit`}>
-                              <Pencil />
-                            </Link>
-                          </IconAction>
-                          <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20">
-                            <Trash2 />
-                          </IconAction>
+                          {canEditRequest(r) ? (
+                            <IconAction label="Edit" asChild>
+                              <Link href={`/dashboard/donation-requests/${r._id}/edit`}>
+                                <Pencil />
+                              </Link>
+                            </IconAction>
+                          ) : (
+                            <span aria-hidden className="size-8" />
+                          )}
+                          {canDeleteRequest(r) ? (
+                            <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20">
+                              <Trash2 />
+                            </IconAction>
+                          ) : (
+                            <span aria-hidden className="size-8" />
+                          )}
                         </>
                       )}
                       <IconAction label="View details" asChild>

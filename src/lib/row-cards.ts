@@ -23,8 +23,9 @@ export function requestRowCard(r: DonationRequest, mode: RequestMode) {
   if (mode !== "owner") actions.push({ key: "status", label: "Update status" });
   actions.push({ key: "view", label: "View details", href: `/donation-requests/${r._id}` });
   if (mode !== "volunteer") {
-    actions.push({ key: "edit", label: "Edit", href: `/dashboard/donation-requests/${r._id}/edit` });
-    actions.push({ key: "delete", label: "Delete", destructive: true });
+    // a closed request can't be edited, and a finished one stays in the donor's history
+    if (canEditRequest(r)) actions.push({ key: "edit", label: "Edit", href: `/dashboard/donation-requests/${r._id}/edit` });
+    if (canDeleteRequest(r)) actions.push({ key: "delete", label: "Delete", destructive: true });
   }
   return {
     id: r._id,
@@ -37,7 +38,10 @@ export function requestRowCard(r: DonationRequest, mode: RequestMode) {
     bloodGroup: r.bloodGroup,
     // "26 Dec 2026, 6:30 PM · Kawkhali, Rangamati"
     meta: `${formatDate(r.donationDate)}, ${formatTime(r.donationTime)} · ${[r.recipientUpazila, r.recipientDistrict].filter(Boolean).join(", ")}`,
-    donor: r.donor && r.status !== "pending" ? `Donor: ${r.donor.name}` : null,
+    donor:
+      r.donor && r.status !== "pending"
+        ? `Donor: ${r.donor.name}${(r.unitsNeeded ?? 1) > 1 ? ` · ${Math.min(r.confirmedCount ?? 1, r.unitsNeeded ?? 1)} of ${r.unitsNeeded}` : ""}`
+        : null,
     actions,
   };
 }
@@ -65,3 +69,6 @@ export function userRowCard(u: Me, self: boolean) {
     actions,
   };
 }
+
+export const canEditRequest = (r: { status: string }) => r.status === "pending" || r.status === "inprogress";
+export const canDeleteRequest = (r: { status: string }) => r.status !== "done";
