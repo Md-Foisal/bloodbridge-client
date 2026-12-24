@@ -1,6 +1,7 @@
 import type { StatsBand } from "./band";
 import type { FlowStats } from "./flow";
 import type { ContactMessage, MessageStatus, MessageTopic } from "./messages";
+import type { AdminStory, MyStory, MyStoryState, StoryRole, StoryStatus } from "./stories";
 import type {
   ActivityEvent,
   VolunteerOverview,
@@ -206,6 +207,14 @@ export const endpoints = {
   dashboardStats: () => api<One<DashboardStats> | DashboardStats>("/stats/dashboard", { auth: true }),
 
   // admin
+  // stories: the signed-in person's own, and the admin's review list
+  myStory: () => api<One<MyStoryState>>("/stories/me", { auth: true }),
+  saveStory: (body: { role: StoryRole; quote: string; requestId?: string | null }) =>
+    api<One<MyStory>>("/stories", { method: "POST", body: { ...body, requestId: body.requestId || undefined }, auth: true }),
+  adminStories: (q: { status?: StoryStatus; page?: number; limit?: number }) =>
+    api<Paged<AdminStory> & { meta: { counts?: Partial<Record<StoryStatus, number>> } }>("/stories/admin", { query: q, auth: true }),
+  setStoryStatus: (id: string, status: StoryStatus) => api<One<AdminStory>>(`/stories/${id}`, { method: "PATCH", body: { status }, auth: true }),
+  deleteStory: (id: string) => api(`/stories/${id}`, { method: "DELETE", auth: true }),
   users: (q: { status?: string; role?: string; search?: string; page?: number; limit?: number }) =>
     api<Paged<Me> & { meta: { counts?: UserListCounts } }>("/admin/users", { query: q, auth: true }),
   setUserStatus: (id: string, status: UserStatus) =>
