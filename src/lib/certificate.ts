@@ -13,11 +13,17 @@ export interface CertificateData {
   number: string;
   host: string;
   fileName: string;
+  // the requester said it happened
+  confirmed: boolean;
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function certificateData(d: Pick<MyDonation, "requestId" | "bloodGroup" | "hospitalName" | "recipientUpazila" | "recipientDistrict" | "donationDate">, name: string, siteUrl = SITE_URL): CertificateData {
+export function certificateData(
+  d: Pick<MyDonation, "requestId" | "bloodGroup" | "hospitalName" | "recipientUpazila" | "recipientDistrict" | "donationDate" | "confirmedByRequester">,
+  name: string,
+  siteUrl = SITE_URL,
+): CertificateData {
   return {
     name: name.trim() || "Donor",
     group: d.bloodGroup.replace("-", "−"),
@@ -28,6 +34,7 @@ export function certificateData(d: Pick<MyDonation, "requestId" | "bloodGroup" |
     number: `BB-${d.donationDate.slice(0, 10).replaceAll("-", "")}-${d.requestId.slice(-6).toUpperCase()}`,
     host: siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
     fileName: `${slug(SITE_NAME)}-certificate-${d.donationDate.slice(0, 10)}.png`,
+    confirmed: Boolean(d.confirmedByRequester),
   };
 }
 
@@ -106,6 +113,7 @@ export async function drawCertificate(c: CertificateData): Promise<Blob> {
   drawLogoMark(ctx, sx - 34, sy - 36, 68, C.red);
 
   text(`No. ${c.number}`, 140, H - 132, font(600, 26), C.ink, "left", 1);
+  if (c.confirmed) text("Confirmed by the requester", 140, H - 96, font(400, 22), C.muted);
   text(c.host, W - 140, H - 132, font(400, 26), C.muted, "right");
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't make the certificate"))), "image/png"));

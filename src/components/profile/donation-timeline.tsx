@@ -83,6 +83,15 @@ export default function DonationTimeline({ donations, donorName = "", className 
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {d.bloodGroup.replace("-", "−")} for {d.recipientFirstName} · {[d.recipientUpazila, d.recipientDistrict].filter(Boolean).join(", ")}
                   </p>
+                  {d.thankYouNote && (
+                    <figure className="mt-2.5 max-w-prose rounded-lg bg-muted/60 px-3.5 py-2.5">
+                      <blockquote className="text-[0.9375rem] leading-relaxed">{d.thankYouNote}</blockquote>
+                      <figcaption className="mt-1 text-sm text-muted-foreground">From the requester</figcaption>
+                    </figure>
+                  )}
+                  {d.status === "done" && d.confirmedByRequester && !d.thankYouNote && (
+                    <p className="mt-1 text-sm text-muted-foreground">Confirmed by the requester</p>
+                  )}
                   {d.status === "done" && (
                     <Button variant="ghost" size="sm" className="mt-1.5 -ml-2.5" disabled={drawing !== null} onClick={() => certificate(d)}>
                       {drawing === d.requestId ? <Loader2 className="animate-spin" /> : <Award />} Download certificate
