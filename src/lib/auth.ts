@@ -3,9 +3,11 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
+import { ObjectId } from "mongodb";
 import { BLOOD_GROUPS } from "./constants";
 import { districtName, upazilaName, upazilasOf } from "./geo";
 import { db, mongoClient } from "./mongo";
+import { socialProviders } from "./social";
 import { passwordProblem } from "./validation";
 
 // skip during next build, the real check happens when the server runs
@@ -25,6 +27,13 @@ export const auth = betterAuth({
     customRules: {
       "/token": { window: 10, max: 300 },
     },
+  },
+  // google / facebook, only the ones with keys. a new social account is a donor that still has to
+  // pick its group and place at /complete-profile
+  socialProviders: socialProviders(),
+  account: {
+    // the same email on google or facebook lands on the same account
+    accountLinking: { enabled: true, trustedProviders: ["google", "facebook"] },
   },
   emailAndPassword: {
     enabled: true,
@@ -83,6 +92,26 @@ export const auth = betterAuth({
               upazila: upazilaName(u.upazilaId),
             },
           };
+        },
+      },
+      update: {
+        before: async (user) => {
+          const u = user as typeof user & { districtId?: string; upazilaId?: string };
+          // the place names follow the ids, the same as at sign up
+          const names: Record<string, string | undefined> = {};
+          if (u.districtId !== undefined) names.district = districtName(u.districtId);
+          if (u.upazilaId !== undefined) names.upazila = upazilaName(u.upazilaId);
+          return { data: { ...user, ...names } };
+        },
+      },
+    },
+    session: {
+      create: {
+        // a blocked account can't come in through google or facebook
+        before: async (session, ctx) => {
+          if (!ctx?.path?.startsWith("/callback") || !ObjectId.isValid(session.userId)) return;
+          const found = await db.collection("user").findOne({ _id: new ObjectId(session.userId) }, { projection: { status: 1 } });
+          if (found?.status === "blocked") return false;
         },
       },
     },

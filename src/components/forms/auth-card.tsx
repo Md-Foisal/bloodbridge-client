@@ -7,7 +7,7 @@ interface Props {
   title: string;
   description: string;
   children: React.ReactNode;
-  footer: { text: string; href: string; link: string };
+  footer?: { text: string; href: string; link: string };
   wide?: boolean;
 }
 
@@ -28,12 +28,14 @@ export default function AuthCard({ title, description, children, footer, wide }:
             <p className="mt-2 leading-normal text-muted-foreground">{description}</p>
           </div>
           <div className="px-6 py-7 sm:px-8">{children}</div>
-          <p className="border-t bg-muted/40 px-6 py-4 text-center text-[0.9375rem] text-muted-foreground sm:px-8">
-            {footer.text}{" "}
-            <Link href={footer.href} className="font-semibold text-foreground underline underline-offset-4 hover:text-primary">
-              {footer.link}
-            </Link>
-          </p>
+          {footer && (
+            <p className="border-t bg-muted/40 px-6 py-4 text-center text-[0.9375rem] text-muted-foreground sm:px-8">
+              {footer.text}{" "}
+              <Link href={footer.href} className="font-semibold text-foreground underline underline-offset-4 hover:text-primary">
+                {footer.link}
+              </Link>
+            </p>
+          )}
         </div>
         <AuthAside pinned={wide} />
       </div>
