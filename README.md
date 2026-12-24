@@ -83,6 +83,12 @@ A blocked user can still log in and look around, but can't create requests. A re
 - Donor search can start from your location and suggests nearby districts.
 - About, privacy, terms and eligibility pages.
 - Motion is turned off for people who ask their system for reduced motion.
+- Continue with Google or Facebook on login and register (shown only when their keys are set). The same email lands on the same account. A first social sign-in asks for the blood group, district and upazila before anything else opens. Blocked accounts can't come in this way either.
+- Install it like an app: a manifest with the logo icons, a service worker for the app shell and static files, and an offline page that offers the last public page you opened. "Install app" sits in the user menu when the browser allows it, with no popup.
+- Share a request: the link opens a public card at `/r/:id` with only the blood group, hospital, place, date and urgency (no names or contacts), and chat apps show a preview image of it.
+- A thank-you certificate to download for each finished donation in your donation history.
+- A pending request whose date has passed shows "Date passed" with an "Update date" action, and leaves the public list and the map until the date changes.
+- "Email me about nearby requests" on the profile, on by default.
 
 ## Can I donate?
 
@@ -100,7 +106,7 @@ There are three demo accounts, one each for admin, volunteer and donor. The logi
 
 ## How it works
 
-- Login is Better Auth (email and password) with the MongoDB adapter. New accounts are always active donors. The role can't be sent from the browser.
+- Login is Better Auth (email and password, plus Google and Facebook when their keys are set) with the MongoDB adapter. New accounts are always active donors. The role can't be sent from the browser.
 - For the API, the site asks Better Auth for a short JWT and sends it as a Bearer token. The server checks it against the site's public keys and reads the role from the database on every call.
 - Avatars go to ImgBB through a small route on this site, so the ImgBB key never reaches the browser.
 - District and upazila lists come from the bangladesh-geocode data and are bundled with the site.
@@ -125,4 +131,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Every variable is explained in `.env.example`. The server must be running too (see the server repo). An admin is made from the database with `npm run make-admin -- <email>` in the server repo.
+Every variable is explained in `.env.example`.
+
+### Google and Facebook login
+
+Add the keys (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`) and register these callback URLs with each provider. Without the keys the buttons stay hidden.
+
+| Provider | Callback URL (live) | Callback URL (local) |
+| --- | --- | --- |
+| Google | `https://joinbloodbridge.vercel.app/api/auth/callback/google` | `http://localhost:3000/api/auth/callback/google` |
+| Facebook | `https://joinbloodbridge.vercel.app/api/auth/callback/facebook` | `http://localhost:3000/api/auth/callback/facebook` |
+
+For Google, also add the site address under Authorized JavaScript origins. For Facebook, add it under App Domains and ask for the `email` permission. The server must be running too (see the server repo). An admin is made from the database with `npm run make-admin -- <email>` in the server repo.
