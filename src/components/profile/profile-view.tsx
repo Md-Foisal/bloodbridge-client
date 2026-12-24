@@ -56,9 +56,9 @@ function cardData(me: Me): DonorCardData {
   };
 }
 
-export default function ProfileView() {
-  const me = useMe();
-  const donations = useMyDonations();
+export default function ProfileView({ initial }: { initial?: { me: Me | null; donations: MyDonation[] | null } }) {
+  const me = useMe(true, initial?.me);
+  const donations = useMyDonations(initial?.donations);
   if (me.isPending) {
     return (
       <div className="max-w-6xl space-y-5" aria-busy="true" aria-label="Loading your profile">

@@ -3,11 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { endpoints, errorMessage } from "@/lib/api";
-import type { Me } from "@/lib/types";
+import type { Me, MyDonation } from "@/lib/types";
 
 // every donation where I am the donor, newest first
-export function useMyDonations() {
-  return useQuery({ queryKey: ["me", "donations"], queryFn: async () => (await endpoints.myDonations()).data });
+export function useMyDonations(initial?: MyDonation[] | null) {
+  return useQuery({ queryKey: ["me", "donations"], queryFn: async () => (await endpoints.myDonations()).data, initialData: initial ?? undefined });
 }
 
 // the availability switch saves on its own, outside the Edit / Save form

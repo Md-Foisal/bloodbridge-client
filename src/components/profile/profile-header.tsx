@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Camera, Download, Loader2, Pencil, Trash2 } from "lucide-react";
 import { LAND_BOX, SoftLand, homePoint, useDistrictOpen } from "./soft-land";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCoverImage } from "@/hooks/use-cover-image";
 import { LIVES_PER_DONATION } from "@/lib/badges";
@@ -52,6 +52,8 @@ interface Props {
 
 // the top of the profile, the person first: cover, photo, name, where and since when, then what they have given
 export default function ProfileHeader({ me, chip, onDownload, downloading, className }: Props) {
+  // the photo that failed to load, so a new upload gets its own try
+  const [broken, setBroken] = useState<string | null>(null);
   const c = useCoverImage(me);
   const count = me.donationsCount ?? 0;
   const requests = me.requestsCreated ?? 0;
@@ -84,8 +86,19 @@ export default function ProfileHeader({ me, chip, onDownload, downloading, class
         <div className="flex items-end justify-between gap-4">
           <div className="relative -mt-12 shrink-0 @3xl:-mt-16">
             <Avatar className="size-24 ring-4 ring-card after:hidden @3xl:size-32">
-              <AvatarImage src={me.image ?? undefined} alt={me.name} className="object-cover" />
-              <AvatarFallback className="text-[1.75rem] font-semibold @3xl:text-[2.25rem]">{initials(me.name)}</AvatarFallback>
+              {/* a plain img, not the avatar primitive, so the photo is in the server html and paints first */}
+              {me.image && me.image !== broken ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={me.image}
+                  alt={me.name}
+                  fetchPriority="high"
+                  onError={() => setBroken(me.image)}
+                  className="aspect-square size-full rounded-full object-cover"
+                />
+              ) : (
+                <AvatarFallback className="text-[1.75rem] font-semibold @3xl:text-[2.25rem]">{initials(me.name)}</AvatarFallback>
+              )}
             </Avatar>
             {me.bloodGroup && (
               <span
