@@ -110,9 +110,11 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
               return (
                 <TableRow key={r._id}>
                   <TableCell>
-                    <p className="max-w-28 truncate font-semibold">{r.recipientName}</p>
+                    <p className="max-w-24 truncate font-semibold" title={r.recipientName}>
+                      {r.recipientName}
+                    </p>
                     {showRequester && (
-                      <p className="max-w-28 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
+                      <p className="max-w-24 truncate text-sm text-muted-foreground" title={`${r.requesterName} (${r.requesterEmail})`}>
                         by {r.requesterName}
                       </p>
                     )}
@@ -146,8 +148,10 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                   <TableCell>
                     {r.donor && r.status !== "pending" ? (
                       <>
-                        <p className="max-w-28 truncate">{r.donor.name}</p>
-                        <p className="max-w-28 truncate text-sm text-muted-foreground" title={r.donor.email}>
+                        <p className="max-w-24 truncate" title={r.donor.name}>
+                          {r.donor.name}
+                        </p>
+                        <p className="max-w-24 truncate text-sm text-muted-foreground" title={r.donor.email}>
                           {r.donor.email}
                         </p>
                         {(r.unitsNeeded ?? 1) > 1 && (
@@ -163,7 +167,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                     )}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex items-center justify-end gap-0.5">
                       {mode === "owner" && r.status === "inprogress" && (
                         <>
                           <Button
