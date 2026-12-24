@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, ChevronDown, Eye, ListChecks, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, CopyPlus, Eye, ListChecks, Pencil, Trash2, X } from "lucide-react";
 import ConfirmDialog from "@/components/shared/confirm-dialog";
 import UrgencyBadge from "@/components/shared/urgency-badge";
 import StatusBadge, { BloodBadge, DatePassed } from "@/components/shared/status-badge";
@@ -23,6 +23,7 @@ import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/consta
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { postAgainHref } from "@/lib/post-again";
 import { requestRowCard } from "@/lib/row-cards";
 import RowCard, { RowCardList } from "./row-cards";
 import RowMenu from "./row-menu";
@@ -213,6 +214,13 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                           <Eye />
                         </Link>
                       </IconAction>
+                      {mode === "owner" && (
+                        <IconAction label="Post again" asChild>
+                          <Link href={postAgainHref(r._id)}>
+                            <CopyPlus />
+                          </Link>
+                        </IconAction>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

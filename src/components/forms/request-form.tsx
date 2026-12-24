@@ -93,6 +93,8 @@ function Part({ id, title, text, children }: { id: string; title: string; text: 
 interface Props {
   requester: { name: string; email: string };
   initial?: DonationRequest;
+  // a new request filled from an old one ("Post again"); still created as new
+  prefill?: DonationRequest;
   submitLabel: string;
   disabled?: boolean;
   // throw to keep the form open, the error message and field errors are shown here
@@ -100,8 +102,8 @@ interface Props {
 }
 
 // used by both create and edit, requester name and email are read only
-export default function RequestForm({ requester, initial, submitLabel, disabled, onSubmit }: Props) {
-  const [values, setValues] = useState<Values>(() => fromRequest(initial));
+export default function RequestForm({ requester, initial, prefill, submitLabel, disabled, onSubmit }: Props) {
+  const [values, setValues] = useState<Values>(() => fromRequest(initial ?? prefill));
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<Values>) => setValues((v) => ({ ...v, ...patch }));

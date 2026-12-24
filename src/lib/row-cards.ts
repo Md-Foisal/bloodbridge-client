@@ -1,11 +1,12 @@
 import { formatDate, formatTime } from "./format";
+import { postAgainHref } from "./post-again";
 import type { DonationRequest, Me } from "./types";
 
 // what each dashboard table row shows as a card on a phone, and the actions in its "⋯" menu.
 // the table keeps its own handlers and runs them by key
 
 export type RequestMode = "owner" | "admin" | "volunteer";
-export type RequestActionKey = "done" | "cancel" | "status" | "edit" | "delete" | "view";
+export type RequestActionKey = "done" | "cancel" | "status" | "edit" | "delete" | "view" | "again";
 export interface RowAction<K extends string> {
   key: K;
   label: string;
@@ -26,6 +27,8 @@ export function requestRowCard(r: DonationRequest, mode: RequestMode) {
     actions.push({ key: "edit", label: "Edit", href: `/dashboard/donation-requests/${r._id}/edit` });
     actions.push({ key: "delete", label: "Delete", destructive: true });
   }
+  // a fresh request with the same details, for the person who posted this one
+  if (mode === "owner") actions.push({ key: "again", label: "Post again", href: postAgainHref(r._id) });
   return {
     id: r._id,
     title: r.recipientName,

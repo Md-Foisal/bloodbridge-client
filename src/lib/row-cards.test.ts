@@ -13,8 +13,9 @@ const keys = (a: { key: string }[]) => a.map((x) => x.key);
 
 describe("request row card", () => {
   it("gives the owner done and cancel only while in progress", () => {
-    assert.deepEqual(keys(requestRowCard(req(), "owner").actions), ["view", "edit", "delete"]);
-    assert.deepEqual(keys(requestRowCard(req({ status: "inprogress" }), "owner").actions), ["done", "cancel", "view", "edit", "delete"]);
+    assert.deepEqual(keys(requestRowCard(req(), "owner").actions), ["view", "edit", "delete", "again"]);
+    assert.deepEqual(keys(requestRowCard(req({ status: "inprogress" }), "owner").actions), ["done", "cancel", "view", "edit", "delete", "again"]);
+    assert.deepEqual(keys(requestRowCard(req({ status: "done" }), "owner").actions), ["view", "edit", "delete", "again"]);
   });
   it("lets a volunteer change the status and view, nothing else", () => {
     assert.deepEqual(keys(requestRowCard(req(), "volunteer").actions), ["status", "view"]);
