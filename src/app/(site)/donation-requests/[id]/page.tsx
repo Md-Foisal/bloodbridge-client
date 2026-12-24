@@ -16,7 +16,7 @@ export default async function RequestDetailsPage({ params }: PageProps<"/donatio
   ]);
   return (
     <div className="wrap py-10 md:py-14">
-      <RequestDetails id={id} initial={initial ?? undefined} viewer={{ id: user.id, name: user.name, email: user.email, status: user.status ?? "active" }} />
+      <RequestDetails id={id} initial={initial ?? undefined} viewer={{ id: user.id, name: user.name, email: user.email, status: user.status ?? "active", role: user.role }} />
     </div>
   );
 }

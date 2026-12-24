@@ -29,6 +29,7 @@ interface Viewer {
   name: string;
   email: string;
   status: string;
+  role?: string;
 }
 
 // a dl group may hold only dt and dd, so the icon sits inside the dt and is placed in the padding
@@ -125,6 +126,8 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
   const canDonate = room && !isOwner && !amDonor && viewer.status === "active";
   const showDonate = r.status === "pending" || (room && !isOwner && !amDonor);
   const active = r.status === "pending" || r.status === "inprogress";
+  // admins and volunteers see who has confirmed on a request that still needs donors
+  const isStaff = viewer.role === "admin" || viewer.role === "volunteer";
 
   return (
     <div className="space-y-5">
@@ -222,6 +225,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
                       : "Can you reach the hospital on time? Confirm and the requester will see your name and email."}
                 </p>
                 <UnitsLine r={r} className="mt-4" />
+                {isStaff && <DonorList r={r} className="mt-3 text-[0.9375rem]" />}
                 {isOwner && r.datePassed ? (
                   <Button asChild variant="outline" className="mt-5 w-full" size="lg">
                     <Link href={`/dashboard/donation-requests/${r._id}/edit#donationDate`}>Update date</Link>
