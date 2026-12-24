@@ -48,7 +48,7 @@ function fromRequest(r?: DonationRequest): Values {
   };
 }
 
-function validate(v: Values, isNew: boolean): Errors {
+function validate(v: Values, isNew: boolean, before?: Pick<Values, "donationDate" | "donationTime">): Errors {
   const e: Errors = {};
   if (v.recipientName.trim().length < 2) e.recipientName = "Enter the recipient's name";
   if (!v.recipientDistrictId) e.recipientDistrictId = "Pick a district";
@@ -60,7 +60,13 @@ function validate(v: Values, isNew: boolean): Errors {
   else if (isNew && v.donationDate < today()) e.donationDate = "The date can't be in the past";
   if (!v.donationTime) e.donationTime = "Pick a time";
   // today with a time that has already gone by would be off the list at once
-  else if (v.donationDate === today() && v.donationTime < nowTime()) e.donationTime = "Pick a time later than now";
+  // (an edit is only checked when the date or time changes, like the api)
+  else if (
+    v.donationDate === today() &&
+    v.donationTime < nowTime() &&
+    (isNew || v.donationDate !== before?.donationDate || v.donationTime !== before?.donationTime)
+  )
+    e.donationTime = "Pick a time later than now";
   if (v.requestMessage.trim().length < 10) e.requestMessage = "Tell donors why the blood is needed (at least 10 characters)";
   return e;
 }
@@ -104,7 +110,7 @@ export default function RequestForm({ requester, initial, submitLabel, disabled,
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const found = validate(values, !initial);
+    const found = validate(values, !initial, initial);
     setErrors(found);
     // field errors show under each field, no toast on top
     if (Object.keys(found).length) return;
