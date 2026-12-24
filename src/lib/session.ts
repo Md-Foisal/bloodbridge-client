@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Role } from "./constants";
 import { auth } from "./auth";
 import { connectMongo } from "./mongo";
+import { COMPLETE_PROFILE, isProfileComplete } from "./profile-complete";
 
 // reads the session on the server, straight from the db so a role change by the admin shows at once
 export async function getServerSession() {
@@ -22,7 +23,10 @@ export async function getServerSession() {
 export async function requireUser(next = "/dashboard") {
   const session = await getServerSession();
   if (!session) redirect(`/login?redirect=${encodeURIComponent(next)}`);
-  return session.user as typeof session.user & { role: Role; status: "active" | "blocked" };
+  const user = session.user as typeof session.user & { role: Role; status: "active" | "blocked"; bloodGroup?: string; districtId?: string; upazilaId?: string };
+  // a google or facebook account picks its group and place first
+  if (!isProfileComplete(user)) redirect(`${COMPLETE_PROFILE}?next=${encodeURIComponent(next)}`);
+  return user;
 }
 
 export async function requireRole(roles: Role[], next = "/dashboard") {
