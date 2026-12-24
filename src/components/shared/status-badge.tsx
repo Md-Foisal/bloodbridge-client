@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { STATUS_LABEL, type RequestStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,23 @@ export function BloodBadge({ group, variant = "solid", className }: { group: str
       )}
     >
       {group.replace("-", "−")}
+    </span>
+  );
+}
+
+// a pending request whose day has gone by: it is off the public list and the map until the date changes
+export function DatePassed({ id, canUpdate, className }: { id: string; canUpdate?: boolean; className?: string }) {
+  return (
+    <span className={cn("inline-flex flex-wrap items-center gap-x-2 gap-y-1", className)}>
+      <Badge variant="secondary" className="h-5 gap-1.5 border-0 bg-muted px-2 text-[0.6875rem] text-muted-foreground">
+        <span aria-hidden className="size-1.5 rounded-full bg-current" />
+        Date passed
+      </Badge>
+      {canUpdate && (
+        <Link href={`/dashboard/donation-requests/${id}/edit#donationDate`} className="text-sm font-semibold underline underline-offset-4 hover:text-primary">
+          Update date
+        </Link>
+      )}
     </span>
   );
 }

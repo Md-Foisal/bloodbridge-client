@@ -21,6 +21,9 @@ export interface Me {
   requestsCreated?: number;
   memberSince?: string | null;
   coverImage?: string | null;
+  // emails about new requests nearby; missing means on
+  emailNearby?: boolean;
+  profileComplete?: boolean;
 }
 
 export interface DonationRequest {
@@ -41,6 +44,8 @@ export interface DonationRequest {
   requestMessage: string;
   urgency?: Urgency;
   status: RequestStatus;
+  // pending and the donation day has gone by (set by the api)
+  datePassed?: boolean;
   donor?: { id: string; name: string; email: string } | null;
   statusHistory?: { status: RequestStatus; at: string; by: string }[];
   createdAt: string;

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Eye, ListChecks, Pencil, Trash2, X } from "lucide-react";
 import ConfirmDialog from "@/components/shared/confirm-dialog";
 import UrgencyBadge from "@/components/shared/urgency-badge";
-import StatusBadge, { BloodBadge } from "@/components/shared/status-badge";
+import StatusBadge, { BloodBadge, DatePassed } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -66,7 +66,7 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
               chips={
                 <>
                   <StatusBadge status={c.status} />
-                  {c.urgency && <UrgencyBadge urgency={c.urgency} hideNormal />}
+                  {r.datePassed ? <DatePassed id={r._id} canUpdate={mode !== "volunteer"} /> : c.urgency && <UrgencyBadge urgency={c.urgency} hideNormal />}
                 </>
               }
               meta={c.meta}
@@ -135,7 +135,11 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                     <div className="flex flex-col items-start gap-1">
                       <StatusBadge status={r.status} />
                       {/* how soon it is needed only matters while the request is open */}
-                      {open && <UrgencyBadge urgency={r.urgency} hideNormal className="h-5 px-2 text-[0.6875rem]" />}
+                      {r.datePassed ? (
+                        <DatePassed id={r._id} canUpdate={mode !== "volunteer"} />
+                      ) : (
+                        open && <UrgencyBadge urgency={r.urgency} hideNormal className="h-5 px-2 text-[0.6875rem]" />
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>

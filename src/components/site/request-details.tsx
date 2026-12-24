@@ -117,7 +117,7 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
 
   const r = query.data;
   const isOwner = r.requesterId === viewer.id;
-  const canDonate = r.status === "pending" && !isOwner && viewer.status === "active";
+  const canDonate = r.status === "pending" && !r.datePassed && !isOwner && viewer.status === "active";
 
   return (
     <div className="space-y-5">
@@ -183,15 +183,25 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
                   Can you give?
                 </h2>
                 <p className="mt-1.5 text-[0.9375rem] leading-normal text-muted-foreground">
-                  {isOwner
+                  {r.datePassed
+                    ? isOwner
+                      ? "The donation date has passed, so this request is off the public list. Update the date to show it again."
+                      : "The donation date for this request has passed."
+                    : isOwner
                     ? "This is your own request. It stays here until a donor confirms."
                     : viewer.status !== "active"
                       ? "Your account is blocked, so you can't confirm a donation right now."
                       : "Can you reach the hospital on time? Confirm and the requester will see your name and email."}
                 </p>
-                <Button className="mt-5 w-full" size="lg" disabled={!canDonate} onClick={() => setOpen(true)}>
-                  <HeartHandshake /> Donate
-                </Button>
+                {isOwner && r.datePassed ? (
+                  <Button asChild variant="outline" className="mt-5 w-full" size="lg">
+                    <Link href={`/dashboard/donation-requests/${r._id}/edit#donationDate`}>Update date</Link>
+                  </Button>
+                ) : (
+                  <Button className="mt-5 w-full" size="lg" disabled={!canDonate} onClick={() => setOpen(true)}>
+                    <HeartHandshake /> Donate
+                  </Button>
+                )}
               </>
             ) : (
               <>
