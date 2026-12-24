@@ -23,7 +23,7 @@ function Row({ label, on }: { label: string; on: BloodGroup[] }) {
                 yes ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground",
               )}
             >
-              <span className={yes ? undefined : "opacity-70"}>{g.replace("-", "−")}</span>
+              <span className={yes ? undefined : "opacity-80"}>{g.replace("-", "−")}</span>
               <span className="sr-only">{yes ? ", yes" : ", no"}</span>
             </li>
           );
