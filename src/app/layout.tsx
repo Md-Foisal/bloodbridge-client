@@ -25,9 +25,16 @@ export const viewport: Viewport = {
   ],
 };
 
+const REVEAL_NOW = `try{Object.defineProperty(window,"$RT",{configurable:true,get:function(){},set:function(){}})}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${anek.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* react holds streamed content back until 300 ms after the loading skeleton was painted.
+            the skeleton still shows while data loads; this only lets the page appear the moment it arrives */}
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_NOW }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <Providers>{children}</Providers>
