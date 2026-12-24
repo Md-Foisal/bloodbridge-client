@@ -9,13 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clearToken } from "@/lib/api";
 import { signIn } from "@/lib/auth-client";
+import { safeRedirect } from "@/lib/safe-redirect";
 import { isEmail } from "@/lib/validation";
 import PasswordInput from "./password-input";
-
-// only follow redirects inside our own site
-export function safeRedirect(value: string | null, fallback = "/dashboard") {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
-}
 
 export default function LoginForm() {
   const router = useRouter();
