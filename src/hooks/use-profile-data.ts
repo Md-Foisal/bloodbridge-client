@@ -31,3 +31,25 @@ export function useSetAvailable() {
     },
   });
 }
+
+// "Email me about nearby requests", saved at once like the availability switch
+export function useSetEmailNearby() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (emailNearby: boolean) => endpoints.updateMe({ emailNearby }),
+    onMutate: async (emailNearby) => {
+      await qc.cancelQueries({ queryKey: ["me"], exact: true });
+      const before = qc.getQueryData<Me>(["me"]);
+      if (before) qc.setQueryData<Me>(["me"], { ...before, emailNearby });
+      return { before };
+    },
+    onError: (err, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(["me"], ctx.before);
+      toast.error(errorMessage(err));
+    },
+    onSuccess: (res, emailNearby) => {
+      qc.setQueryData(["me"], res.data);
+      toast.success(emailNearby ? "We'll email you when someone near you needs your group" : "No more emails about nearby requests");
+    },
+  });
+}

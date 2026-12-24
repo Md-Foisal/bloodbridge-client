@@ -157,7 +157,7 @@ export const endpoints = {
 
   // logged in
   me: () => api<One<Me>>("/users/me", { auth: true }),
-  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId" | "lastDonatedAt" | "available" | "coverImage">>) =>
+  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId" | "lastDonatedAt" | "available" | "coverImage" | "emailNearby">>) =>
     api<One<Me>>("/users/me", { method: "PATCH", body, auth: true }),
 
   myDonations: () => api<{ data: MyDonation[] }>("/users/me/donations", { auth: true }),

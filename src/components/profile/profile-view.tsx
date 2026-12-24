@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { EligibilityCard } from "@/components/dashboard/eligibility-card";
 import AvailabilitySwitch from "@/components/dashboard/profile/availability-switch";
+import EmailNearbySwitch from "@/components/dashboard/profile/email-nearby-switch";
 import ReminderActions from "@/components/dashboard/profile/reminder-actions";
 import ProfileForm from "@/components/dashboard/profile-form";
 import ErrorState from "@/components/shared/error-state";
@@ -123,6 +124,7 @@ function Profile({ me, donations, loadingDonations }: { me: Me; donations: MyDon
             <ReminderActions me={me} className="mt-3" />
           </EligibilityCard>
           <AvailabilitySwitch me={me} className="scroll-mt-24 items-center border-t p-5 sm:px-7" />
+          <EmailNearbySwitch me={me} className="scroll-mt-24 items-center border-t p-5 sm:px-7" />
           <dl className="mt-auto grid grid-cols-2 border-t">
             <div className="p-5 sm:px-7">
               <dt className="eyebrow text-[0.75rem]">Last donation</dt>
