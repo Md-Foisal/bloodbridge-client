@@ -10,10 +10,13 @@ import { toast } from "sonner";
 import BloodGroupSelect from "@/components/forms/blood-group-select";
 import LocationSelect from "@/components/forms/location-select";
 import { region } from "@/components/home/map/current";
+import PaginationBar from "@/components/shared/pagination-bar";
 import { BloodBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { endpoints, errorMessage } from "@/lib/api";
 import { BLOOD_GROUPS, NEED_BLOOD_HREF } from "@/lib/constants";
 import { formatDate, initials } from "@/lib/format";
@@ -47,6 +50,10 @@ function SearchFromUrl() {
 }
 
 type Query = { bloodGroup: string; districtId: string; upazilaId: string };
+// what was searched: the filters, plus the compatible groups switch and the page
+type Searched = Query & { includeCompatible: boolean; page: number };
+
+const PAGE = 12;
 
 function SearchForm({ initial }: { initial: Query }) {
   const hasInitial = Boolean(initial.bloodGroup || initial.districtId);
@@ -55,14 +62,17 @@ function SearchForm({ initial }: { initial: Query }) {
     districtId: initial.districtId,
     upazilaId: initial.upazilaId,
   });
-  const [searched, setSearched] = useState<Query | null>(hasInitial ? initial : null);
+  const [compatible, setCompatible] = useState(false);
+  const [searched, setSearched] = useState<Searched | null>(hasInitial ? { ...initial, includeCompatible: false, page: 1 } : null);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   const search = useMutation({
-    mutationFn: (q: { bloodGroup: string; districtId: string; upazilaId: string }) => endpoints.searchDonors(q),
+    mutationFn: (q: Searched) => endpoints.searchDonors({ ...q, limit: PAGE }),
     onError: (err) => toast.error(errorMessage(err)),
   });
   const donors: PublicDonor[] = search.data?.data ?? [];
+  const total = search.data?.meta?.total ?? donors.length;
+  const resultsTop = useRef<HTMLElement>(null);
 
   // run the search once when the page was opened with filters in the link
   const ran = useRef(false);
@@ -70,12 +80,27 @@ function SearchForm({ initial }: { initial: Query }) {
   useEffect(() => {
     if (ran.current || !hasInitial) return;
     ran.current = true;
-    mutate(initial);
+    mutate({ ...initial, includeCompatible: false, page: 1 });
   }, [hasInitial, initial, mutate]);
 
-  function run(q: Query) {
-    setSearched(q);
-    search.mutate(q);
+  // a new search starts on page 1
+  function run(q: Query, includeCompatible = compatible) {
+    const next = { ...q, includeCompatible, page: 1 };
+    setSearched(next);
+    search.mutate(next);
+  }
+
+  function goPage(page: number) {
+    if (!searched) return;
+    const next = { ...searched, page };
+    setSearched(next);
+    search.mutate(next, { onSuccess: () => resultsTop.current?.scrollIntoView({ block: "start" }) });
+  }
+
+  function toggleCompatible(on: boolean) {
+    setCompatible(on);
+    // with a group already searched, the results follow the switch at once
+    if (searched?.bloodGroup) run(searched, on);
   }
 
   function submit(e: React.FormEvent) {
@@ -118,7 +143,14 @@ function SearchForm({ initial }: { initial: Query }) {
     if (!searched) return;
     setPdfBusy(true);
     try {
-      await downloadDonorsPdf(donors, {
+      // the pdf lists every donor found, not only this page
+      const all: PublicDonor[] = [];
+      for (let page = 1; page <= 20; page++) {
+        const res = await endpoints.searchDonors({ ...searched, page, limit: 50 });
+        all.push(...res.data);
+        if (page >= (res.meta?.pages ?? 1)) break;
+      }
+      await downloadDonorsPdf(all, {
         bloodGroup: searched.bloodGroup,
         district: districtName(searched.districtId),
         upazila: upazilaName(searched.upazilaId),
@@ -153,6 +185,13 @@ function SearchForm({ initial }: { initial: Query }) {
               {search.isPending ? <Loader2 className="animate-spin" /> : <Search />} Search
             </Button>
           </form>
+          <div className="mt-5 flex items-start justify-between gap-4 border-b pb-5">
+            <div className="min-w-0">
+              <Label htmlFor="compatible-switch">Include compatible groups</Label>
+              <p className="mt-1 text-sm text-muted-foreground">Also show donors whose group can give to the one you picked. Exact matches come first.</p>
+            </div>
+            <Switch id="compatible-switch" checked={compatible} onCheckedChange={toggleCompatible} />
+          </div>
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
             <Button type="button" variant="outline" size="sm" className="h-9 self-start" onClick={location.locate} disabled={location.busy}>
               {location.busy ? <Loader2 className="animate-spin" /> : <LocateFixed />} Use my location
@@ -166,10 +205,10 @@ function SearchForm({ initial }: { initial: Query }) {
 
       {/* nothing shows until the first search, as the doc asks */}
       {searched && !search.isPending && search.isSuccess && (
-        <section aria-labelledby="results-title" className="space-y-5">
+        <section ref={resultsTop} aria-labelledby="results-title" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 id="results-title" className="heading-card flex items-center gap-2.5">
-              <Users className="size-5 text-muted-foreground" aria-hidden /> {donors.length} {donors.length === 1 ? "donor" : "donors"} found
+              <Users className="size-5 text-muted-foreground" aria-hidden /> {total} {total === 1 ? "donor" : "donors"} found
             </h2>
             {donors.length > 0 && (
               <Button variant="outline" onClick={pdf} disabled={pdfBusy}>
@@ -240,12 +279,16 @@ function SearchForm({ initial }: { initial: Query }) {
                             </p>
                           )}
                         </div>
-                        <BloodBadge group={d.bloodGroup} />
+                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                          <BloodBadge group={d.bloodGroup} />
+                          {d.match === "compatible" && <span className="text-xs font-medium text-muted-foreground">Compatible</span>}
+                        </div>
                       </CardContent>
                     </Card>
                   </motion.li>
                 ))}
               </ul>
+              <PaginationBar meta={search.data?.meta} onPage={goPage} className="rounded-xl border bg-card px-4 py-3" />
               {alsoTry}
             </>
           )}
