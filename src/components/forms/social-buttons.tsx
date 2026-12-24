@@ -52,7 +52,7 @@ export default function SocialButtons({ providers, next = "/dashboard", failed }
 
   return (
     <div className="mb-5 grid gap-5">
-      <div className={providers.length > 1 ? "grid gap-2.5 sm:grid-cols-2" : "grid"}>
+      <div className="grid gap-2.5">
         {providers.map((p) => (
           <Button key={p} type="button" variant="outline" size="lg" className="w-full" disabled={busy !== null} onClick={() => go(p)}>
             {busy === p ? <Loader2 className="animate-spin" /> : p === "google" ? <GoogleMark /> : <FacebookMark />}
