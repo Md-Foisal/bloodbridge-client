@@ -57,7 +57,7 @@ export default function Navbar() {
         <div className="ml-auto flex items-center gap-2 md:ml-3">
           <ThemeToggle />
           {isPending ? (
-            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className="h-9 w-20 rounded-md" />
           ) : user ? (
             <>
               <NotificationBell />
