@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description: "Find blood donors by group and location, post a blood request and help a patient in your district.",
-  icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
 };
 
