@@ -124,11 +124,14 @@ export interface ShareCardInput {
   now: number;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 // everything the 1200x630 card shows, plus its file name and the text for the share sheet
 export function shareCard(x: ShareCardInput) {
   const d = new Date(x.now + 6 * 3600_000);
   const iso = d.toISOString().slice(0, 10);
-  const date = `${d.getUTCDate()} ${d.toLocaleString("en", { month: "short", timeZone: "UTC" })} ${d.getUTCFullYear()}`;
+  // a fixed list, not toLocaleString: making a date formatter costs a noticeable moment on a phone
+  const date = `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const slug = x.siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const host = x.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const numbers = [
