@@ -23,9 +23,8 @@ export function requestRowCard(r: DonationRequest, mode: RequestMode) {
   if (mode !== "owner") actions.push({ key: "status", label: "Update status" });
   actions.push({ key: "view", label: "View details", href: `/donation-requests/${r._id}` });
   if (mode !== "volunteer") {
-    // a closed request can't be edited, and a finished one stays in the donor's history
-    if (canEditRequest(r)) actions.push({ key: "edit", label: "Edit", href: `/dashboard/donation-requests/${r._id}/edit` });
-    if (canDeleteRequest(r)) actions.push({ key: "delete", label: "Delete", destructive: true });
+    actions.push({ key: "edit", label: "Edit", href: `/dashboard/donation-requests/${r._id}/edit` });
+    actions.push({ key: "delete", label: "Delete", destructive: true });
   }
   return {
     id: r._id,
@@ -69,6 +68,3 @@ export function userRowCard(u: Me, self: boolean) {
     actions,
   };
 }
-
-export const canEditRequest = (r: { status: string }) => r.status === "pending" || r.status === "inprogress";
-export const canDeleteRequest = (r: { status: string }) => r.status !== "done";

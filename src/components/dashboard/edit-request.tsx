@@ -10,7 +10,6 @@ import ErrorState from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, endpoints, errorMessage } from "@/lib/api";
-import { canEditRequest } from "@/lib/row-cards";
 import { useDashboardUser } from "./user-context";
 
 export default function EditRequest({ id }: { id: string }) {
@@ -45,26 +44,6 @@ export default function EditRequest({ id }: { id: string }) {
 
   // an admin editing someone else's request goes back to the list they came from
   const back = r.requesterId === user.id ? "/dashboard/my-donation-requests" : "/dashboard/all-blood-donation-request";
-
-  // done and canceled requests are closed: the donor's history depends on them
-  if (!canEditRequest(r)) {
-    return (
-      <EmptyState
-        title={r.status === "done" ? "This request is finished" : "This request was canceled"}
-        description="Closed requests can't be changed. You can still open it to see the details."
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/donation-requests/${r._id}`}>See the request</Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href={back}>Back to the list</Link>
-            </Button>
-          </div>
-        }
-      />
-    );
-  }
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">

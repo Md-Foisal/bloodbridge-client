@@ -23,7 +23,7 @@ import { REQUEST_STATUSES, STATUS_LABEL, type RequestStatus } from "@/lib/consta
 import { formatDate, formatTime } from "@/lib/format";
 import type { DonationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { canDeleteRequest, canEditRequest, requestRowCard } from "@/lib/row-cards";
+import { requestRowCard } from "@/lib/row-cards";
 import RowCard, { RowCardList } from "./row-cards";
 import RowMenu from "./row-menu";
 
@@ -198,22 +198,14 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
                       )}
                       {mode !== "volunteer" && (
                         <>
-                          {canEditRequest(r) ? (
-                            <IconAction label="Edit" asChild>
-                              <Link href={`/dashboard/donation-requests/${r._id}/edit`}>
-                                <Pencil />
-                              </Link>
-                            </IconAction>
-                          ) : (
-                            <span aria-hidden className="size-8" />
-                          )}
-                          {canDeleteRequest(r) ? (
-                            <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20">
-                              <Trash2 />
-                            </IconAction>
-                          ) : (
-                            <span aria-hidden className="size-8" />
-                          )}
+                          <IconAction label="Edit" asChild>
+                            <Link href={`/dashboard/donation-requests/${r._id}/edit`}>
+                              <Pencil />
+                            </Link>
+                          </IconAction>
+                          <IconAction label="Delete" disabled={busy} onClick={() => setToDelete(r)} className="hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20">
+                            <Trash2 />
+                          </IconAction>
                         </>
                       )}
                       <IconAction label="View details" asChild>
@@ -233,7 +225,13 @@ export default function RequestTable({ requests, mode, framed = true }: { reques
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title="Delete this donation request?"
-        description={toDelete ? `The request for ${toDelete.recipientName} will be removed for good.` : ""}
+        description={
+          !toDelete
+            ? ""
+            : toDelete.status === "done"
+              ? `The request for ${toDelete.recipientName} will be removed from the lists. It stays in the donor's history.`
+              : `The request for ${toDelete.recipientName} will be removed for good.`
+        }
         confirmLabel="Delete"
         destructive
         loading={remove.isPending}
