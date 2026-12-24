@@ -17,13 +17,15 @@ import { endpoints, errorMessage } from "@/lib/api";
 import { formatDate, initials } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { fieldLabel as label, fieldTransition as field, readOnlyField as asText } from "@/components/shared/field-look";
+import { cleanPhone, phoneError } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
-type Values = { name: string; image: string; bloodGroup: string; districtId: string; upazilaId: string; lastDonatedAt: string };
+type Values = { name: string; image: string; phone: string; bloodGroup: string; districtId: string; upazilaId: string; lastDonatedAt: string };
 
 const toValues = (me: Me): Values => ({
   name: me.name,
   image: me.image ?? "",
+  phone: me.phone ?? "",
   bloodGroup: me.bloodGroup ?? "",
   districtId: me.districtId ?? "",
   upazilaId: me.upazilaId ?? "",
@@ -58,11 +60,15 @@ export default function ProfileForm({ me, className }: { me: Me; className?: str
     if (!values.bloodGroup) return toast.error("Please pick your blood group");
     if (!values.districtId || !values.upazilaId) return toast.error("Please pick your district and upazila");
     if (values.lastDonatedAt && values.lastDonatedAt > today()) return toast.error("The last donation date can't be in the future");
+    const badPhone = phoneError(values.phone);
+    if (badPhone) return toast.error(badPhone);
     setSaving(true);
     try {
       const res = await endpoints.updateMe({
         name: values.name.trim(),
         image: values.image || undefined,
+        // optional; only the requester and the donors of one request ever see it
+        phone: cleanPhone(values.phone) || null,
         bloodGroup: values.bloodGroup as Me["bloodGroup"],
         districtId: values.districtId,
         upazilaId: values.upazilaId,
@@ -132,6 +138,28 @@ export default function ProfileForm({ me, className }: { me: Me; className?: str
               {editing && (
                 <p className="-mt-1 mb-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground animate-in fade-in duration-200 motion-reduce:animate-none">
                   <Lock className="size-3" aria-hidden /> Your email can&apos;t be changed
+                </p>
+              )}
+            </div>
+          </div>
+          <div className={row}>
+            <Label htmlFor="phone" className={label}>
+              Phone
+            </Label>
+            <div className="min-w-0">
+              <Input
+                id="phone"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                value={values.phone}
+                placeholder={editing ? "+880 1712 345678" : "Not set"}
+                onChange={(e) => set({ phone: e.target.value })}
+                className={cn(look, !editing && !values.phone && "placeholder:text-muted-foreground")}
+              />
+              {editing && (
+                <p className="-mt-1 mb-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground animate-in fade-in duration-200 motion-reduce:animate-none">
+                  <Lock className="size-3" aria-hidden /> Optional. Shown only to the people matched with you on a request.
                 </p>
               )}
             </div>
