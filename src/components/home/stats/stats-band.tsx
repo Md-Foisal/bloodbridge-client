@@ -250,7 +250,7 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
   const { view, basics, loading, range, ranges, setRange, goTo, celebrate } = data;
   const rangeLabel = ranges.find((r) => r.value === range)?.label ?? "";
   const [bandRef, onScreen, seen] = useOnScreen();
-  const story = `From donor to ${unit.replace(/s$/, "")}`;
+  const story = "Activity so far";
   // a milestone waits until the band has been on screen, plays once, and is then put away
   const cheer = seen ? celebrate.milestone : null;
   const cheerKey = cheer ? `${cheer.key}-${cheer.reached}` : null;
@@ -278,7 +278,12 @@ export default function StatsBand({ data, regionSize, unit }: { data: BandData; 
       <div className="wrap py-8 md:py-10">
         {/* on phones the switch takes its own row under the title */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="eyebrow mr-auto">{story}</p>
+          <p className="eyebrow mr-auto">
+            {story}
+            <span className="ml-2 rounded-full border px-2 py-0.5 align-middle text-[0.6875rem] font-semibold tracking-normal normal-case text-muted-foreground">
+              Sample data
+            </span>
+          </p>
           <p className="order-2 min-h-5 text-right text-[0.8125rem] text-muted-foreground sm:order-3">{view?.updated}</p>
           {view && (
             // phones: the switch and the share button share the second row

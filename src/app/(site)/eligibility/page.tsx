@@ -58,7 +58,6 @@ const items: Qa[] = [
 export default function EligibilityPage() {
   return (
     <DocPage
-      eyebrow="Eligibility"
       title="Who can give blood?"
       lead="Most healthy adults can. The exact rules depend on where you live, so read this as a first check, not a decision."
     >

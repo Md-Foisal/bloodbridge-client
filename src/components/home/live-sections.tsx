@@ -45,12 +45,12 @@ export function HeroDonors() {
   return <DonorFaces donors={live.donors} faces={live.faces} />;
 }
 
-// round 13: the cards, the "who can give" panel and the feed live in ./need
+// the cards, the "who can give" panel and the feed live in ./need
 export function NeedNow() {
   return <NeedNowSection />;
 }
 
-// round 18: the quiz and "who can I give to" share one section (./donate)
+// the quiz and "who can I give to" share one section (./donate)
 export function DonateQuiz() {
   const quiz = useDonateQuiz();
   return <DonateSection quiz={quiz} note={QUIZ_NOTE} />;
@@ -60,11 +60,11 @@ export function StoriesSection() {
   return (
     <Section labelledBy="stories-title">
       <SectionHeading id="stories-title" title="How it plays out">
-        Sample stories that show how a donor, a family and a volunteer use {SITE_NAME}.
+        How a donor, a family and a volunteer use {SITE_NAME}.
       </SectionHeading>
       <Reveal className="mt-10">
+        <p className="mb-4 text-sm text-muted-foreground">Sample stories. The names are placeholders.</p>
         <Stories />
-        <p className="mt-6 text-sm text-muted-foreground">Illustrative stories for this demo; names and photos are placeholders.</p>
       </Reveal>
     </Section>
   );
@@ -73,7 +73,7 @@ export function StoriesSection() {
 export function FaqSection() {
   return (
     <Section id="faq" labelledBy="faq-title" className="bg-card">
-      {/* round 21: the faq lays out both columns itself, so its search can sit under the heading */}
+      {/* the faq lays out both columns itself, so its search can sit under the heading */}
       <Faq
         intro={
           <SectionHeading id="faq-title" title="Questions people ask first">

@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <DocPage
-      eyebrow="Privacy"
       title="Privacy"
       lead={`What ${SITE_NAME} stores, who can see it and what it is used for. ${SITE_NAME} is a demonstration project, so please do not put sensitive real information into it.`}
     >

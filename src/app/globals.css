@@ -266,7 +266,7 @@
   animation: need-ring 2.8s ease-out infinite;
 }
 
-/* home map, round 7 */
+/* home map */
 /* on the green of the blood group colours the quiet dots need more ink */
 .hero-map[data-cover] {
   --map-centre: #3f584e;
@@ -444,7 +444,7 @@
   }
 }
 
-/* stats band round 10 */
+/* stats band: range switch */
 /* the travelling dot: one small green dot crosses each connector in turn, from the donors to the districts.
    the track is as wide as the hairline and carries the dot at its right end, so sliding the track moves the dot */
 .band-line {
@@ -529,7 +529,7 @@
   }
 }
 
-/* stats band round 11 */
+/* stats band: groups and share card */
 /* a milestone reached: one soft green ring opens around the number and fades, once */
 .band-cheer {
   position: relative;
@@ -558,7 +558,7 @@
   }
 }
 
-/* site round 12 · public */
+/* site public */
 /* requests page: the small map of open districts. red means need, the rest is quiet land */
 .open-map-land {
   fill: var(--muted);
@@ -572,16 +572,16 @@
   stroke-width: 0.75px;
   stroke-linejoin: round;
 }
-/* end site round 12 · public */
+/* end site public */
 
-/* round 13–14 · need */
+/* need */
 /* the "Just now" list on wide screens: while there is more below, its last lines fade out */
 .need-feed[data-more="true"] {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 2.75rem), transparent);
 }
-/* end round 13–14 · need */
+/* end need */
 
-/* round 17 · open requests */
+/* open requests */
 /* the card's small country, in the hero map's soft land: pale land, a thin rim, one red dot */
 .mini-land {
   overflow: visible;
@@ -601,9 +601,9 @@
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
-/* end round 17 · open requests */
+/* end open requests */
 
-/* round 19 · stories */
+/* stories */
 /* the line under the open story tab fills over the time the story stays */
 @keyframes story-fill {
   from {
@@ -613,9 +613,9 @@
     transform: scaleX(1);
   }
 }
-/* end round 19 · stories */
+/* end stories */
 
-/* round 21 · faq */
+/* faq */
 /* an answer opens and closes with its height and a fade, 250ms; reduced motion: at once */
 .faq-content[data-state="open"] {
   animation: faq-open 250ms ease-out;
@@ -648,9 +648,9 @@
     animation: none;
   }
 }
-/* end round 21 · faq */
+/* end faq */
 
-/* round 22 · contact */
+/* contact */
 /* the thank-you card settles in once; reduced motion: at once */
 .contact-thanks {
   animation: contact-thanks 300ms ease-out;
@@ -666,9 +666,9 @@
     animation: none;
   }
 }
-/* end round 22 · contact */
+/* end contact */
 
-/* round 24 · hero map tour */
+/* hero map tour */
 /* the caption's thin line fills over one stop; when it ends the tour moves on (nearest-map.tsx) */
 .tour-progress {
   animation-name: tour-fill;
@@ -683,9 +683,9 @@
     transform: scaleX(1);
   }
 }
-/* end round 24 · hero map tour */
+/* end hero map tour */
 
-/* round 25 · profile soft land */
+/* profile soft land */
 /* the profile maps (cover, your area, donor card) in the hero's soft land look. own district raised, one red at most */
 .soft-land {
   overflow: visible;
@@ -733,17 +733,17 @@
 .soft-land-card .soft-land-ring {
   fill: #ffffff;
 }
-/* end round 25 · profile soft land */
+/* end profile soft land */
 
-/* round 25b · mini map */
+/* mini map */
 /* the soft land mini map: a district where someone is waiting is filled red */
 .soft-land-edges path.mini-map-hit {
   fill: color-mix(in oklab, var(--primary) 42%, transparent);
   stroke: var(--primary);
 }
-/* end round 25b · mini map */
+/* end mini map */
 
-/* round 25c · toasts */
+/* toasts */
 /* sonner sets its own system font on the toaster: the toasts take the site's */
 [data-sonner-toaster] {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -844,9 +844,9 @@
     transition: none !important;
   }
 }
-/* end round 25c · toasts */
+/* end toasts */
 
-/* round 28 · hero map need and help */
+/* hero map need and help */
 /* red: an open request; green: a request there got a donor in the last 48h. same soft weight; hover and the picked
    district never take either colour */
 .map-state {
@@ -862,4 +862,4 @@
   fill: color-mix(in oklab, var(--success) 16%, transparent);
   stroke: color-mix(in oklab, var(--success) 60%, transparent);
 }
-/* end round 28 · hero map need and help */
+/* end hero map need and help */

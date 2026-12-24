@@ -5,7 +5,7 @@ export const DOC_UPDATED = { iso: "2026-12-23", text: "23 December 2026" };
 
 export const docLink = "font-medium text-foreground underline underline-offset-4 hover:text-primary";
 
-export default function DocPage({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead: string; children: React.ReactNode }) {
+export default function DocPage({ eyebrow, title, lead, children }: { eyebrow?: string; title: string; lead: string; children: React.ReactNode }) {
   return (
     <>
       <PageIntro eyebrow={eyebrow} title={title} description={lead}>

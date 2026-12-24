@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -13,9 +12,8 @@ const stories = [
     tab: "Donor",
     name: "Daniel Okafor",
     detail: "O− donor, 11 donations",
-    photo: "https://randomuser.me/api/portraits/men/32.jpg",
     quote:
-      "I used to wait for a blood drive at work. Now a request shows up when someone close by needs my group, and I can be at the hospital within the hour. Most times it takes less of my day than a haircut.",
+      "I used to wait for a blood drive at work. Now a request shows up when someone close by needs my group, and I can be at the hospital within the hour.",
     path: ["Saw a request near me", "Confirmed I can donate", "Donated, status Done"],
     action: { label: "Become a donor", href: "/register" },
   },
@@ -23,9 +21,8 @@ const stories = [
     tab: "Family",
     name: "Sara Lindqvist",
     detail: "Her father needed three units before surgery",
-    photo: "https://randomuser.me/api/portraits/women/65.jpg",
     quote:
-      "We posted the request at night and expected to spend the next day on the phone. By morning two donors had confirmed, both from our side of town. I still have their names saved. They did not know us at all.",
+      "We posted the request at night and expected to spend the next day on the phone. By morning two donors had confirmed, both from our side of town. Both live in our area.",
     path: ["Posted a request", "Two donors confirmed", "Request done"],
     action: { label: "Post a request", href: "/dashboard/create-donation-request" },
   },
@@ -33,9 +30,8 @@ const stories = [
     tab: "Volunteer",
     name: "Imran Chowdhury",
     detail: "Helps requests in his area find a donor",
-    photo: "https://randomuser.me/api/portraits/men/75.jpg",
     quote:
-      "My part is small. I check new requests, call the family to confirm the details, and make sure the status is right. When a request moves to done, that one line is the best thing I read all week.",
+      "My part is small. I check new requests, call the family to confirm the details, and make sure the status is right. Then the request can move to done.",
     path: ["Checked new requests", "Called the family", "Updated the status"],
     action: { label: "See open requests", href: "/donation-requests" },
   },
@@ -189,7 +185,15 @@ export default function Stories() {
                 on ? "opacity-100" : "invisible opacity-0",
               )}
             >
-              <Image src={s.photo} alt="" width={112} height={112} className="size-20 rounded-xl border bg-muted object-cover md:size-28" />
+              <span
+                aria-hidden
+                className="font-heading flex size-20 items-center justify-center rounded-xl border bg-muted text-2xl font-semibold text-muted-foreground md:size-28 md:text-3xl"
+              >
+                {s.name
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")}
+              </span>
               <div className="flex min-w-0 flex-col">
                 <blockquote className="max-w-3xl text-[1.125rem] leading-[1.55] text-pretty md:text-[1.3125rem] md:leading-[1.5]">{s.quote}</blockquote>
                 <figcaption className="mt-5">

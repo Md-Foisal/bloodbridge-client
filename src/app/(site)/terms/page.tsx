@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <DocPage eyebrow="Terms" title="Terms of use" lead={`The plain rules for using ${SITE_NAME}. By creating an account or posting a request you agree to them.`}>
+    <DocPage title="Terms of use" lead={`The plain rules for using ${SITE_NAME}. By creating an account or posting a request you agree to them.`}>
       <DocSection title="A demonstration service">
         <p>
           {SITE_NAME} is a demonstration project made for a developer portfolio. It is offered as it is, without any guarantee that it stays online,

@@ -17,7 +17,7 @@ export default function DonorHome() {
 
   return (
     <>
-      <Welcome note="Here is what is happening with the blood requests you created. Thank you for showing up for someone." />
+      <Welcome note="Here is what is happening with the blood requests you created." />
       <div className="mb-8">
         <ImpactRow />
       </div>

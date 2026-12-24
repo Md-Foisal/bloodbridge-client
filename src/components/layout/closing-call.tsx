@@ -19,7 +19,7 @@ export default function ClosingCall() {
       <div className="wrap flex flex-col gap-6 py-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
         <div className="max-w-xl">
           <h2 id="closing-call-title" className="text-2xl leading-tight font-semibold text-balance sm:text-[1.75rem]">
-            One donation can help up to 3 people.
+            {isLoggedIn ? "Post a request" : "Join as a donor"}
           </h2>
           <p className="mt-2 text-muted-foreground">
             {isLoggedIn

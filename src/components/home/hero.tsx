@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { HeroDistrictProvider } from "@/hooks/use-hero-district";
 import { NEED_BLOOD_HREF } from "@/lib/constants";
-import { SITE_NAME } from "@/lib/site";
 import { HeroGroupProvider } from "./hero-group";
 import { HeroDonors, HeroLive, HeroSearch } from "./live-sections";
 import type { Region } from "./map/region";
@@ -24,11 +23,10 @@ export default function Hero({ region }: { region: Region }) {
           <div>
             <HeroLive />
             <h1 id="hero-title" className="heading-display mt-3 sm:mt-5">
-              The right donor is usually <span className="hero-underline">one {region.unit.one} away.</span>
+              Find a blood donor <span className="hero-underline">near the patient.</span>
             </h1>
             <p className="mt-4 max-w-xl text-lg leading-[1.55] text-muted-foreground sm:mt-6">
-              A blood request does not need to reach everyone. It needs the few people nearby who have the right group.{" "}
-              {SITE_NAME} lists donors by blood group and area, so the closest match is the first one you see.
+              Search donors by blood group and area, or post a request. The nearest matches show first.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
               <Button asChild size="lg">

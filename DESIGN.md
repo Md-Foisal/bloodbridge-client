@@ -724,3 +724,12 @@ Nothing new moves; a few moving things became easier to see.
 - The tour's flight now starts at the district of the nearest donor of the stop's request group (`drop.from`) and lands
   on the patient's district; no such donor (or donors right there) means no flight. While it flies the older donor drop
   is left out, so one drop makes the journey. Caption: "1 open request · donor from Chattogram, 50 km".
+
+## Copy round 33: plain words
+
+- Hero: "Find a blood donor near the patient." and one plain line on what the site does.
+- Stories end on facts, not punchlines; initials stand in for the stock faces, with the sample note above the card.
+- The stats band is "Activity so far" with a "Sample data" pill. The "help up to 3 people" line stays only in the
+  donations popover, where it explains the count. The closing call heading is "Join as a donor" ("Post a request"
+  when logged in). "Can I donate?" facts are a short plain list. Eyebrows that repeated the title are gone.
+- CSS section comments use names, not round numbers.

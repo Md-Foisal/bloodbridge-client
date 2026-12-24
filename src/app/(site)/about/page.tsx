@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <DocPage
-      eyebrow="About"
       title={`About ${SITE_NAME}`}
       lead={`${SITE_NAME} is a place to ask for blood for a patient and to find people nearby who are willing to give it.`}
     >

@@ -12,7 +12,7 @@ export default async function FundingPage() {
     <>
       <PageIntro
         eyebrow="Funding"
-        title="Support the people who keep blood moving"
+        title="Help pay for hosting"
         description="Funds pay for hosting and upkeep, so the platform stays free for every patient and donor. Every gift is listed below."
       />
       <div className="wrap py-10 md:py-14">
