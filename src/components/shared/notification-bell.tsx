@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { differenceInMinutes, format, isToday, isYesterday } from "date-fns";
-import { Ban, Bell, CircleCheck, CircleX, HeartHandshake, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Ban, Bell, CalendarClock, CircleCheck, CircleX, Heart, HeartHandshake, ShieldCheck, UserMinus, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,10 @@ const kinds: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   role_changed: { icon: ShieldCheck, tone: "bg-info/14 text-info" },
   account_blocked: { icon: Ban, tone: "bg-destructive/14 text-destructive" },
   account_unblocked: { icon: ShieldCheck, tone: "bg-success/14 text-success" },
+  donor_withdrew: { icon: UserMinus, tone: "bg-warn/14 text-warn" },
+  donor_released: { icon: UserMinus, tone: "bg-muted text-muted-foreground" },
+  request_changed: { icon: CalendarClock, tone: "bg-warn/14 text-warn" },
+  thank_you: { icon: Heart, tone: "bg-success/14 text-success" },
 };
 const fallback = { icon: Bell, tone: "bg-muted text-muted-foreground" };
 

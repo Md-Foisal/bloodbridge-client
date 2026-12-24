@@ -23,6 +23,8 @@ export interface Me {
   coverImage?: string | null;
   // emails about new requests nearby; missing means on
   emailNearby?: boolean;
+  // shown only to the people matched on a request
+  phone?: string | null;
   profileComplete?: boolean;
 }
 
@@ -47,9 +49,38 @@ export interface DonationRequest {
   // pending and the donation day has gone by (set by the api)
   datePassed?: boolean;
   donor?: { id: string; name: string; email: string } | null;
+  // how many donors (bags) the patient needs, and who has confirmed so far
+  unitsNeeded?: number;
+  confirmedCount?: number;
+  donors?: RequestDonor[];
+  withdrawals?: { donorId: string; name: string; reason: WithdrawReason; at: string }[];
+  // the requester said the donation happened, with an optional thank-you
+  confirmedByRequester?: boolean;
+  confirmedAt?: string | null;
+  thankYouNote?: string | null;
+  // for a visitor who could still donate: rest or blood group concerns, shown before they confirm
+  warnings?: DonateWarning[];
+  // only for the request's own donors
+  requesterPhone?: string | null;
   statusHistory?: { status: RequestStatus; at: string; by: string }[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RequestDonor {
+  id: string;
+  name: string;
+  email: string;
+  at: string;
+  // only the requester gets it
+  phone?: string | null;
+}
+
+export type WithdrawReason = "not_well" | "cant_travel" | "schedule" | "other";
+
+export interface DonateWarning {
+  code: "NOT_ELIGIBLE" | "NOT_COMPATIBLE";
+  message: string;
 }
 
 export type RequestInput = Pick<
@@ -64,6 +95,7 @@ export type RequestInput = Pick<
   | "donationTime"
   | "requestMessage"
   | "urgency"
+  | "unitsNeeded"
 > & { recipientDistrict?: string; recipientUpazila?: string };
 
 export interface Funding {
@@ -89,6 +121,8 @@ export interface PublicDonor {
   eligible?: boolean;
   nextEligibleAt?: string | null;
   available?: boolean;
+  // exact group, or one that can give to it (with "include compatible groups")
+  match?: "exact" | "compatible";
 }
 
 export interface PageMeta {
@@ -123,7 +157,7 @@ export interface DashboardStats {
   weekly: { week: string; count: number }[];
   monthly: { month: string; count: number }[];
   bloodGroups: { bloodGroup: BloodGroup; count: number }[];
-  // busiest of the last 14 days and the average per day (round 12)
+  // busiest of the last 14 days and the average per day
   peakDay?: { date: string; count: number };
   averagePerDay?: number;
 }
@@ -151,7 +185,11 @@ export type NotificationType =
   | "request_canceled"
   | "role_changed"
   | "account_blocked"
-  | "account_unblocked";
+  | "account_unblocked"
+  | "donor_withdrew"
+  | "donor_released"
+  | "request_changed"
+  | "thank_you";
 
 export interface AppNotification {
   _id: string;
@@ -179,6 +217,9 @@ export interface MyDonation {
   acceptedAt: string | null;
   completedAt: string | null;
   requestCreatedAt: string;
+  confirmedByRequester?: boolean;
+  thankYouNote?: string | null;
+  unitsNeeded?: number;
 }
 
 export type NeedLevel = "critical" | "high" | "normal";
@@ -192,7 +233,7 @@ export interface GroupNeedRow {
   // critical 3, urgent 2, normal 1
   score: number;
   level: NeedLevel;
-  // round 13: donors ready to give today (same count as the band) and the open count 24 hours ago
+  // donors ready to give today (same count as the band) and the open count 24 hours ago
   readyCount?: number;
   openAgo?: number;
 }

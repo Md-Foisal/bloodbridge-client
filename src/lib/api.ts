@@ -14,6 +14,7 @@ import type {
   MyDonation,
   Paged,
   PublicDonor,
+  WithdrawReason,
   PublicStats,
   RequestInput,
   RequestStatusCounts,
@@ -142,8 +143,8 @@ export const endpoints = {
     sort?: "urgent" | "soonest" | "newest";
   }) =>
     api<Paged<DonationRequest>>("/requests/pending", { query: q }),
-  searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string }) =>
-    api<{ data: PublicDonor[] }>("/donors/search", { query: q }),
+  searchDonors: (q: { bloodGroup?: string; districtId?: string; upazilaId?: string; includeCompatible?: boolean; page?: number; limit?: number }) =>
+    api<Paged<PublicDonor>>("/donors/search", { query: { ...q, includeCompatible: q.includeCompatible ? "true" : undefined } }),
   bloodNeed: () => api<{ data: GroupNeedRow[] }>("/stats/need"),
   activity: (limit = 6) => api<{ data: ActivityEvent[] }>("/stats/activity", { query: { limit } }),
   coverage: (bloodGroup?: string) =>
@@ -157,7 +158,7 @@ export const endpoints = {
 
   // logged in
   me: () => api<One<Me>>("/users/me", { auth: true }),
-  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId" | "lastDonatedAt" | "available" | "coverImage" | "emailNearby">>) =>
+  updateMe: (body: Partial<Pick<Me, "name" | "image" | "bloodGroup" | "districtId" | "upazilaId" | "lastDonatedAt" | "available" | "coverImage" | "emailNearby" | "phone">>) =>
     api<One<Me>>("/users/me", { method: "PATCH", body, auth: true }),
 
   myDonations: () => api<{ data: MyDonation[] }>("/users/me/donations", { auth: true }),
@@ -170,9 +171,15 @@ export const endpoints = {
   updateRequest: (id: string, body: Partial<RequestInput>) =>
     api<One<DonationRequest>>(`/requests/${id}`, { method: "PATCH", body, auth: true }),
   deleteRequest: (id: string) => api(`/requests/${id}`, { method: "DELETE", auth: true }),
-  setRequestStatus: (id: string, status: RequestStatus) =>
-    api<One<DonationRequest>>(`/requests/${id}/status`, { method: "PATCH", body: { status }, auth: true }),
+  // note: the requester's thank-you when they mark it done
+  setRequestStatus: (id: string, status: RequestStatus, note?: string) =>
+    api<One<DonationRequest>>(`/requests/${id}/status`, { method: "PATCH", body: { status, note: note || undefined }, auth: true }),
   donate: (id: string) => api<One<DonationRequest>>(`/requests/${id}/donate`, { method: "POST", auth: true }),
+  withdraw: (id: string, reason: WithdrawReason) =>
+    api<One<DonationRequest>>(`/requests/${id}/withdraw`, { method: "POST", body: { reason }, auth: true }),
+  // the requester confirms a donation that a volunteer or admin closed
+  confirmDonation: (id: string, note?: string) =>
+    api<One<DonationRequest>>(`/requests/${id}/confirm`, { method: "POST", body: { note: note || undefined }, auth: true }),
 
   fundings: (q: { page?: number; limit?: number }) =>
     api<Paged<Funding> & { meta: { totalAmount?: number; monthAmount?: number } }>("/fundings", { query: q, auth: true }),
