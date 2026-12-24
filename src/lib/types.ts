@@ -62,6 +62,8 @@ export interface DonationRequest {
   warnings?: DonateWarning[];
   // only for the request's own donors
   requesterPhone?: string | null;
+  // removed from the lists; only its donors can still open it
+  deleted?: boolean;
   statusHistory?: { status: RequestStatus; at: string; by: string }[];
   createdAt: string;
   updatedAt: string;
@@ -220,6 +222,8 @@ export interface MyDonation {
   confirmedByRequester?: boolean;
   thankYouNote?: string | null;
   unitsNeeded?: number;
+  // the request was deleted or moved out of done by staff; the donation still counts
+  archived?: boolean;
 }
 
 export type NeedLevel = "critical" | "high" | "normal";

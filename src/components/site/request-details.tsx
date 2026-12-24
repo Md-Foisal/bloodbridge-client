@@ -139,6 +139,11 @@ export default function RequestDetails({ id, initial, viewer }: { id: string; in
         </Button>
         <ShareRequest request={r} />
       </div>
+      {r.deleted && (
+        <p role="note" className="rounded-xl border bg-muted/50 px-5 py-3.5 text-[0.9375rem] leading-snug">
+          This request was removed from the lists. You can still see it because you were one of its donors.
+        </p>
+      )}
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <article className="overflow-hidden rounded-xl border bg-card lg:col-span-2">
           <header className="flex items-start justify-between gap-5 p-5 sm:p-7">

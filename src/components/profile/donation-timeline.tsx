@@ -89,6 +89,7 @@ export default function DonationTimeline({ donations, donorName = "", className 
                       <figcaption className="mt-1 text-sm text-muted-foreground">From the requester</figcaption>
                     </figure>
                   )}
+                  {d.archived && <p className="mt-1 text-sm text-muted-foreground">The request was later removed from the lists. Your donation still counts.</p>}
                   {d.status === "done" && d.confirmedByRequester && !d.thankYouNote && (
                     <p className="mt-1 text-sm text-muted-foreground">Confirmed by the requester</p>
                   )}
