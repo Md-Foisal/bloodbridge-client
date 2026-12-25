@@ -54,8 +54,9 @@ export default function VolunteerOverview({ data, setStatus, busyId, when, error
   const total = data ? Math.max(data.queue.total, data.needsToday.total) : undefined;
 
   return (
-    <div className="grid gap-5 xl:grid-cols-3">
-      <div className="grid gap-5 sm:grid-cols-2 xl:auto-rows-fr xl:grid-cols-1">
+    // grid-cols-1 keeps one column to the screen width on phones: a one-line "Latest" row must not widen it
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:auto-rows-fr xl:grid-cols-1">
         <section aria-labelledby="needs-title" className={cn("flex flex-col rounded-xl border bg-card p-5 sm:p-6", needs ? "border-primary/45" : undefined)}>
           <h2 id="needs-title" className="eyebrow text-[0.75rem]">
             Needs a volunteer today
