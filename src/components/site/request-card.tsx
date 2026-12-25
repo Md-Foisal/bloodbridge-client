@@ -52,7 +52,8 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
           <div className="min-w-0 flex-1">
             <p className="eyebrow">Recipient</p>
             <Heading className="heading-card mt-0.5 truncate">{r.recipientName}</Heading>
-            <p className="mt-0.5 truncate text-muted-foreground">
+            {/* place and hospital wrap to two lines, so a donor can read the whole place */}
+            <p className="mt-0.5 line-clamp-2 break-words text-muted-foreground" title={`${r.recipientUpazila}, ${r.recipientDistrict}`}>
               {r.recipientUpazila}, {r.recipientDistrict}
             </p>
           </div>
@@ -70,7 +71,9 @@ export default function RequestCard({ request: r, index = 0, region = siteRegion
         </dl>
         {(r.hospitalName || urgency !== "normal") && (
           <div className="mt-3 flex min-h-6 items-center gap-3">
-            <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{r.hospitalName}</p>
+            <p className="line-clamp-2 min-w-0 flex-1 text-sm break-words text-muted-foreground" title={r.hospitalName}>
+              {r.hospitalName}
+            </p>
             {urgency !== "normal" && (
               // a calm tag in ink: the word says how urgent, a red dot only for critical
               <span
