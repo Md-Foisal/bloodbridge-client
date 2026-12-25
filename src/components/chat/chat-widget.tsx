@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { chatShownOn, OPEN_CHAT_EVENT } from "@/lib/chat";
 import { usePathname } from "next/navigation";
 import { Loader2, MessageCircleHeart, RotateCcw, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,37 +21,73 @@ const HELLO: Message = {
 };
 
 // pages with a form to fill in: the round button would sit on top of the last field or the submit button
-const HIDDEN_ON = ["/login", "/register", "/funding"];
 
 // a small assistant for blood donation questions, the answer streams in from the api
 export default function ChatWidget() {
   const pathname = usePathname();
-  if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
+  if (!chatShownOn(pathname)) return null;
   return <Chat />;
 }
 
 // on phones the round button steps aside while the page scrolls down, so it never sits on what is being read,
-// and comes back on any scroll up
-function useTuckedAway() {
-  const [tucked, setTucked] = useState(false);
+// and comes back on any scroll up. when the page rests, it also stays away while a link, button, field or
+// the map is under it, so it never covers something that can be tapped
+const TAPPABLE = 'a,button,input,select,textarea,summary,label,[role="tab"],[role="button"],[role="link"],[tabindex]:not([tabindex="-1"]),svg[role="img"],canvas';
+
+function useTuckedAway(button: React.RefObject<HTMLButtonElement | null>) {
+  const [scrolledAway, setScrolledAway] = useState(false);
+  const [covering, setCovering] = useState(false);
   useEffect(() => {
     const phone = window.matchMedia("(max-width: 639px)");
     let last = window.scrollY;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    // the button's resting spot (offset* ignore the tuck transform), probed at its centre and corners
+    const check = () => {
+      const b = button.current;
+      if (!b || !phone.matches) return setCovering(false);
+      const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = b;
+      const points = [
+        [x + w / 2, y + h / 2],
+        [x + 4, y + 4],
+        [x + w - 4, y + 4],
+        [x + 4, y + h - 4],
+        [x + w - 4, y + h - 4],
+      ];
+      const hit = points.some(([px, py]) =>
+        document.elementsFromPoint(px, py).some((el) => el !== b && !b.contains(el) && !el.closest("[data-chat-panel]") && el.closest(TAPPABLE)),
+      );
+      setCovering(hit);
+    };
     const onScroll = () => {
+      clearTimeout(idle);
+      idle = setTimeout(check, 180);
       const y = window.scrollY;
       if (Math.abs(y - last) < 8) return;
-      setTucked(phone.matches && y > last && y > 120);
+      setScrolledAway(phone.matches && y > last && y > 120);
       last = y;
     };
+    const first = setTimeout(check, 600);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return tucked;
+    window.addEventListener("resize", onScroll);
+    return () => {
+      clearTimeout(idle);
+      clearTimeout(first);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [button]);
+  return scrolledAway || covering;
 }
 
 function Chat() {
-  const tucked = useTuckedAway();
+  const fab = useRef<HTMLButtonElement>(null);
+  const tucked = useTuckedAway(fab);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, show);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, show);
+  }, []);
   const [messages, setMessages] = useState<Message[]>([HELLO]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -110,6 +147,7 @@ function Chat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2 }}
+            data-chat-panel
             className="fixed right-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] z-50 sm:right-4 sm:bottom-20 flex h-[min(560px,calc(100vh-7rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border bg-card shadow-lg"
             aria-label="Blood donation assistant"
           >
@@ -179,6 +217,7 @@ function Chat() {
         )}
       </AnimatePresence>
       <Button
+        ref={fab}
         size="icon-lg"
         className={cn(
           "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 size-11 rounded-full shadow-md transition-[translate,opacity] duration-200 motion-reduce:transition-none sm:right-4 sm:bottom-4 sm:size-12",
