@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { useTheme } from "next-themes";
 import { Menu } from "lucide-react";
 import NotificationBell from "@/components/shared/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/lib/auth-client";
+import { chatShownOn, OPEN_CHAT_EVENT } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 import Logo from "./logo";
 import ThemeToggle from "./theme-toggle";
@@ -40,6 +42,7 @@ export default function Navbar() {
   const logout = useLogout();
   const user = session?.user;
   useRememberSignedIn(user, isPending);
+  const { resolvedTheme, setTheme } = useTheme();
 
   // logged in users get Funding, visitors get Search Donors
   const links = user
@@ -74,8 +77,9 @@ export default function Navbar() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2 md:ml-3">
-          <ThemeToggle />
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-3">
+          {/* signed in on a phone the bell and the avatar need the room, so the theme switch moves into the menu */}
+          <ThemeToggle className="max-sm:[[data-signed-in]_&]:hidden" />
           {isPending ? (
             <>
               <Skeleton className="hidden h-9 w-20 rounded-md [[data-signed-in]_&]:block" />
@@ -115,6 +119,13 @@ export default function Navbar() {
                     </Link>
                   </SheetClose>
                 ))}
+                {chatShownOn(pathname) && (
+                  <SheetClose asChild>
+                    <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))} className={sheetLink}>
+                      Ask the assistant
+                    </button>
+                  </SheetClose>
+                )}
                 {user ? (
                   <>
                     <SheetClose asChild>
@@ -122,6 +133,13 @@ export default function Navbar() {
                         Dashboard
                       </Link>
                     </SheetClose>
+                    <button
+                      type="button"
+                      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+                      className={cn(sheetLink, "sm:hidden")}
+                    >
+                      {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
+                    </button>
                     <button onClick={logout} className={sheetLink}>
                       Log out
                     </button>
