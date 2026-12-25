@@ -145,7 +145,21 @@ export default function FundingView() {
         ) : rows.length === 0 ? (
           <EmptyState className="rounded-none border-0" icon={<HandCoins />} title="No funds yet" description="Be the first one to support the platform." />
         ) : (
-          <div className={cn("overflow-x-auto", query.isPlaceholderData && "opacity-60 transition-opacity")}>
+          <div className={cn(query.isPlaceholderData && "opacity-60 transition-opacity")}>
+            {/* phones: one gift per row, every column still there (number, name, date, amount) */}
+            <ol aria-label="Gifts" className="divide-y sm:hidden">
+              {rows.map((f, i) => (
+                <li key={f._id} className="flex items-start gap-3 px-5 py-3.5">
+                  <span className="w-6 shrink-0 pt-px text-sm text-muted-foreground tabular-nums">{(page - 1) * 10 + i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold break-words">{f.name}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground tabular-nums">{formatDate(f.paidAt ?? f.createdAt)}</span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatTaka(f.amount)}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="hidden overflow-x-auto sm:block">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -166,6 +180,7 @@ export default function FundingView() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           </div>
         )}
         <PaginationBar meta={query.data?.meta} onPage={setPage} className="border-t px-4 py-3" />
