@@ -11,26 +11,38 @@ This repo is the website (Next.js). The API is a separate Express app.
 ## What you can do
 
 - **Anyone:** browse open requests by blood group and district, search donors by group, district and upazila (PDF download), and register.
+- **AI assistant:** ask general questions about eligibility, preparation, donating and aftercare. It reminds you to see a doctor for personal advice.
 - **Donors:** press Donate on a request, create and manage their own requests, and edit their profile (the email never changes).
 - **Volunteers:** a dashboard with request charts, and all requests with a status change.
-- **Admins:** everything volunteers have, plus all users (block, unblock, make volunteer or admin) and full control of requests.
+- **Admins:** platform totals and charts, all users (block, unblock, make volunteer or admin), full control of requests, the message inbox and story approval.
 - **Funding:** give through SSLCommerz and see every fund in a table.
 - **Home map:** red where a request is open, green where a donor was found in the last 48 hours.
 - **Requests:** urgency, a countdown to the donation time, a share link and a printable poster.
 - **Profile:** a donor card with a QR code and a countdown to the next eligible date.
 - **Notifications** when someone donates to your request, a request closes or your role changes.
-- **Accessible:** reduced motion is respected, and Lighthouse gives 100 for accessibility, best practices and SEO on desktop.
+- **Contact form** with an admin message inbox, and a **report** button on requests.
+- **Stories:** donors, families and volunteers write them; an admin approves them before they show on the home page.
+- **Donation certificate** for a finished donation.
+- **Email alerts:** matching donors hear about a new request, and the requester hears when someone presses Donate.
+- **Installable app** with an offline page.
+- **Accessible:** built to respect reduced motion.
 
-A blocked user can still log in and look around, but can't create requests.
+A blocked user can still log in with email and password and look around, but can't create requests or make other changes.
 
-**Recent additions**
-- Donate warns you when your 90 day rest is not over or your blood group doesn't match, and says why.
+**Donating safely and after**
+- Donate warns you when your 90-day rest is not over or your blood group doesn't match, and says why.
 - A confirmed donor can withdraw with "I can't make it", and the requester is told.
 - Requests can ask for 1 to 4 units; several donors can confirm until it is filled.
 - The requester confirms the donation and can leave a short thank-you note.
 - An optional phone number, shown only to the requester and that request's confirmed donors.
 - "Include compatible groups" and real paging in donor search, and "Open in Maps" on a request.
-- A daily reminder email when a donor can give again (needs CRON_SECRET).
+- A daily email tells donors when they can give again.
+
+## Optional tasks (all three done)
+
+- **Animation:** page and component animations with Motion (Framer Motion, the `motion` package).
+- **PDF download:** donor search results download as a PDF.
+- **Charts:** daily, weekly and monthly donation requests on the admin and volunteer dashboard.
 
 ## Can I donate?
 
@@ -44,7 +56,11 @@ A short check on the home page, for anyone wondering if they can give today. It'
 
 ## Demo roles
 
-There are three demo accounts, one each for admin, volunteer and donor. The logins are shared with the assignment submission, not in this repo.
+There are three demo accounts (admin, volunteer and donor). Their logins are shared privately, not in this repo.
+
+## Tech stack
+
+Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Better Auth with the MongoDB adapter, TanStack Query, Motion, Recharts. API: Express, TypeScript, MongoDB, JWT role checks. Payments: SSLCommerz (sandbox). Chatbot: Google Gemini.
 
 ## How it works
 
@@ -63,7 +79,7 @@ There are three demo accounts, one each for admin, volunteer and donor. The logi
 
 ## Packages
 
-next, react, typescript, tailwindcss, shadcn/ui (radix-ui), better-auth, @better-auth/mongo-adapter, mongodb, @tanstack/react-query, motion, recharts, sonner, lucide-react, date-fns, jspdf, jspdf-autotable, next-themes, qrcode, cmdk.
+next, react, react-dom, typescript, tailwindcss, @tailwindcss/turbopack, tw-animate-css, shadcn/ui (radix-ui, class-variance-authority, cn), better-auth, @better-auth/mongo-adapter, mongodb, @tanstack/react-query, motion, recharts, sonner, lucide-react, date-fns, jspdf, jspdf-autotable, next-themes, qrcode, cmdk, server-only.
 
 ## Run it locally
 
@@ -74,6 +90,11 @@ npm run dev
 ```
 
 Every variable is explained in `.env.example`.
+
+- **Required:** `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_API_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `DB_NAME`, `IMGBB_API_KEY`.
+- **Optional:** `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`.
+
+The daily eligibility email runs on the server and needs `CRON_SECRET` there (see the server repo).
 
 ### Google and Facebook login
 
