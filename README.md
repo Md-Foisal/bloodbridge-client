@@ -65,7 +65,7 @@ Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Better Auth with the 
 
 ## How it works
 
-- Login is Better Auth (email and password, plus Google and Facebook when their keys are set) with the MongoDB adapter. New accounts are always active donors. The role can't be sent from the browser.
+- Login is Better Auth (email and password, plus Google when its keys are set) with the MongoDB adapter. New accounts are always active donors. The role can't be sent from the browser.
 - For the API, the site asks Better Auth for a short JWT and sends it as a Bearer token. The server checks it against the site's public keys and reads the role from the database on every call.
 - Avatars go to ImgBB through a small route on this site, so the ImgBB key never reaches the browser.
 - District and upazila lists come from the bangladesh-geocode data and are bundled with the site.
@@ -93,17 +93,16 @@ npm run dev
 Every variable is explained in `.env.example`.
 
 - **Required:** `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_API_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `DB_NAME`, `IMGBB_API_KEY`.
-- **Optional:** `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`.
+- **Optional:** `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 
 The daily eligibility email runs on the server and needs `CRON_SECRET` there (see the server repo).
 
-### Google and Facebook login
+### Google login
 
-Add the keys (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`) and register these callback URLs with each provider. Without the keys the buttons stay hidden.
+Add the keys (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and register these callback URLs with Google. Without the keys the button stays hidden.
 
 | Provider | Callback URL (live) | Callback URL (local) |
 | --- | --- | --- |
 | Google | `https://joinbloodbridge.vercel.app/api/auth/callback/google` | `http://localhost:3000/api/auth/callback/google` |
-| Facebook | `https://joinbloodbridge.vercel.app/api/auth/callback/facebook` | `http://localhost:3000/api/auth/callback/facebook` |
 
-For Google, also add the site address under Authorized JavaScript origins. For Facebook, add it under App Domains and ask for the `email` permission. The server must be running too (see the server repo). An admin is made from the database with `npm run make-admin -- <email>` in the server repo.
+Also add the site address under Authorized JavaScript origins. The server must be running too (see the server repo). An admin is made from the database with `npm run make-admin -- <email>` in the server repo.
