@@ -6,7 +6,7 @@ import LoginForm from "@/components/forms/login-form";
 import SocialButtons from "@/components/forms/social-buttons";
 import { getServerSession } from "@/lib/session";
 import { safeRedirect } from "@/lib/safe-redirect";
-import { enabledSocial } from "@/lib/social";
+import { socialButtons } from "@/lib/social";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       description="Log in to manage your donation requests and see who needs blood near you."
       footer={{ text: "New here?", href: "/register", link: "Create an account" }}
     >
-      <SocialButtons providers={enabledSocial()} next={safeRedirect(q.redirect ?? null)} failed={q.social === "failed"} />
+      <SocialButtons providers={socialButtons()} next={safeRedirect(q.redirect ?? null)} failed={q.social === "failed"} />
       <Suspense>
         <LoginForm />
       </Suspense>

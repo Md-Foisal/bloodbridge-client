@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth-client";
 import { COMPLETE_PROFILE } from "@/lib/profile-complete";
-import type { SocialProvider } from "@/lib/social";
+import type { ButtonProvider } from "@/lib/social";
 
-const LABEL: Record<SocialProvider, string> = { google: "Google", facebook: "Facebook" };
+const LABEL: Record<ButtonProvider, string> = { google: "Google" };
 
 function GoogleMark() {
   return (
@@ -20,22 +20,14 @@ function GoogleMark() {
   );
 }
 
-function FacebookMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="size-[1.125rem]">
-      <path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.92-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12Z" />
-    </svg>
-  );
-}
-
-// "Continue with Google / Facebook" above the email form, only for the providers that have keys.
+// "Continue with Google" above the email form, only when its keys are set.
 // a first visit goes on to /complete-profile for the group and the place, a returning one to `next`
-export default function SocialButtons({ providers, next = "/dashboard", failed }: { providers: SocialProvider[]; next?: string; failed?: boolean }) {
-  const [busy, setBusy] = useState<SocialProvider | null>(null);
+export default function SocialButtons({ providers, next = "/dashboard", failed }: { providers: ButtonProvider[]; next?: string; failed?: boolean }) {
+  const [busy, setBusy] = useState<ButtonProvider | null>(null);
   const [error, setError] = useState(failed ? "That sign in didn't go through. Please try again, or use your email." : "");
   if (!providers.length) return null;
 
-  async function go(provider: SocialProvider) {
+  async function go(provider: ButtonProvider) {
     setError("");
     setBusy(provider);
     const { error } = await signIn.social({
@@ -55,7 +47,7 @@ export default function SocialButtons({ providers, next = "/dashboard", failed }
       <div className="grid gap-2.5">
         {providers.map((p) => (
           <Button key={p} type="button" variant="outline" size="lg" className="w-full" disabled={busy !== null} onClick={() => go(p)}>
-            {busy === p ? <Loader2 className="animate-spin" /> : p === "google" ? <GoogleMark /> : <FacebookMark />}
+            {busy === p ? <Loader2 className="animate-spin" /> : <GoogleMark />}
             Continue with {LABEL[p]}
           </Button>
         ))}

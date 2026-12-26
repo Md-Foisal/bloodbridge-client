@@ -12,3 +12,10 @@ export function socialProviders(env: Record<string, string | undefined> = proces
 export function enabledSocial(env: Record<string, string | undefined> = process.env): SocialProvider[] {
   return Object.keys(socialProviders(env)) as SocialProvider[];
 }
+
+// the sign-in buttons on the login and register pages: google only. facebook stays set up above, but
+// without a published facebook app its sign in works for nobody else, so it gets no button
+export type ButtonProvider = "google";
+export function socialButtons(env: Record<string, string | undefined> = process.env): ButtonProvider[] {
+  return enabledSocial(env).filter((p): p is ButtonProvider => p === "google");
+}

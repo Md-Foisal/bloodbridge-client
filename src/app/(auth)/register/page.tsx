@@ -5,7 +5,7 @@ import RegisterForm from "@/components/forms/register-form";
 import SocialButtons from "@/components/forms/social-buttons";
 import { bloodGroupParam } from "@/lib/blood-group-param";
 import { getServerSession } from "@/lib/session";
-import { enabledSocial } from "@/lib/social";
+import { socialButtons } from "@/lib/social";
 
 export const metadata: Metadata = { title: "Register" };
 
@@ -20,7 +20,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       description="Your details help patients in your area find you when they need blood."
       footer={{ text: "Already have an account?", href: "/login", link: "Log in" }}
     >
-      <SocialButtons providers={enabledSocial()} />
+      <SocialButtons providers={socialButtons()} />
       <RegisterForm initialBloodGroup={bloodGroup} />
     </AuthCard>
   );
